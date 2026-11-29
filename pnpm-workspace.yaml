@@ -16,7 +16,7 @@ catalog:
   turbo: 2.11.13
   typescript: 7.0.2
   vitepress: 1.6.4
-  vitest: 5.1.1
+  vitest: 5.1.2
 
 # Supply-chain guards.
 # Dependency install scripts are blocked unless listed here (approve with `pnpm approve-builds <pkg>`).
