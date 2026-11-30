@@ -25,8 +25,12 @@ It follows the app skeleton from the plan:
 | `app/Providers/AppServiceProvider.ts` | Registers services; logs on shutdown |
 | `app/Services/Greeter.ts` | Constructor injection with `static inject` |
 | `app/Http/Controllers/GreetingController.ts` | A controller resolved per request, with an injected service |
-| `routes/web.ts` | Browser routes: `/`, `/hello` (the benchmark target) and `/greet/{name}` |
-| `routes/api.ts` | API routes under `/api`: `/api/status` |
+| `routes/web.ts` | Browser routes: `/`, `/hello`, `/greet/{name}`, `/visits` (an encrypted cookie) and a signed unsubscribe link |
+| `routes/api.ts` | API routes under `/api`: `/api/status` and the posts JSON API (`Route.apiResource`, with `{post}` bound to the record) |
+| `app/Http/Controllers/PostsController.ts` | A resource controller with Form Requests injected through `static methods` |
+| `app/Http/Requests/` | `StorePostRequest` and `UpdatePostRequest` (VineJS rules) |
+| `app/Services/PostRepository.ts` | Posts in memory, until the ORM exists (Phase 4) |
+| `tests/api.test.ts` | The Phase 2 exit check: the CRUD API in production mode, with validation errors, named routes and error pages (run by `pnpm test`) |
 | `server.ts` | Boots the app and serves it with `HttpServer` from `@amphion/http` |
 
 The health route `/up` comes from `withRouting({ health: '/up' })`.

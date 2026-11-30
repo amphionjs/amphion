@@ -18,7 +18,8 @@
   "dependencies": {
     "@amphion/core": "workspace:^",
     "@amphion/encryption": "workspace:^",
-    "@amphion/http": "workspace:^"
+    "@amphion/http": "workspace:^",
+    "@amphion/validator": "workspace:^"
   },
   "engines": {
     "node": ">=24"

@@ -1,6 +1,17 @@
 /**
- * @amphion/validator: Form Request classes and error bags on VineJS, with Standard Schema support.
- *
- * Status: scaffold only. Planned for Phase 2 (HTTP layer).
+ * @amphion/validator: Form Request classes and validation on VineJS, with Standard Schema
+ * support (Zod, Valibot, ...).
  */
-export {}
+
+// Adds request.validate() to @amphion/http's Request.
+import './request-macro.ts'
+
+export { default as vine } from '@vinejs/vine'
+export { AuthorizationException, FormRequest } from './form-request.ts'
+export {
+  type Validated,
+  type ValidationMessages,
+  type ValidationSchema,
+  validate,
+} from './validate.ts'
+export { type ErrorBag, ValidationException } from './validation-exception.ts'

@@ -9,6 +9,7 @@ import { type SignatureCheckOptions, UrlGenerator } from '../routing/url-generat
 import { cookiePurpose, encrypterFrom } from '../support/encryption.ts'
 import { forwardedChain, normalizeAddress, type TrustFunction } from '../support/proxy.ts'
 import { type ParsedBody, parseBody, parseQuery, type UploadedFiles } from './body-parser.ts'
+import { cleanInput } from './clean-input.ts'
 import { UploadedFile } from './uploaded-file.ts'
 
 const SPOOFABLE = new Set(['PUT', 'PATCH', 'DELETE'])
@@ -171,7 +172,12 @@ export class Request {
   query(): Record<string, unknown>
   query(key: string, fallback?: unknown): unknown
   query(key?: string, fallback?: unknown): unknown {
-    if (this.#query === undefined) this.#query = parseQuery(this.queryString(), this.#config.body)
+    if (this.#query === undefined) {
+      this.#query = cleanInput(
+        parseQuery(this.queryString(), this.#config.body),
+        this.#config.input,
+      ) as Record<string, unknown>
+    }
     return key === undefined ? this.#query : Arr.get(this.#query, key, fallback)
   }
 
@@ -443,7 +449,12 @@ export class Request {
    */
   async loadBody(): Promise<void> {
     if (this.#parsed !== undefined) return
-    this.#parsed = await parseBody(this.raw, this.#config.body, this.#tmpFiles)
+    const parsed = await parseBody(this.raw, this.#config.body, this.#tmpFiles)
+    // Text bodies stay as sent; structured input is trimmed and '' becomes null, as in Laravel.
+    this.#parsed =
+      typeof parsed.body === 'string'
+        ? parsed
+        : { ...parsed, body: cleanInput(parsed.body, this.#config.input) }
     this.#input = undefined
   }
 

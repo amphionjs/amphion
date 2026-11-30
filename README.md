@@ -60,6 +60,9 @@ import Post from '#app/Models/Post.ts'
 import StorePostRequest from '#app/Http/Requests/StorePostRequest.ts'
  
 export default class PostsController {
+  // Extra dependencies of an action come after the HttpContext.
+  static methods = { store: [StorePostRequest] } as const
+
   async index({ view }: HttpContext) {
     const posts = await Post.query()
       .with('author')
@@ -170,7 +173,7 @@ export default class ReportService {
 }
 ```
  
-The container reads `static inject` to resolve constructor arguments. Amphion avoids decorators so your code runs with Node.js's native type stripping, with no compiler in between.
+The container reads `static inject` to resolve constructor arguments, and `static methods` for the extra arguments of a method (such as a Form Request in a controller action). In app code you can also write `posts = resolve(PostService)`. Amphion avoids decorators so your code runs with Node.js's native type stripping, with no compiler in between.
  
 ### Queued jobs
  
@@ -271,7 +274,7 @@ my-app/
 | `auth()->user()` | `auth.user()` |
 | `dispatch(new Job)` | `await dispatch(new Job())` |
 | `Cache::remember()` | `await Cache.remember()` |
-| `.env` + `config()` | `.env` + typed `config.get()` |
+| `.env` + `config()` | `.env` + typed `config()` |
  
 The biggest difference: database, cache and queue calls are asynchronous in Node.js, so they need `await`.
  

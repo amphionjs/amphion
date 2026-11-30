@@ -5,17 +5,27 @@
   "type": "module",
   "scripts": {
     "bench": "node --conditions=amphion-source micro/run.ts",
-    "bench:http": "node --conditions=amphion-source http/hello.ts",
-    "typecheck": "tsc --noEmit"
+    "bench:http": "node --conditions=amphion-source http/compare.ts",
+    "typecheck": "tsc --noEmit",
+    "bench:http:baseline": "node --conditions=amphion-source http/hello.ts"
   },
   "dependencies": {
     "@amphion/core": "workspace:^",
-    "@amphion/encryption": "workspace:^"
+    "@amphion/encryption": "workspace:^",
+    "@amphion/http": "workspace:^"
   },
   "devDependencies": {
+    "@adonisjs/application": "^9.1.1",
+    "@adonisjs/events": "^10.2.0",
+    "@adonisjs/fold": "^11.1.1",
+    "@adonisjs/http-server": "^9.4.0",
+    "@adonisjs/logger": "^7.1.1",
+    "@boringnode/encryption": "^1.0.1",
     "@types/autocannon": "catalog:",
     "autocannon": "catalog:",
-    "mitata": "catalog:"
+    "fastify": "^5.12.8",
+    "mitata": "catalog:",
+    "youch": "^4.1.1"
   },
   "engines": {
     "node": ">=24"

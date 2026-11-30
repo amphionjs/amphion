@@ -10,4 +10,8 @@ export default Application.configure({ basePath: new URL('..', import.meta.url) 
     api: () => import('#routes/api.ts'),
     health: '/up',
   })
+  .withExceptions((exceptions) => {
+    // API routes answer in JSON even when the client sends no Accept header.
+    exceptions.shouldRenderJsonWhen((ctx) => ctx.request.is('api/*') || ctx.request.expectsJson())
+  })
   .create()

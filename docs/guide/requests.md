@@ -204,6 +204,21 @@ export default defineHttpConfig({
 | `body.form.depth`, `parameterLimit`, `arrayLimit` | 5, 1000, 100 | `400 E_INVALID_BODY` |
 | `body.multipart.maxFileSize`, `maxFiles`, `maxFields`, `maxFieldSize` | 10 MB, 20, 1000, 1 MB | `413` |
 
+Input is also cleaned, like Laravel's `TrimStrings` and `ConvertEmptyStringsToNull` middleware:
+- strings in the query string and in JSON, form and multipart bodies are trimmed;
+- empty strings become `null`.
+
+Fields named `password`, `password_confirmation` and `current_password` are never trimmed. The raw content (`getContent()`) and text bodies are left as sent.
+
+```ts
+// config/http.ts
+import { defineHttpConfig } from '@amphion/http'
+
+export default defineHttpConfig({
+  input: { trimStrings: true, convertEmptyStringsToNull: true, dontTrim: ['password', 'secret_answer'] },
+})
+```
+
 A body that declares a size over its limit is refused before it is read. A body slightly over its limit is read and discarded, up to 256 KB more, so the client can read the `413` response. Anything larger gets the `413` with `Connection: close`.
 
 ## Errors

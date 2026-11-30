@@ -56,10 +56,28 @@ export interface HttpConfig {
       tmpDir?: string
     }
   }
+  /** How query and body input is cleaned up, like Laravel's default middleware. */
+  input?: InputConfig
   /** Defaults for cookies the app sets. */
   cookies?: CookieDefaults
   /** Security headers added to every response. `false` leaves one out. */
   headers?: SecurityHeadersConfig
+}
+
+/**
+ * Input clean-up, like Laravel's `TrimStrings` and `ConvertEmptyStringsToNull` middleware, applied
+ * to the query string and to JSON, form and multipart bodies (never to the raw content).
+ */
+export interface InputConfig {
+  /** Trims whitespace from every string. Default: `true`. */
+  trimStrings?: boolean
+  /** Turns empty strings into `null`, so validation sees them as missing. Default: `true`. */
+  convertEmptyStringsToNull?: boolean
+  /**
+   * Fields that are never trimmed, by name or dot path. Default: `password`,
+   * `password_confirmation` and `current_password`, as in Laravel.
+   */
+  dontTrim?: readonly string[]
 }
 
 /** Defaults for `response.cookie()`. Each cookie can override them. */
@@ -115,6 +133,11 @@ export interface ResolvedHttpConfig {
       tmpDir: string
     }
   }
+  input: {
+    trimStrings: boolean
+    convertEmptyStringsToNull: boolean
+    dontTrim: readonly string[]
+  }
   cookies: {
     path: string
     domain: string | undefined
@@ -166,6 +189,11 @@ export function resolveHttpConfig(config: HttpConfig = {}): ResolvedHttpConfig {
         maxFieldSize: parseBytes(body.multipart?.maxFieldSize ?? '1mb'),
         tmpDir: body.multipart?.tmpDir ?? tmpdir(),
       },
+    },
+    input: {
+      trimStrings: config.input?.trimStrings ?? true,
+      convertEmptyStringsToNull: config.input?.convertEmptyStringsToNull ?? true,
+      dontTrim: config.input?.dontTrim ?? ['password', 'password_confirmation', 'current_password'],
     },
     cookies: {
       path: config.cookies?.path ?? '/',

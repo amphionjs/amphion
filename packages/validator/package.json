@@ -4,7 +4,10 @@
   "private": true,
   "description": "Form Request classes and error bags on VineJS, with Standard Schema support. Part of the Amphion framework for Node.js.",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/request-macro.ts",
+    "./dist/request-macro.js"
+  ],
   "exports": {
     ".": {
       "amphion-source": "./src/index.ts",
@@ -22,7 +25,9 @@
   },
   "dependencies": {
     "@amphion/core": "workspace:^",
-    "@amphion/http": "workspace:^"
+    "@amphion/http": "workspace:^",
+    "@standard-schema/spec": "^1.1.0",
+    "@vinejs/vine": "^4.4.0"
   },
   "engines": {
     "node": ">=24"

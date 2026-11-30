@@ -94,12 +94,62 @@ describe('input', () => {
     )
     expect(await value(response)).toEqual({
       only: { a: 'x', nested: { b: 1 } },
-      except: { empty: '', blank: '  ', on: 'yes', count: '42', z: true },
+      except: { empty: null, blank: null, on: 'yes', count: '42', z: true },
       has: [true, false, true],
       filled: [true, false, false],
       missing: true,
       boolean: [true, false, true],
       integer: [42, -1],
+    })
+  })
+
+  it('trims strings and turns empty strings into null, but never touches passwords', async () => {
+    const { request } = await serve({
+      routes: () =>
+        Route.post(
+          '/in',
+          echo(({ request }) => [request.input(), request.query(), request.getContent()]),
+        ),
+    })
+    const response = await request('/in?q=%20term%20&empty=', {
+      ...json({
+        name: '  Ann  ',
+        note: '   ',
+        password: ' secret ',
+        user: { password_confirmation: ' secret ', city: ' Paris ' },
+        tags: [' a ', ''],
+      }),
+    })
+    const [input, query, raw] = (await value(response)) as [
+      Record<string, unknown>,
+      unknown,
+      string,
+    ]
+    expect(input).toMatchObject({
+      name: 'Ann',
+      note: null,
+      password: ' secret ',
+      user: { password_confirmation: ' secret ', city: 'Paris' },
+      tags: ['a', null],
+      q: 'term',
+      empty: null,
+    })
+    expect(query).toEqual({ q: 'term', empty: null })
+    expect(JSON.parse(raw)).toMatchObject({ name: '  Ann  ' })
+  })
+
+  it('can turn input clean-up off', async () => {
+    const { request } = await serve({
+      config: { http: { input: { trimStrings: false, convertEmptyStringsToNull: false } } },
+      routes: () =>
+        Route.post(
+          '/in',
+          echo(({ request }) => request.input()),
+        ),
+    })
+    expect(await value(await request('/in', json({ a: ' x ', b: '' })))).toEqual({
+      a: ' x ',
+      b: '',
     })
   })
 

@@ -33,6 +33,7 @@ export default defineConfig({
           { text: 'Requests', link: '/guide/requests' },
           { text: 'Responses', link: '/guide/responses' },
           { text: 'URL generation', link: '/guide/urls' },
+          { text: 'Validation', link: '/guide/validation' },
           { text: 'Error handling', link: '/guide/error-handling' },
         ],
       },
