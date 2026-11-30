@@ -48,6 +48,35 @@ Route.get('/report', ({ response }) => {
 
 Every response carries an `X-Request-Id` header with the request's id.
 
+## Cookies
+
+`response.cookie()` sets an **encrypted** cookie, as Laravel encrypts cookies by default. The value can be anything JSON can hold:
+
+```ts
+response.cookie('cart', { items: [1, 2] })
+response.cookie('remember', user.id, { maxAge: '30d' })
+response.plainCookie('theme', 'dark', { httpOnly: false }) // readable by scripts
+response.clearCookie('cart')
+```
+
+- **What the browser sees.** An encrypted cookie can be neither read nor changed by the browser. Its value is encrypted with the app key, AES-256-GCM, and bound to its name: a value copied into another cookie name does not decrypt.
+- **`maxAge`.** The value also stops decrypting once `maxAge` has passed, even if the browser keeps the cookie longer. Read it with [`request.cookie()`](./requests#cookies).
+- **Plain cookies.** `plainCookie()` sets the value as plain text. Use it only for values that scripts must read, or that are not worth protecting.
+- **Setup.** Encrypted cookies need `EncryptionServiceProvider` and an `APP_KEY` ([encryption](./encryption)). Without them, `E_ENCRYPTION_NOT_REGISTERED` names the missing provider.
+
+| Option | Default | |
+| --- | --- | --- |
+| `maxAge` | the session | Milliseconds or a duration such as `'2h'` |
+| `expires` | none | A `Date`; prefer `maxAge` |
+| `path` | `'/'` | |
+| `domain` | the exact host | |
+| `secure` | on in production and on HTTPS | `sameSite: 'none'` always sets it |
+| `httpOnly` | `true` | Scripts cannot read the cookie |
+| `sameSite` | `'lax'` | `'strict'`, `'lax'` or `'none'` |
+| `partitioned`, `priority` | none | CHIPS partitioning and Chrome's priority |
+
+The defaults can be changed in `config/http.ts` under `cookies`. A cookie larger than 4 KB, which browsers drop, throws `E_COOKIE_TOO_LARGE`. Cookies set before an error stay on the error response.
+
 ## Redirects
 
 ```ts
@@ -81,12 +110,11 @@ The message is shown to the client, so never put internal details in it. `abort(
 
 ## Error responses
 
-When a handler or middleware throws, the exception handler renders an error response:
+When a handler or middleware throws, the exception handler renders an error response. JSON clients get `{ "message": "...", "code": "E_..." }` and browsers get an HTML page. A 500 never shows its message or stack trace outside debug mode. See [error handling](./error-handling).
+## Errors
 
-- The status is the error's `status` (400 to 599), or 500 for anything else.
-- Clients that expect JSON get `{ "message": "...", "code": "E_..." }`. Browsers get an HTML page.
-- A 500 never shows its message or stack trace, unless `app.debug` is `true` and the environment is not `production`. It shows the request id instead, which matches the `X-Request-Id` header and the log line, so a user can quote it to support.
-- 5xx errors are logged to stderr; 4xx errors are not.
-- An error with its own `render(ctx)` method renders itself, and one with `report()` logs itself.
-
-Step C of Phase 2 adds `app/Exceptions/Handler.ts`, `withExceptions()` and a development error page with source frames.
+| Code | Meaning |
+| --- | --- |
+| `E_UNSAFE_REDIRECT` | `redirect().to()` or `back()` was given a URL on another host; use `away()` |
+| `E_COOKIE_TOO_LARGE` | A cookie with its attributes is larger than the 4 KB browsers accept |
+| `E_ENCRYPTION_NOT_REGISTERED` | An encrypted cookie was used without `EncryptionServiceProvider` |

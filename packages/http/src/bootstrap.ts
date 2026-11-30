@@ -1,4 +1,5 @@
 import { ApplicationBuilder, type Container } from '@amphion/core'
+import type { Exceptions } from './exceptions/handler.ts'
 import { MiddlewareConfig } from './middleware/middleware.ts'
 import type { Router } from './routing/router.ts'
 
@@ -22,10 +23,11 @@ export interface RoutingOptions {
   then?: (router: Router) => unknown
 }
 
-/** What `withRouting()` and `withMiddleware()` collected, read by `HttpServiceProvider`. */
+/** What `withRouting()`, `withMiddleware()` and `withExceptions()` collected. */
 export class HttpSetup {
   routing: RoutingOptions = {}
   readonly middleware: MiddlewareConfig = new MiddlewareConfig()
+  readonly exceptions: ((exceptions: Exceptions) => void)[] = []
 }
 
 /** The app's {@link HttpSetup}, created on first use. */
@@ -58,6 +60,17 @@ declare module '@amphion/core' {
      * ```
      */
     withMiddleware(configure: (middleware: MiddlewareConfig) => void): this
+    /**
+     * Changes how errors are reported and rendered, like Laravel 11's `withExceptions()`:
+     *
+     * ```ts
+     * .withExceptions((exceptions) => {
+     *   exceptions.dontReport(PaymentDeclined)
+     *   exceptions.render(PaymentDeclined, (error, { response }) => response.status(402).json({}))
+     * })
+     * ```
+     */
+    withExceptions(configure: (exceptions: Exceptions) => void): this
   }
 }
 
@@ -74,5 +87,14 @@ ApplicationBuilder.macro(
   'withMiddleware',
   function (this: ApplicationBuilder, configure: (middleware: MiddlewareConfig) => void) {
     return this.onCreate((app) => configure(httpSetup(app).middleware))
+  },
+)
+
+ApplicationBuilder.macro(
+  'withExceptions',
+  function (this: ApplicationBuilder, configure: (exceptions: Exceptions) => void) {
+    return this.onCreate((app) => {
+      httpSetup(app).exceptions.push(configure)
+    })
   },
 )

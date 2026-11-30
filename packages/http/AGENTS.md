@@ -10,4 +10,7 @@ The HTTP layer. The repository-wide rules in the root `AGENTS.md` apply; these a
 6. **Redirects stay in the app.** `redirect().to()` and `back()` refuse other hosts; only `away()` may leave. Keep the tests for `//`, `/\`, `\` and control characters.
 7. **Trust no proxy header by default.** `X-Forwarded-*` and `X-Request-Id` count only when the direct peer matches `trustProxy`.
 8. **Read config as `unknown`.** Apps type their config, so `config.get()` inside this package returns the app's types. Assign to `unknown` (or cast) before comparing, or the playground type-check fails.
-9. **Laravel names.** New request, response and router methods use Laravel's name and behaviour. A deviation needs a reason in the docs (see `url()` instead of a `URL` facade).
+9. **Security middleware stays on by default.** `HandleCors` (closed until origins are listed) and `SecurityHeaders` are global in `MiddlewareConfig`'s constructor; turning one off must be an explicit `middleware.remove()`. Never default CORS to `*`.
+10. **Cookies and signatures use the encryption package.** Encrypted cookies use the purpose `cookie:<name>` (see `support/encryption.ts`) and an expiry equal to `maxAge`; signed URLs use `MessageVerifier.signature()`/`check()`. Never compare a signature with `===`.
+11. **Error output never carries secrets.** Logs print only the message, stack and causes (`formatError()`), never an error's other properties. The debug page gets headers through `redact()`, and Youch is imported only when a debug page is rendered.
+12. **Laravel names.** New request, response and router methods use Laravel's name and behaviour. A deviation needs a reason in the docs (see `url()` instead of a `URL` facade).

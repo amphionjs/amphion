@@ -4,9 +4,14 @@ import type { ServerResponse } from 'node:http'
 import { basename } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
+import { Application, parseDuration } from '@amphion/core'
+import { stringifySetCookie } from 'cookie'
 import mime from 'mime-types'
+import type { Duration, ResolvedHttpConfig } from '../config.ts'
 import type { HttpContext } from '../context.ts'
+import { CookieTooLargeException } from '../exceptions/errors.ts'
 import { NotFoundHttpException } from '../exceptions/http-exception.ts'
+import { cookiePurpose, encrypterFrom } from '../support/encryption.ts'
 import { Redirector } from './redirector.ts'
 
 type Body =
@@ -23,6 +28,28 @@ const CONTENT_HEADERS = ['content-type', 'content-length', 'content-disposition'
 /** A header value as `header()` accepts it. */
 export type HeaderValue = string | number | readonly string[]
 
+/** Options for `response.cookie()`. Unset options come from `config/http.ts` (`cookies`). */
+export interface CookieOptions {
+  /** How long the cookie lives: milliseconds or a duration such as `'2h'`. Default: the session. */
+  maxAge?: Duration
+  /** When the cookie expires. Prefer `maxAge`. */
+  expires?: Date
+  path?: string
+  domain?: string
+  /** Default: on in production and on HTTPS requests. */
+  secure?: boolean
+  /** Default: `true`. */
+  httpOnly?: boolean
+  /** Default: `'lax'`. `'none'` always sets `Secure`. */
+  sameSite?: 'lax' | 'strict' | 'none'
+  /** CHIPS: a cookie partitioned by the top-level site. */
+  partitioned?: boolean
+  priority?: 'low' | 'medium' | 'high'
+}
+
+/** Browsers refuse a `Set-Cookie` larger than this. */
+const MAX_COOKIE_SIZE = 4096
+
 /**
  * The response being built for a request, like Laravel's `Response`. Nothing is written to the
  * socket until the middleware stack has finished, so "after" middleware can still change the
@@ -37,10 +64,13 @@ export class Response {
   #status = 200
   readonly #headers = new Map<string, string | string[]>()
   #body: Body = NONE
+  readonly #config: ResolvedHttpConfig
+  readonly #cookies = new Map<string, string>()
 
-  constructor(raw: ServerResponse, ctx: HttpContext) {
+  constructor(raw: ServerResponse, ctx: HttpContext, config: ResolvedHttpConfig) {
     this.raw = raw
     this.#ctx = ctx
+    this.#config = config
   }
 
   // Status and headers -----------------------------------------------------------------------
@@ -168,6 +198,75 @@ export class Response {
     return this.#body.kind !== 'none'
   }
 
+  // Cookies ----------------------------------------------------------------------------------
+
+  /**
+   * Sets a cookie, **encrypted** with the app key, like Laravel's encrypted cookies. Any
+   * JSON-serializable value works. The value only decrypts under the same name, and stops
+   * decrypting once `maxAge` has passed, even if the browser keeps it longer. Read it with
+   * `request.cookie(name)`.
+   */
+  cookie(name: string, value: unknown, options: CookieOptions = {}): this {
+    const lifetime = lifetimeOf(options)
+    const encrypted = encrypterFrom(this.#ctx.container, 'Encrypted cookies').encrypt(value, {
+      purpose: cookiePurpose(name),
+      ...(lifetime === undefined ? {} : { expiresIn: Math.max(lifetime, 0) }),
+    })
+    return this.#queue(name, encrypted, options)
+  }
+
+  /**
+   * Sets a cookie as plain text, readable and changeable by the client. Use it only for values
+   * that scripts must read or that are not worth protecting; read it with `request.plainCookie()`.
+   */
+  plainCookie(name: string, value: string, options: CookieOptions = {}): this {
+    return this.#queue(name, value, options)
+  }
+
+  /** Tells the browser to delete a cookie. Pass the same `path` and `domain` it was set with. */
+  clearCookie(name: string, options: Pick<CookieOptions, 'path' | 'domain'> = {}): this {
+    return this.#queue(name, '', { ...options, maxAge: 0, expires: new Date(0) })
+  }
+
+  /** The `Set-Cookie` headers queued so far. */
+  getCookies(): string[] {
+    return [...this.#cookies.values()]
+  }
+
+  #queue(name: string, value: string, options: CookieOptions): this {
+    const defaults = this.#config.cookies
+    const sameSite = options.sameSite ?? defaults.sameSite
+    const secure =
+      sameSite === 'none' ||
+      (options.secure ??
+        defaults.secure ??
+        ((this.#ctx.container instanceof Application && this.#ctx.container.isProduction()) ||
+          this.#ctx.request.secure()))
+    const lifetime = lifetimeOf(options)
+    const path = options.path ?? defaults.path
+    const domain = options.domain ?? defaults.domain
+    const header = stringifySetCookie({
+      name,
+      value,
+      path,
+      domain,
+      secure,
+      sameSite,
+      httpOnly: options.httpOnly ?? defaults.httpOnly,
+      partitioned: options.partitioned,
+      priority: options.priority,
+      expires: options.expires,
+      maxAge: lifetime === undefined ? undefined : Math.max(Math.floor(lifetime / 1000), 0),
+    })
+    if (header.length > MAX_COOKIE_SIZE) {
+      throw new CookieTooLargeException(
+        `The cookie "${name}" is ${header.length} bytes; browsers accept at most ${MAX_COOKIE_SIZE}.`,
+      )
+    }
+    this.#cookies.set(`${name};${path};${domain ?? ''}`, header)
+    return this
+  }
+
   // Redirects --------------------------------------------------------------------------------
 
   /**
@@ -237,6 +336,13 @@ export class Response {
 
     raw.statusCode = this.#status
     for (const [name, value] of this.#headers) raw.setHeader(name, value)
+    if (this.#cookies.size > 0) {
+      const existing = this.#headers.get('set-cookie')
+      raw.setHeader('set-cookie', [
+        ...(existing === undefined ? [] : Array.isArray(existing) ? existing : [existing]),
+        ...this.#cookies.values(),
+      ])
+    }
 
     if (empty || payload !== undefined || body.kind === 'none') {
       if (empty && body.kind === 'stream') body.value.destroy()
@@ -266,6 +372,13 @@ export class Response {
     if (attachment !== undefined)
       this.#default('content-disposition', contentDisposition(attachment))
   }
+}
+
+/** The cookie's lifetime in milliseconds, from `maxAge` or `expires`. */
+function lifetimeOf(options: CookieOptions): number | undefined {
+  if (options.maxAge !== undefined) return parseDuration(options.maxAge)
+  if (options.expires !== undefined) return options.expires.getTime() - Date.now()
+  return undefined
 }
 
 /** `attachment; filename="..."; filename*=UTF-8''...` (RFC 6266), safe for any file name. */

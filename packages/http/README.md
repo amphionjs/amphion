@@ -18,11 +18,13 @@ Route.group({ prefix: '/admin', middleware: ['auth'], name: 'admin.' }, () => {
 })
 ```
 
-See the guide: [routing](https://github.com/amphionjs/amphion/blob/master/docs/guide/routing.md), [middleware](https://github.com/amphionjs/amphion/blob/master/docs/guide/middleware.md), [controllers](https://github.com/amphionjs/amphion/blob/master/docs/guide/controllers.md), [requests](https://github.com/amphionjs/amphion/blob/master/docs/guide/requests.md), [responses](https://github.com/amphionjs/amphion/blob/master/docs/guide/responses.md) and [URL generation](https://github.com/amphionjs/amphion/blob/master/docs/guide/urls.md).
+Cookies are encrypted by default, signed URLs come with a `signed` middleware, and CORS (closed by default) and security headers run on every request.
+
+See the guide: [routing](https://github.com/amphionjs/amphion/blob/master/docs/guide/routing.md), [middleware](https://github.com/amphionjs/amphion/blob/master/docs/guide/middleware.md), [controllers](https://github.com/amphionjs/amphion/blob/master/docs/guide/controllers.md), [requests](https://github.com/amphionjs/amphion/blob/master/docs/guide/requests.md), [responses](https://github.com/amphionjs/amphion/blob/master/docs/guide/responses.md) [URL generation](https://github.com/amphionjs/amphion/blob/master/docs/guide/urls.md), [error handling](https://github.com/amphionjs/amphion/blob/master/docs/guide/error-handling.md) and [CORS and security headers](https://github.com/amphionjs/amphion/blob/master/docs/guide/security-headers.md).
 
 ## Dependencies
 
-Parsers are bought, not written: [find-my-way](https://github.com/delvedor/find-my-way) (route matching), [qs](https://github.com/ljharb/qs) (nested fields), [@fastify/busboy](https://github.com/fastify/busboy) (multipart), [secure-json-parse](https://github.com/fastify/secure-json-parse) (JSON without prototype poisoning), [negotiator](https://github.com/jshttp/negotiator) (content negotiation) and [mime-types](https://github.com/jshttp/mime-types).
+Parsers are bought, not written: [find-my-way](https://github.com/delvedor/find-my-way) (route matching), [qs](https://github.com/ljharb/qs) (nested fields), [@fastify/busboy](https://github.com/fastify/busboy) (multipart), [secure-json-parse](https://github.com/fastify/secure-json-parse) (JSON without prototype poisoning), [negotiator](https://github.com/jshttp/negotiator) (content negotiation), [mime-types](https://github.com/jshttp/mime-types) and [cookie](https://github.com/jshttp/cookie). [Youch](https://github.com/poppinss/youch) draws the development error page and is loaded only when one is shown.
 
 ## License
 

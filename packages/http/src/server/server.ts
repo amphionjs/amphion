@@ -12,19 +12,22 @@ import type { HttpKernel } from './kernel.ts'
  * ```ts
  * // server.ts
  * await app.boot()
+ * await app.start() // installs the SIGINT and SIGTERM handlers first
  * const { port } = await app.make(HttpServer).listen(config('app.port'))
- * await app.start()
  * ```
+ *
+ * Call `app.start()` before `listen()`. Otherwise a signal that arrives as soon as the server
+ * is up (a fast deploy, a test, an impatient Ctrl+C) kills the process before the handlers
+ * exist, and requests in flight are cut off.
  */
 export class HttpServer {
   /** Node's server. */
   readonly server: Server
-  readonly #app: Application
   #closing: Promise<void> | undefined
-  #hooked = false
 
   constructor(app: Application, kernel: HttpKernel, config: ResolvedHttpConfig) {
-    this.#app = app
+    // Registered now rather than in listen(), so a shutdown that begins first still closes it.
+    app.terminating(() => this.close())
     const headersTimeout = Math.min(config.headersTimeout, config.requestTimeout)
     this.server = createServer(
       {
@@ -45,10 +48,6 @@ export class HttpServer {
 
   /** Starts listening. Port `0` picks a free port. Resolves with the address. */
   listen(port = 0, host?: string): Promise<AddressInfo> {
-    if (!this.#hooked) {
-      this.#hooked = true
-      this.#app.terminating(() => this.close())
-    }
     return new Promise((resolve, reject) => {
       const onError = (error: Error): void => reject(error)
       this.server.once('error', onError)

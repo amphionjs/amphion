@@ -1,7 +1,8 @@
-import type { Container } from '@amphion/core'
+import { type Container, DeferredBindingException } from '@amphion/core'
 import type { HttpContext } from '../context.ts'
 import {
   isMiddlewareClass,
+  type MiddlewareClass,
   type MiddlewareHandler,
   type NextFn,
   type ResolvedMiddleware,
@@ -46,7 +47,7 @@ export async function runPipeline(
       }
     }
     if (isMiddlewareClass(handler)) {
-      const instance = await container.makeAsync(handler)
+      const instance = resolveMiddleware(container, handler) ?? (await container.makeAsync(handler))
       if (typeof instance.terminate === 'function') {
         const list = terminables.get(ctx)
         if (list) list.push(instance)
@@ -62,5 +63,21 @@ export async function runPipeline(
     await run(0)
   } catch (error) {
     await renderError(ctx, error)
+  }
+}
+
+/**
+ * Resolves a middleware class synchronously, which is the common case (a cached singleton or a
+ * plain class). Returns `undefined` when a deferred provider must load first.
+ */
+function resolveMiddleware(
+  container: Container,
+  handler: MiddlewareClass,
+): MiddlewareHandler | undefined {
+  try {
+    return container.make(handler)
+  } catch (error) {
+    if (error instanceof DeferredBindingException) return undefined
+    throw error
   }
 }

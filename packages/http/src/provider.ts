@@ -9,7 +9,9 @@ import { Encrypter } from '@amphion/encryption'
 import { httpSetup, type RoutingOptions } from './bootstrap.ts'
 import { type HttpConfig, type ResolvedHttpConfig, resolveHttpConfig } from './config.ts'
 import { HttpContext } from './context.ts'
-import { ExceptionHandler } from './exceptions/handler.ts'
+import { ExceptionHandler, Exceptions } from './exceptions/handler.ts'
+import { type CorsConfig, HandleCors } from './middleware/builtin/handle-cors.ts'
+import { SecurityHeaders } from './middleware/builtin/security-headers.ts'
 import { Request } from './request/request.ts'
 import { Response } from './response/response.ts'
 import { Router } from './routing/router.ts'
@@ -36,8 +38,20 @@ export class HttpServiceProvider extends ServiceProvider {
       resolveHttpConfig(app.config.get('http' as ConfigPath) as HttpConfig),
     )
     app.singleton(Router, () => new Router(app, setup.middleware))
-    app.singleton(UrlGenerator, () => new UrlGenerator(app.make(Router), app.config))
+    app.singleton(UrlGenerator, () => new UrlGenerator(app.make(Router), app.config, app))
+    app.singleton(
+      HandleCors,
+      () => new HandleCors(app.config.get('cors' as ConfigPath) as CorsConfig | undefined),
+    )
+    app.singleton(
+      SecurityHeaders,
+      () => new SecurityHeaders(app.make(HttpConfigToken).headers, app.isProduction()),
+    )
     if (!app.bound(ExceptionHandler)) app.singleton(ExceptionHandler)
+    // Applies withExceptions() to whichever handler the app binds, the default or its own.
+    app.resolving(ExceptionHandler, (handler) => {
+      for (const configure of setup.exceptions) configure(new Exceptions(handler))
+    })
     app.singleton(
       HttpKernel,
       () =>
@@ -72,6 +86,8 @@ export class HttpServiceProvider extends ServiceProvider {
       await loadRoutes(router, httpSetup(app).routing)
       router.commit()
       app.make(HttpKernel)
+      // Built now so a bad config/cors.ts fails before the server listens.
+      app.make(HandleCors)
       if (app.bound(Encrypter)) app.make(Encrypter)
     })
   }

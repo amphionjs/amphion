@@ -32,6 +32,18 @@ assert.equal((await fetch(`${base}/up`)).status, 200)
 assert.equal((await fetch(`${base}/greet/123`)).status, 404)
 assert.equal(route('greet', { name: 'Ann' }, { absolute: false }), '/greet/Ann')
 
+// Security headers on every response, an encrypted cookie, and a signed link.
+assert.equal(home.headers.get('x-content-type-options'), 'nosniff')
+const firstVisit = await fetch(`${base}/visits`)
+assert.deepEqual(await firstVisit.json(), { visits: 1 })
+const visitsCookie = (firstVisit.headers.getSetCookie()[0] ?? '').split(';')[0] ?? ''
+assert.doesNotMatch(visitsCookie, /visits=1/)
+const secondVisit = await fetch(`${base}/visits`, { headers: { cookie: visitsCookie } })
+assert.deepEqual(await secondVisit.json(), { visits: 2 })
+const { link } = (await (await fetch(`${base}/unsubscribe-link/7`)).json()) as { link: string }
+assert.equal(await (await fetch(link)).text(), 'User 7 is unsubscribed.')
+assert.equal((await fetch(link.replace('/unsubscribe/7', '/unsubscribe/8'))).status, 403)
+
 // 2. A service with an injected dependency, shared as a singleton.
 const greeter = app.make(Greeter)
 assert.equal(greeter.config, app.make(ConfigRepository))

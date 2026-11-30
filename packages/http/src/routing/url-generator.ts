@@ -1,7 +1,20 @@
-import { type ConfigPath, type ConfigRepository, RequestContext } from '@amphion/core'
+import {
+  type ConfigPath,
+  type ConfigRepository,
+  type Container,
+  parseDuration,
+  RequestContext,
+} from '@amphion/core'
 import qs from 'qs'
+import type { Duration } from '../config.ts'
 import { HttpContext } from '../context.ts'
-import { MissingRouteParameterException, RouteNotDefinedException } from '../exceptions/errors.ts'
+import {
+  InvalidRouteException,
+  MissingRouteParameterException,
+  RouteNotDefinedException,
+} from '../exceptions/errors.ts'
+import type { Request } from '../request/request.ts'
+import { verifierFrom } from '../support/encryption.ts'
 import { PARAM, type Route } from './route.ts'
 import type { Router } from './router.ts'
 
@@ -40,6 +53,22 @@ export type RouteParametersFor<N extends string> = N extends keyof RouteRegistry
   ? RouteRegistry[N]
   : RouteParameters
 
+/** Options for {@link UrlGenerator.signedRoute}. */
+export interface SignedUrlOptions {
+  /** How long the URL works: milliseconds or a duration such as `'7d'`. Default: forever. */
+  expiresIn?: Duration
+  /** `true` (the default) signs the host too; `false` signs only the path and query. */
+  absolute?: boolean
+}
+
+/** Options for {@link UrlGenerator.hasValidSignature}. */
+export interface SignatureCheckOptions {
+  /** Must match how the URL was made. Default: `true`. */
+  absolute?: boolean
+  /** Query parameters added after signing that the check ignores (such as tracking tags). */
+  ignoreQuery?: readonly string[]
+}
+
 /** Options for {@link UrlGenerator.route}. */
 export interface RouteUrlOptions {
   /** `true` (the default) for `https://host/path`, `false` for `/path`. */
@@ -54,8 +83,10 @@ export interface RouteUrlOptions {
 export class UrlGenerator {
   readonly #router: Router
   readonly #config: ConfigRepository
+  readonly #container: Container | undefined
 
-  constructor(router: Router, config: ConfigRepository) {
+  constructor(router: Router, config: ConfigRepository, container?: Container) {
+    this.#container = container
     this.#router = router
     this.#config = config
   }
@@ -105,6 +136,88 @@ export class UrlGenerator {
     if (host === undefined) return root + relative
     const scheme = root.slice(0, root.indexOf('://'))
     return `${scheme}://${host}${relative}`
+  }
+
+  // Signed URLs ------------------------------------------------------------------------------
+
+  /**
+   * A URL to a named route with a signature, like Laravel's `URL::signedRoute()`. Nobody can
+   * change its parameters without breaking the signature, so it can carry an id safely (an
+   * unsubscribe link, an email verification link). With `expiresIn`, it stops working after
+   * that time. Check it with the `signed` middleware or `request.hasValidSignature()`.
+   *
+   * ```ts
+   * url().signedRoute('unsubscribe', { user: 1 }, { expiresIn: '7d' })
+   * ```
+   */
+  signedRoute<N extends RouteName>(
+    name: N,
+    parameters?: RouteParametersFor<N>,
+    options: SignedUrlOptions = {},
+  ): string {
+    const route = this.#router.getByName(name)
+    if (!route) throw new RouteNotDefinedException(`Route [${name}] not defined.`)
+    const values = { ...normalizeParameters(route, (parameters ?? {}) as RouteParameters) }
+    for (const reserved of ['signature', 'expires']) {
+      if (reserved in values) {
+        throw new InvalidRouteException(
+          `"${reserved}" is a reserved parameter when generating signed routes.`,
+        )
+      }
+    }
+    if (options.expiresIn !== undefined) {
+      values.expires = Math.floor((Date.now() + parseDuration(options.expiresIn)) / 1000)
+    }
+    const url = this.toRoute(route, values, { absolute: options.absolute ?? true })
+    const signature = this.#verifier().signature(url)
+    return `${url}${url.includes('?') ? '&' : '?'}signature=${signature}`
+  }
+
+  /** A signed URL that expires: Laravel's `URL::temporarySignedRoute()`. */
+  temporarySignedRoute<N extends RouteName>(
+    name: N,
+    expiresIn: Duration,
+    parameters?: RouteParametersFor<N>,
+    options: Omit<SignedUrlOptions, 'expiresIn'> = {},
+  ): string {
+    return this.signedRoute(name, parameters, { ...options, expiresIn })
+  }
+
+  /**
+   * True when the request's URL carries a valid signature that has not expired. Use
+   * `{ absolute: false }` for URLs made with `absolute: false`.
+   */
+  hasValidSignature(request: Request, options: SignatureCheckOptions = {}): boolean {
+    return this.hasCorrectSignature(request, options) && this.signatureHasNotExpired(request)
+  }
+
+  /** True when the signature matches the URL, whatever its expiry. */
+  hasCorrectSignature(request: Request, options: SignatureCheckOptions = {}): boolean {
+    const signature = request.query('signature')
+    if (typeof signature !== 'string' || signature === '') return false
+    const query = { ...request.query() }
+    delete query.signature
+    for (const key of options.ignoreQuery ?? []) delete query[key]
+    const search = qs.stringify(query)
+    const base = options.absolute === false ? request.pathname() : request.url()
+    return this.#verifier().check(search === '' ? base : `${base}?${search}`, signature)
+  }
+
+  /** True when the URL has no `expires`, or it is still in the future. */
+  signatureHasNotExpired(request: Request): boolean {
+    const expires = request.query('expires')
+    if (expires === undefined) return true
+    const seconds = Number(expires)
+    return Number.isInteger(seconds) && Date.now() / 1000 < seconds
+  }
+
+  #verifier() {
+    if (!this.#container) {
+      throw new TypeError(
+        'This UrlGenerator was created without a container, so it cannot sign URLs.',
+      )
+    }
+    return verifierFrom(this.#container, 'Signed URLs')
   }
 
   /** An absolute URL to a path in this app: `to('/posts', { page: 2 })`. */

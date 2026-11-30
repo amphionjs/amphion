@@ -52,3 +52,28 @@ export class HttpNotRegisteredException extends Exception {
   static override help: string | undefined =
     'Add HttpServiceProvider from @amphion/http to bootstrap/providers.ts.'
 }
+
+/** Encrypted cookies or signed URLs are used, but `EncryptionServiceProvider` is not registered. */
+export class EncryptionNotRegisteredException extends Exception {
+  static override code: string | undefined = 'E_ENCRYPTION_NOT_REGISTERED'
+  static override help: string | undefined =
+    'Add EncryptionServiceProvider from @amphion/encryption to bootstrap/providers.ts.'
+}
+
+/** A cookie is larger than browsers accept (4 KB with its attributes). */
+export class CookieTooLargeException extends Exception {
+  static override code: string | undefined = 'E_COOKIE_TOO_LARGE'
+  static override help: string | undefined =
+    'Store less in the cookie, or keep the data on the server and put only an id in the cookie.'
+}
+
+/** A signed URL is invalid or has expired (403). */
+export class InvalidSignatureException extends Exception {
+  static override status = 403
+  static override code: string | undefined = 'E_INVALID_SIGNATURE'
+}
+
+/** `config/cors.ts` is invalid, such as `*` origins together with credentials. */
+export class InvalidCorsConfigException extends Exception {
+  static override code: string | undefined = 'E_INVALID_CORS_CONFIG'
+}

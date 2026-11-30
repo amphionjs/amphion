@@ -56,6 +56,43 @@ export interface HttpConfig {
       tmpDir?: string
     }
   }
+  /** Defaults for cookies the app sets. */
+  cookies?: CookieDefaults
+  /** Security headers added to every response. `false` leaves one out. */
+  headers?: SecurityHeadersConfig
+}
+
+/** Defaults for `response.cookie()`. Each cookie can override them. */
+export interface CookieDefaults {
+  /** Default: `'/'`. */
+  path?: string
+  /** Default: none (the cookie belongs to the exact host). */
+  domain?: string
+  /** Default: on in production and on HTTPS requests. */
+  secure?: boolean
+  /** Default: `true`, so scripts cannot read cookies. */
+  httpOnly?: boolean
+  /** Default: `'lax'`. `'none'` always sets `Secure`. */
+  sameSite?: 'lax' | 'strict' | 'none'
+}
+
+/** The headers `SecurityHeaders` adds. A route can still set its own value. */
+export interface SecurityHeadersConfig {
+  /**
+   * Default: `default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self';
+   * object-src 'none'`.
+   */
+  contentSecurityPolicy?: string | false
+  /** Sent only on HTTPS requests in production. Default: `max-age=31536000; includeSubDomains`. */
+  strictTransportSecurity?: string | false
+  /** `X-Frame-Options`. Default: `SAMEORIGIN`. */
+  frameOptions?: string | false
+  /** `X-Content-Type-Options`. Default: `nosniff`. */
+  contentTypeOptions?: string | false
+  /** Default: `strict-origin-when-cross-origin`. */
+  referrerPolicy?: string | false
+  /** `Cross-Origin-Opener-Policy`. Default: `same-origin`. */
+  crossOriginOpenerPolicy?: string | false
 }
 
 /** {@link HttpConfig} with every default filled in and every size and duration in numbers. */
@@ -78,6 +115,24 @@ export interface ResolvedHttpConfig {
       tmpDir: string
     }
   }
+  cookies: {
+    path: string
+    domain: string | undefined
+    secure: boolean | undefined
+    httpOnly: boolean
+    sameSite: 'lax' | 'strict' | 'none'
+  }
+  headers: Required<SecurityHeadersConfig>
+}
+
+const SECURITY_HEADERS: Required<SecurityHeadersConfig> = {
+  contentSecurityPolicy:
+    "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'",
+  strictTransportSecurity: 'max-age=31536000; includeSubDomains',
+  frameOptions: 'SAMEORIGIN',
+  contentTypeOptions: 'nosniff',
+  referrerPolicy: 'strict-origin-when-cross-origin',
+  crossOriginOpenerPolicy: 'same-origin',
 }
 
 /** Types a `config/http.ts` file. */
@@ -112,5 +167,13 @@ export function resolveHttpConfig(config: HttpConfig = {}): ResolvedHttpConfig {
         tmpDir: body.multipart?.tmpDir ?? tmpdir(),
       },
     },
+    cookies: {
+      path: config.cookies?.path ?? '/',
+      domain: config.cookies?.domain,
+      secure: config.cookies?.secure,
+      httpOnly: config.cookies?.httpOnly ?? true,
+      sameSite: config.cookies?.sameSite ?? 'lax',
+    },
+    headers: { ...SECURITY_HEADERS, ...config.headers },
   }
 }

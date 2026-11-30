@@ -1,6 +1,9 @@
 import type { HttpContext } from '../context.ts'
 import { MiddlewareNotFoundException } from '../exceptions/errors.ts'
 import { isClass } from '../support/is-class.ts'
+import { HandleCors } from './builtin/handle-cors.ts'
+import { SecurityHeaders } from './builtin/security-headers.ts'
+import { ValidateSignature } from './builtin/validate-signature.ts'
 
 /** Calls the next middleware (or the route), and resolves once the inner layers are done. */
 export type NextFn = () => Promise<void>
@@ -57,14 +60,20 @@ export function isMiddlewareClass(entry: unknown): entry is MiddlewareClass {
  * Global middleware runs on every request, before routing. The `web` and `api` groups run on the
  * routes from `routes/web.ts` and `routes/api.ts`. Aliases name a middleware so routes can use
  * it with parameters: `.middleware('admin')`.
+ *
+ * Out of the box, the global middleware is `HandleCors` and `SecurityHeaders` (security is on
+ * by default; remove one explicitly to turn it off), and `signed` is an alias of
+ * `ValidateSignature`.
  */
 export class MiddlewareConfig {
-  #global: MiddlewareEntry[] = []
+  #global: MiddlewareEntry[] = [HandleCors, SecurityHeaders]
   readonly #groups = new Map<string, MiddlewareEntry[]>([
     ['web', []],
     ['api', []],
   ])
-  readonly #aliases = new Map<string, MiddlewareClass | MiddlewareFunction>()
+  readonly #aliases = new Map<string, MiddlewareClass | MiddlewareFunction>([
+    ['signed', ValidateSignature],
+  ])
 
   /** Adds global middleware at the end (runs last before routing). */
   append(...middleware: MiddlewareEntry[]): this {

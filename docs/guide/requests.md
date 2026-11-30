@@ -118,6 +118,17 @@ request.bearerToken() // from Authorization: Bearer <token>
 request.userAgent()
 ```
 
+### Cookies
+
+```ts
+request.cookie('cart') // an encrypted cookie's value, or undefined
+request.cookie('cart', { items: [] }) // with a fallback
+request.cookies() // every encrypted cookie that decrypts
+request.plainCookie('theme') // a plain cookie, as the client sent it
+```
+
+`cookie()` decrypts cookies set with [`response.cookie()`](./responses#cookies). A cookie that was changed, copied from another name or has expired gives the fallback, as if it were missing. `plainCookie()` returns the raw value, which the client can change freely.
+
 ### Content negotiation
 
 ```ts

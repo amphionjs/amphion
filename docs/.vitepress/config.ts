@@ -33,11 +33,15 @@ export default defineConfig({
           { text: 'Requests', link: '/guide/requests' },
           { text: 'Responses', link: '/guide/responses' },
           { text: 'URL generation', link: '/guide/urls' },
+          { text: 'Error handling', link: '/guide/error-handling' },
         ],
       },
       {
         text: 'Security',
-        items: [{ text: 'Encryption', link: '/guide/encryption' }],
+        items: [
+          { text: 'Encryption', link: '/guide/encryption' },
+          { text: 'CORS and security headers', link: '/guide/security-headers' },
+        ],
       },
       {
         text: 'Helpers',

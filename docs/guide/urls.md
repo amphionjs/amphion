@@ -38,6 +38,43 @@ url().root() // http://localhost
 Laravel also has a `URL` facade. Amphion has only the `url()` helper, because a `URL` import would hide the global `URL` class in every file that uses it.
 :::
 
+## Signed URLs
+
+A signed URL carries a signature of its own path and query. Nobody can change a parameter without breaking it, so it can carry an id safely, as in an unsubscribe or invitation link:
+
+```ts
+import { url } from '@amphion/http'
+
+url().signedRoute('unsubscribe', { user: 1 })
+// https://example.com/unsubscribe/1?signature=…
+
+url().temporarySignedRoute('unsubscribe', '7d', { user: 1 })
+// …?expires=1767225600&signature=… (stops working after 7 days)
+
+url().signedRoute('invite', { team: 'core' }, { absolute: false }) // signs only the path and query
+```
+
+Protect the route with the `signed` middleware, which refuses a missing, wrong or expired signature with `403 E_INVALID_SIGNATURE`:
+
+```ts
+Route.get('/unsubscribe/{user}', handler).name('unsubscribe').middleware('signed')
+Route.get('/invite/{team}', handler).name('invite').middleware('signed:relative') // for absolute: false
+```
+
+Or check the signature yourself:
+
+```ts
+if (!request.hasValidSignature()) abort(403)
+request.hasValidSignature({ absolute: false })
+request.hasValidSignature({ ignoreQuery: ['utm_source'] }) // parameters added after signing
+```
+
+- **How it is signed.** The signature is an HMAC-SHA256 of the URL with a key derived from `APP_KEY`, checked in constant time. URLs signed with a key in `APP_PREVIOUS_KEYS` keep working after a key rotation.
+- **Expiry.** The `expires` time is part of what is signed, so it cannot be moved.
+- **Reserved names.** `signature` and `expires` cannot be route parameters.
+- **Setup.** Signed URLs need `EncryptionServiceProvider` ([encryption](./encryption)).
+- **The host.** An absolute signature includes the host, so the URL must be checked on the same host it was made for. Behind a proxy, set [`trustProxy`](./requests#client-address-and-proxies). Outside a request, set `app.url`. Use `absolute: false` when the host can differ.
+
 ## Which host?
 
 Inside a request, absolute URLs use the request's scheme and host. Behind a proxy that depends on [`trustProxy`](./requests#client-address-and-proxies). Outside a request, for example in a queued job, they use the `app.url` config value, or `http://localhost` when it is not set:
@@ -65,4 +102,12 @@ declare module '@amphion/http' {
 }
 ```
 
-Signed URLs (`url().signedRoute()`) come in step C of Phase 2.
+
+## Errors
+
+| Code | Meaning |
+| --- | --- |
+| `E_ROUTE_NOT_DEFINED` | No route has the name given to `route()` |
+| `E_MISSING_ROUTE_PARAMETER` | A required parameter is missing; the message names the route and the parameter |
+| `E_INVALID_SIGNATURE` | 403: a signed URL was changed, has expired, or has no signature |
+| `E_ENCRYPTION_NOT_REGISTERED` | Signed URLs were used without `EncryptionServiceProvider` |

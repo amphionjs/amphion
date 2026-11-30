@@ -4,6 +4,8 @@ import { Env } from '@amphion/core'
 export default Env.create(new URL('..', import.meta.url), {
   APP_NAME: Env.string().default('Amphion Playground'),
   APP_ENV: Env.enum(['local', 'testing', 'production'] as const).default('local'),
+  APP_DEBUG: Env.boolean().default(false),
+  APP_URL: Env.url().optional(),
   // Optional here on purpose: the encrypter reports a missing key (E_MISSING_APP_KEY, with the
   // command that creates one) when it is first used, and key:generate can run without a key.
   APP_KEY: Env.string().optional(),

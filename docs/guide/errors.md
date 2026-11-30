@@ -40,7 +40,7 @@ throw new QuotaExceeded()
 
 ## Reporting and rendering
 
-Like Laravel, an exception may decide how it is logged and what HTTP response it produces by defining `report()` and `render(ctx)`. The HTTP exception handler calls them when they exist (see [error responses](./responses#error-responses)). They are not declared on the base class, so you write them without `override`.
+Like Laravel, an exception may decide how it is logged and what HTTP response it produces by defining `report()` and `render(ctx)`. The HTTP exception handler calls them when they exist (see [error handling](./error-handling)). They are not declared on the base class, so you write them without `override`.
 
 ## Error codes
 

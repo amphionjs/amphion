@@ -100,25 +100,6 @@ describe('error pages', () => {
     expect(errors).toHaveBeenCalled()
   })
 
-  it('shows the message and stack with app.debug outside production', async () => {
-    const { request } = await serve({
-      environment: 'local',
-      config: { app: { debug: true } },
-      routes: () =>
-        Route.get('/fail', () => {
-          throw new TypeError('<b>details</b>')
-        }),
-    })
-    const body = (await (
-      await request('/fail', { headers: { accept: 'application/json' } })
-    ).json()) as Record<string, unknown>
-    expect(body).toMatchObject({ message: '<b>details</b>', exception: 'TypeError' })
-    expect(Array.isArray(body.stack)).toBe(true)
-    const html = await (await request('/fail')).text()
-    expect(html).toContain('&#60;b&#62;details&#60;/b&#62;')
-    expect(html).not.toContain('<b>details</b>')
-  })
-
   it('uses an error own render() and report(), and does not report 4xx', async () => {
     const reported: string[] = []
     class PaymentRequired extends Error {

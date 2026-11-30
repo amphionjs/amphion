@@ -78,6 +78,6 @@ export class HttpContext {
     this.id = id
     this.container = container
     this.request = new Request(raw.request, this, config, trust)
-    this.response = new Response(raw.response, this)
+    this.response = new Response(raw.response, this, config)
   }
 }

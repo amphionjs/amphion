@@ -1,9 +1,12 @@
 import type { IncomingHttpHeaders, IncomingMessage } from 'node:http'
 import type { TLSSocket } from 'node:tls'
 import { Arr } from '@amphion/core'
+import { parseCookie } from 'cookie'
 import Negotiator from 'negotiator'
 import type { ResolvedHttpConfig } from '../config.ts'
 import type { HttpContext } from '../context.ts'
+import { type SignatureCheckOptions, UrlGenerator } from '../routing/url-generator.ts'
+import { cookiePurpose, encrypterFrom } from '../support/encryption.ts'
 import { forwardedChain, normalizeAddress, type TrustFunction } from '../support/proxy.ts'
 import { type ParsedBody, parseBody, parseQuery, type UploadedFiles } from './body-parser.ts'
 import { UploadedFile } from './uploaded-file.ts'
@@ -33,6 +36,8 @@ export class Request {
   #chain: string[] | undefined
   #negotiator: Negotiator | undefined
   #types: string[] | undefined
+  #cookies: Record<string, string | undefined> | undefined
+  readonly #decrypted = new Map<string, { value: unknown } | undefined>()
   readonly #tmpFiles: string[] = []
 
   constructor(
@@ -144,6 +149,14 @@ export class Request {
   is(...patterns: string[]): boolean {
     const path = this.path()
     return patterns.some((pattern) => matchesPattern(pattern.replace(/^\/+/, '') || '/', path))
+  }
+
+  /**
+   * True when the URL carries a valid, unexpired signature (see `url().signedRoute()`), like
+   * Laravel's `$request->hasValidSignature()`.
+   */
+  hasValidSignature(options?: SignatureCheckOptions): boolean {
+    return this.#ctx.container.make(UrlGenerator).hasValidSignature(this, options)
   }
 
   /** True when the matched route's name matches one of the patterns: `posts.*`. */
@@ -303,6 +316,50 @@ export class Request {
   /** The `User-Agent` header. */
   userAgent(): string | undefined {
     return this.raw.headers['user-agent']
+  }
+
+  // Cookies ----------------------------------------------------------------------------------
+
+  /**
+   * An encrypted cookie's value (set with `response.cookie()`), or `fallback` when the cookie is
+   * missing, was changed, belongs to another name, or has expired.
+   */
+  cookie<T = unknown>(name: string, fallback?: T): T | undefined {
+    let entry = this.#decrypted.get(name)
+    if (!this.#decrypted.has(name)) {
+      const raw = this.#parsedCookies()[name]
+      entry = undefined
+      if (raw !== undefined) {
+        try {
+          const encrypter = encrypterFrom(this.#ctx.container, 'Encrypted cookies')
+          entry = { value: encrypter.decrypt(raw, { purpose: cookiePurpose(name) }) }
+        } catch (error) {
+          if ((error as { code?: unknown }).code !== 'E_DECRYPT') throw error
+        }
+      }
+      this.#decrypted.set(name, entry)
+    }
+    return entry === undefined ? fallback : (entry.value as T)
+  }
+
+  /** Every encrypted cookie that decrypts, by name. */
+  cookies(): Record<string, unknown> {
+    const result: Record<string, unknown> = {}
+    for (const name of Object.keys(this.#parsedCookies())) {
+      const value = this.cookie(name)
+      if (value !== undefined) result[name] = value
+    }
+    return result
+  }
+
+  /** A plain cookie's value, as the client sent it. Never trust it. */
+  plainCookie(name: string, fallback?: string): string | undefined {
+    return this.#parsedCookies()[name] ?? fallback
+  }
+
+  #parsedCookies(): Record<string, string | undefined> {
+    this.#cookies ??= this.raw.headers.cookie ? parseCookie(this.raw.headers.cookie) : {}
+    return this.#cookies
   }
 
   // Client address -----------------------------------------------------------------------------

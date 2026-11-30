@@ -6,25 +6,39 @@
 // Adds withRouting() and withMiddleware() to ApplicationBuilder.
 export { HttpSetup, httpSetup, type RouteLoader, type RoutingOptions } from './bootstrap.ts'
 export {
+  type CookieDefaults,
   type Duration,
   defineHttpConfig,
   type HttpConfig,
   type ResolvedHttpConfig,
   resolveHttpConfig,
+  type SecurityHeadersConfig,
   type Size,
 } from './config.ts'
 export { HttpContext, type RouteParams } from './context.ts'
 export {
+  CookieTooLargeException,
   DuplicateRouteException,
+  EncryptionNotRegisteredException,
   HttpNotRegisteredException,
+  InvalidCorsConfigException,
   InvalidRouteException,
+  InvalidSignatureException,
   MiddlewareNotFoundException,
   MissingRouteParameterException,
   RouteNotDefinedException,
   RoutesCommittedException,
   UnsafeRedirectException,
 } from './exceptions/errors.ts'
-export { ExceptionHandler, statusOf } from './exceptions/handler.ts'
+export {
+  type ErrorClass,
+  ExceptionHandler,
+  Exceptions,
+  formatError,
+  type RenderCallback,
+  type ReportCallback,
+  statusOf,
+} from './exceptions/handler.ts'
 export {
   abort,
   abortIf,
@@ -37,6 +51,13 @@ export {
   PayloadTooLargeException,
   UnsupportedMediaTypeException,
 } from './exceptions/http-exception.ts'
+export {
+  type CorsConfig,
+  defineCorsConfig,
+  HandleCors,
+} from './middleware/builtin/handle-cors.ts'
+export { SecurityHeaders } from './middleware/builtin/security-headers.ts'
+export { ValidateSignature } from './middleware/builtin/validate-signature.ts'
 export {
   type GroupChanges,
   type MiddlewareClass,
@@ -51,7 +72,12 @@ export type { UploadedFiles } from './request/body-parser.ts'
 export { Request } from './request/request.ts'
 export { UploadedFile } from './request/uploaded-file.ts'
 export { Redirector } from './response/redirector.ts'
-export { contentDisposition, type HeaderValue, Response } from './response/response.ts'
+export {
+  type CookieOptions,
+  contentDisposition,
+  type HeaderValue,
+  Response,
+} from './response/response.ts'
 export { Route, route, url } from './routing/helpers.ts'
 export { FindMyWayMatcher, type Matcher, type RouteMatch } from './routing/matcher.ts'
 export { PendingResource, type ResourceAction } from './routing/resource.ts'
@@ -76,6 +102,8 @@ export {
   type RouteParametersFor,
   type RouteRegistry,
   type RouteUrlOptions,
+  type SignatureCheckOptions,
+  type SignedUrlOptions,
   UrlGenerator,
 } from './routing/url-generator.ts'
 export { HttpKernel } from './server/kernel.ts'
