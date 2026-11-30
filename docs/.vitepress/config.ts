@@ -25,6 +25,10 @@ export default defineConfig({
         ],
       },
       {
+        text: 'Security',
+        items: [{ text: 'Encryption', link: '/guide/encryption' }],
+      },
+      {
         text: 'Helpers',
         items: [
           { text: 'Strings and arrays', link: '/guide/helpers' },

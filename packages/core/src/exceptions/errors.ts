@@ -52,6 +52,11 @@ export class InvalidEnvException extends Exception {
   static override code: string | undefined = 'E_INVALID_ENV'
 }
 
+/** A duration such as `'7d'` could not be parsed. */
+export class InvalidDurationException extends Exception {
+  static override code: string | undefined = 'E_INVALID_DURATION'
+}
+
 /** An application method was called in the wrong lifecycle state. */
 export class InvalidAppStateException extends Exception {
   static override code: string | undefined = 'E_INVALID_APP_STATE'

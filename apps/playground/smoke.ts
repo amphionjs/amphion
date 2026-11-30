@@ -2,14 +2,19 @@
 // package.json subpath imports (#app/*, #bootstrap/*, #config/*) and workspace packages resolved
 // from source all work together with no build step, and it checks the Phase 1 exit criteria:
 // the app boots, resolves a service with injected dependencies, reads typed config, and shuts
-// down cleanly on Ctrl+C.
+// down cleanly on Ctrl+C. It also checks that the encrypter is keyed from APP_KEY.
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import type { AddressInfo } from 'node:net'
 import { ConfigRepository, config } from '@amphion/core'
+import { Encrypter, generateKey, MessageVerifier } from '@amphion/encryption'
 import Greeter from '#app/Services/Greeter.ts'
 import app from '#bootstrap/app.ts'
 import { createPlaygroundServer } from './server.ts'
+
+// CI has no .env file, so give the app a key. bootstrap/env.ts is first read during app.boot(),
+// and the real environment wins over .env. The child process below inherits it.
+process.env.APP_KEY ??= generateKey()
 
 // 1. Boot, serve one request, shut down.
 const server = await createPlaygroundServer()
@@ -25,7 +30,17 @@ const greeter = app.make(Greeter)
 assert.equal(greeter.config, app.make(ConfigRepository))
 assert.equal(app.make(Greeter), greeter)
 
-// 3. Typed config: `config('app.port')` is a number at compile time and at runtime.
+// 3. The encrypter and the verifier are keyed from APP_KEY.
+const encrypter = app.make(Encrypter)
+assert.deepEqual(encrypter.decrypt(encrypter.encrypt({ id: 1 })), { id: 1 })
+assert.deepEqual(new Encrypter({ key: process.env.APP_KEY }).decrypt(encrypter.encrypt('x')), 'x')
+const verifier = app.make(MessageVerifier)
+assert.equal(
+  verifier.unsign(verifier.sign('signed', { purpose: 'smoke' }), { purpose: 'smoke' }),
+  'signed',
+)
+
+// 4. Typed config: `config('app.port')` is a number at compile time and at runtime.
 const configuredPort: number = config('app.port')
 assert.equal(typeof configuredPort, 'number')
 // @ts-expect-error: a typo in a config path is a compile error.
@@ -35,7 +50,7 @@ await app.terminate()
 assert.equal(app.state, 'terminated')
 assert.equal(server.listening, false)
 
-// 4. Ctrl+C on a real server process: it must log its shutdown and exit with code 0.
+// 5. Ctrl+C on a real server process: it must log its shutdown and exit with code 0.
 const child = spawn(process.execPath, ['--conditions=amphion-source', 'server.ts'], {
   cwd: import.meta.dirname,
   env: { ...process.env, PORT: '0', APP_ENV: 'local', NODE_ENV: '' },

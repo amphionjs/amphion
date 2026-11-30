@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@amphion/core": "workspace:^"
+    "@amphion/core": "workspace:^",
+    "@amphion/encryption": "workspace:^"
   },
   "engines": {
     "node": ">=24"

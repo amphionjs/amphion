@@ -49,6 +49,7 @@ export {
   CircularDependencyException,
   DeferredBindingException,
   InvalidAppStateException,
+  InvalidDurationException,
   InvalidEnvException,
   NoContainerException,
   NoRequestScopeException,
@@ -71,5 +72,6 @@ export {
 } from './providers/service-provider.ts'
 export { Arr, type ArrHelpers } from './support/arr.ts'
 export { type Accessor, Collection, collect, type WhereOperator } from './support/collection.ts'
+export { parseDuration } from './support/duration.ts'
 export { LazyCollection } from './support/lazy-collection.ts'
 export { type BuiltInStrHelpers, Str, type StrHelpers } from './support/str.ts'

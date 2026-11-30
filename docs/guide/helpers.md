@@ -50,6 +50,21 @@ Arr.random(items)
 
 `Arr.set` refuses the path segments `__proto__`, `prototype` and `constructor`, so a dot path built from user input cannot pollute a prototype.
 
+## Durations
+
+`parseDuration()` turns a duration into milliseconds. Framework options that take an expiry, such as `expiresIn` on [encrypted and signed values](./encryption), accept the same input.
+
+```ts
+import { parseDuration } from '@amphion/core'
+
+parseDuration('30s') // 30000
+parseDuration('7d') // 604800000
+parseDuration('1h 30m') // 5400000
+parseDuration(250) // 250: a number is already milliseconds
+```
+
+A string is one or more `<integer><unit>` groups. The units are `ms`, `s`, `m`, `h`, `d` and `w`. Anything else, such as `'1.5h'`, `'7 days'` or a negative number, throws `E_INVALID_DURATION`.
+
 ## Macros
 
 Add your own helpers with `Str.macro()`, and type them by augmenting the `StrHelpers` interface:

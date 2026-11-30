@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@amphion/core": "workspace:^"
+    "@amphion/core": "workspace:^",
+    "@amphion/encryption": "workspace:^"
   },
   "devDependencies": {
     "@types/autocannon": "catalog:",

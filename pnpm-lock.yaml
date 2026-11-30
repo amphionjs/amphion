@@ -229,12 +229,18 @@ importers:
       '@amphion/core':
         specifier: workspace:^
         version: link:../../packages/core
+      '@amphion/encryption':
+        specifier: workspace:^
+        version: link:../../packages/encryption
 
   benchmarks:
     dependencies:
       '@amphion/core':
         specifier: workspace:^
         version: link:../packages/core
+      '@amphion/encryption':
+        specifier: workspace:^
+        version: link:../packages/encryption
     devDependencies:
       '@types/autocannon':
         specifier: 'catalog:'

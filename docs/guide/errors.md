@@ -49,4 +49,5 @@ Every framework error has a code that starts with `E_`, a message that says what
 | Code | Meaning |
 | --- | --- |
 | `E_INVALID_ENV` | Environment variables are missing or invalid ([configuration](./configuration)) |
+| `E_INVALID_DURATION` | A duration such as `'7d'` could not be parsed ([helpers](./helpers#durations)) |
 | `E_INVALID_APP_STATE` | An application method was called in the wrong lifecycle state, such as `boot()` after `terminate()` |
