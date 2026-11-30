@@ -4,7 +4,10 @@
   "private": true,
   "description": "HTTP server, router, Request, Response, cookies, middleware pipeline and exception handler. Part of the Amphion framework for Node.js.",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/bootstrap.ts",
+    "./dist/bootstrap.js"
+  ],
   "exports": {
     ".": {
       "amphion-source": "./src/index.ts",
@@ -22,7 +25,13 @@
   },
   "dependencies": {
     "@amphion/core": "workspace:^",
-    "@amphion/encryption": "workspace:^"
+    "@amphion/encryption": "workspace:^",
+    "@fastify/busboy": "^3.2.6",
+    "find-my-way": "^9.10.2",
+    "mime-types": "^3.0.2",
+    "negotiator": "^1.1.0",
+    "qs": "^6.17.1",
+    "secure-json-parse": "^4.1.1"
   },
   "engines": {
     "node": ">=24"
@@ -50,5 +59,10 @@
         "default": "./dist/index.js"
       }
     }
+  },
+  "devDependencies": {
+    "@types/mime-types": "^3.0.1",
+    "@types/negotiator": "^0.6.5",
+    "@types/qs": "^6.15.1"
   }
 }

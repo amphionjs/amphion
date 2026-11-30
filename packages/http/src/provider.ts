@@ -1,0 +1,94 @@
+import {
+  type ConfigPath,
+  NoRequestScopeException,
+  ServiceProvider,
+  type Token,
+  token,
+} from '@amphion/core'
+import { Encrypter } from '@amphion/encryption'
+import { httpSetup, type RoutingOptions } from './bootstrap.ts'
+import { type HttpConfig, type ResolvedHttpConfig, resolveHttpConfig } from './config.ts'
+import { HttpContext } from './context.ts'
+import { ExceptionHandler } from './exceptions/handler.ts'
+import { Request } from './request/request.ts'
+import { Response } from './response/response.ts'
+import { Router } from './routing/router.ts'
+import { UrlGenerator } from './routing/url-generator.ts'
+import { HttpKernel } from './server/kernel.ts'
+import { HttpServer } from './server/server.ts'
+
+/** The resolved `config/http.ts` values. */
+export const HttpConfigToken: Token<ResolvedHttpConfig> = token('HttpConfig')
+
+/**
+ * Registers the HTTP layer: the router, the URL generator, the kernel, the server and the
+ * exception handler, plus `HttpContext`, `Request` and `Response` as request-scoped bindings.
+ *
+ * Once every provider has booted, it loads the route files from `withRouting()`, compiles the
+ * router, and builds the encrypter, so a server with a missing `APP_KEY` fails before it listens.
+ */
+export class HttpServiceProvider extends ServiceProvider {
+  register(): void {
+    const app = this.app
+    const setup = httpSetup(app)
+
+    app.singleton(HttpConfigToken, () =>
+      resolveHttpConfig(app.config.get('http' as ConfigPath) as HttpConfig),
+    )
+    app.singleton(Router, () => new Router(app, setup.middleware))
+    app.singleton(UrlGenerator, () => new UrlGenerator(app.make(Router), app.config))
+    if (!app.bound(ExceptionHandler)) app.singleton(ExceptionHandler)
+    app.singleton(
+      HttpKernel,
+      () =>
+        new HttpKernel(
+          app,
+          app.make(Router),
+          setup.middleware,
+          app.make(ExceptionHandler),
+          app.make(HttpConfigToken),
+        ),
+    )
+    app.singleton(
+      HttpServer,
+      () => new HttpServer(app, app.make(HttpKernel), app.make(HttpConfigToken)),
+    )
+
+    // The kernel puts these into each request scope; resolving them anywhere else is an error.
+    const outside = (name: string) => (): never => {
+      throw new NoRequestScopeException(`${name} is only available while a request is handled.`, {
+        help: 'Inject it into controllers, middleware or form requests, not into singletons.',
+      })
+    }
+    app.scoped(HttpContext, outside('HttpContext'))
+    app.scoped(Request, outside('Request'))
+    app.scoped(Response, outside('Response'))
+  }
+
+  boot(): void {
+    const app = this.app
+    app.booted(async () => {
+      const router = app.make(Router)
+      await loadRoutes(router, httpSetup(app).routing)
+      router.commit()
+      app.make(HttpKernel)
+      if (app.bound(Encrypter)) app.make(Encrypter)
+    })
+  }
+}
+
+async function loadRoutes(router: Router, options: RoutingOptions): Promise<void> {
+  if (options.health !== undefined) {
+    router.get(options.health, ({ response }) => {
+      response.header('cache-control', 'no-store').send('Application up')
+    })
+  }
+  const { web, api } = options
+  if (web) await router.group({ middleware: 'web' }, async () => web(router))
+  if (api) {
+    await router.group({ prefix: options.apiPrefix ?? '/api', middleware: 'api' }, async () =>
+      api(router),
+    )
+  }
+  await options.then?.(router)
+}

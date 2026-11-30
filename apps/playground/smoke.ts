@@ -1,13 +1,14 @@
 // Smoke test, run by CI on every supported Node.js version. It proves that Node's type stripping,
-// package.json subpath imports (#app/*, #bootstrap/*, #config/*) and workspace packages resolved
-// from source all work together with no build step, and it checks the Phase 1 exit criteria:
-// the app boots, resolves a service with injected dependencies, reads typed config, and shuts
-// down cleanly on Ctrl+C. It also checks that the encrypter is keyed from APP_KEY.
+// package.json subpath imports (#app/*, #bootstrap/*, #config/*, #routes/*) and workspace
+// packages resolved from source all work together with no build step. It checks the Phase 1 exit
+// criteria (the app boots, resolves a service with injected dependencies, reads typed config, and
+// shuts down cleanly on Ctrl+C), that the encrypter is keyed from APP_KEY, and that the app
+// serves its routes through @amphion/http.
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import type { AddressInfo } from 'node:net'
 import { ConfigRepository, config } from '@amphion/core'
 import { Encrypter, generateKey, MessageVerifier } from '@amphion/encryption'
+import { route } from '@amphion/http'
 import Greeter from '#app/Services/Greeter.ts'
 import app from '#bootstrap/app.ts'
 import { createPlaygroundServer } from './server.ts'
@@ -16,14 +17,20 @@ import { createPlaygroundServer } from './server.ts'
 // and the real environment wins over .env. The child process below inherits it.
 process.env.APP_KEY ??= generateKey()
 
-// 1. Boot, serve one request, shut down.
+// 1. Boot, serve the routes, shut down.
 const server = await createPlaygroundServer()
-await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
-const { port } = server.address() as AddressInfo
+const { port } = await server.listen(0, '127.0.0.1')
+const base = `http://127.0.0.1:${port}`
 
-const response = await fetch(`http://127.0.0.1:${port}/`)
-assert.equal(response.status, 200)
-assert.equal(await response.text(), 'Hello from Amphion Playground.')
+const home = await fetch(`${base}/`)
+assert.equal(home.status, 200)
+assert.equal(await home.text(), 'Hello from Amphion Playground.')
+assert.equal(await (await fetch(`${base}/hello`)).text(), 'Hello, world')
+assert.deepEqual(await (await fetch(`${base}/greet/Ann`)).json(), { message: 'Hello, Ann!' })
+assert.deepEqual(await (await fetch(`${base}/api/status`)).json(), { status: 'ok' })
+assert.equal((await fetch(`${base}/up`)).status, 200)
+assert.equal((await fetch(`${base}/greet/123`)).status, 404)
+assert.equal(route('greet', { name: 'Ann' }, { absolute: false }), '/greet/Ann')
 
 // 2. A service with an injected dependency, shared as a singleton.
 const greeter = app.make(Greeter)

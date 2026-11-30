@@ -6,7 +6,8 @@
   "imports": {
     "#app/*": "./app/*",
     "#bootstrap/*": "./bootstrap/*",
-    "#config/*": "./config/*"
+    "#config/*": "./config/*",
+    "#routes/*": "./routes/*"
   },
   "scripts": {
     "dev": "node --watch --conditions=amphion-source server.ts",
@@ -16,7 +17,8 @@
   },
   "dependencies": {
     "@amphion/core": "workspace:^",
-    "@amphion/encryption": "workspace:^"
+    "@amphion/encryption": "workspace:^",
+    "@amphion/http": "workspace:^"
   },
   "engines": {
     "node": ">=24"

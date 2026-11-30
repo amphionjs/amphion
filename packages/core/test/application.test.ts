@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   Application,
+  ApplicationBuilder,
   app,
   ConfigRepository,
   Container,
@@ -71,6 +72,46 @@ describe('Application', () => {
     const application = Application.configure({ basePath: emptyApp }).create()
     await application.boot()
     expect(application.config.all()).toEqual({})
+  })
+})
+
+declare module '../src/index.ts' {
+  interface ApplicationBuilder {
+    withGreeting(greeting: string): this
+  }
+}
+
+const Greeting: Token<string> = token('Greeting')
+
+describe('ApplicationBuilder extensions', () => {
+  ApplicationBuilder.macro('withGreeting', function (this: ApplicationBuilder, greeting: string) {
+    return this.onCreate((created) => created.instance(Greeting, greeting))
+  })
+
+  it('lets packages add builder steps that reach the created app', () => {
+    const created = Application.configure({ basePath: emptyApp }).withGreeting('hi').create()
+    expect(created.make(Greeting)).toBe('hi')
+  })
+
+  it('runs onCreate callbacks in order, before any provider registers', async () => {
+    const seen: string[] = []
+    class Probe extends ServiceProvider {
+      register() {
+        seen.push('register')
+      }
+    }
+    const created = Application.configure({ basePath: emptyApp })
+      .withProviders([Probe])
+      .onCreate(() => seen.push('first'))
+      .onCreate((instance) => seen.push(instance.state))
+      .create()
+    expect(seen).toEqual(['first', 'created'])
+    await created.boot()
+    expect(seen).toEqual(['first', 'created', 'register'])
+  })
+
+  it('refuses a macro that would replace a built-in method', () => {
+    expect(() => ApplicationBuilder.macro('create', () => undefined)).toThrow('built-in member')
   })
 })
 

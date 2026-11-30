@@ -5,4 +5,9 @@ import providers from './providers.ts'
 
 export default Application.configure({ basePath: new URL('..', import.meta.url) })
   .withProviders(providers)
+  .withRouting({
+    web: () => import('#routes/web.ts'),
+    api: () => import('#routes/api.ts'),
+    health: '/up',
+  })
   .create()

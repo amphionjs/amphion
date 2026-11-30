@@ -12,6 +12,7 @@ import type {
   ServiceProvider,
 } from '../providers/service-provider.ts'
 import { dataGet } from '../support/data.ts'
+import { addMacro } from '../support/macroable.ts'
 
 /** The application's lifecycle, in order. */
 export type AppState = 'created' | 'registered' | 'booted' | 'ready' | 'terminating' | 'terminated'
@@ -51,7 +52,29 @@ type ProviderInstance = ServiceProvider & ProviderHooks
  * ```
  */
 export class ApplicationBuilder {
+  /**
+   * Adds a builder method, the way packages add their own `with*()` steps. `@amphion/http` adds
+   * `withRouting()` and `withMiddleware()` this way, and types them by augmenting this class:
+   *
+   * ```ts
+   * declare module '@amphion/core' {
+   *   interface ApplicationBuilder {
+   *     withRouting(options: RoutingOptions): this
+   *   }
+   * }
+   * ApplicationBuilder.macro('withRouting', function (this: ApplicationBuilder, options) {
+   *   return this.onCreate((app) => app.instance(RoutingOptions, options))
+   * })
+   * ```
+   *
+   * A macro cannot replace a built-in method.
+   */
+  static macro(name: string, fn: (this: ApplicationBuilder, ...args: never[]) => unknown): void {
+    addMacro(ApplicationBuilder.prototype, name, fn)
+  }
+
   readonly #options: ApplicationOptions & { providers: ProviderEntry[] }
+  readonly #creating: ((app: Application) => void)[] = []
 
   constructor(options: ApplicationOptions) {
     this.#options = { ...options, providers: [...(options.providers ?? [])] }
@@ -75,9 +98,20 @@ export class ApplicationBuilder {
     return this
   }
 
+  /**
+   * Runs a callback with the application as soon as {@link create} has built it, before any
+   * provider registers. Builder macros use it to hand their options to the app.
+   */
+  onCreate(callback: (app: Application) => void): this {
+    this.#creating.push(callback)
+    return this
+  }
+
   /** Creates the application. Call `await app.boot()` next. */
   create(): Application {
-    return new Application(this.#options)
+    const app = new Application(this.#options)
+    for (const callback of this.#creating) callback(app)
+    return app
   }
 }
 

@@ -1,0 +1,172 @@
+import { type ConfigPath, type ConfigRepository, RequestContext } from '@amphion/core'
+import qs from 'qs'
+import { HttpContext } from '../context.ts'
+import { MissingRouteParameterException, RouteNotDefinedException } from '../exceptions/errors.ts'
+import { PARAM, type Route } from './route.ts'
+import type { Router } from './router.ts'
+
+/**
+ * Route parameters for URL generation: an object by name (extra keys become the query string),
+ * a list in URI order, or one value for a route with one parameter. A value may be any object
+ * with `getRouteKey()`, such as a model.
+ */
+export type RouteParameters =
+  | Record<string, unknown>
+  | readonly unknown[]
+  | string
+  | number
+  | { getRouteKey(): unknown }
+
+/**
+ * Typed route names and parameters. The route type generator (Phase 3) augments it; while it is
+ * empty, any name is accepted.
+ *
+ * ```ts
+ * declare module '@amphion/http' {
+ *   interface RouteRegistry {
+ *     'posts.show': { post: string | number }
+ *   }
+ * }
+ * ```
+ */
+// biome-ignore lint/suspicious/noEmptyInterface: filled in by declaration merging
+export interface RouteRegistry {}
+
+/** A route name: any string until {@link RouteRegistry} is filled in. */
+export type RouteName = keyof RouteRegistry extends never ? string : keyof RouteRegistry & string
+
+/** The parameters of a named route: its {@link RouteRegistry} entry, once declared. */
+export type RouteParametersFor<N extends string> = N extends keyof RouteRegistry
+  ? RouteRegistry[N]
+  : RouteParameters
+
+/** Options for {@link UrlGenerator.route}. */
+export interface RouteUrlOptions {
+  /** `true` (the default) for `https://host/path`, `false` for `/path`. */
+  absolute?: boolean
+}
+
+/**
+ * Makes URLs to paths and named routes, like Laravel's `UrlGenerator` (`url()` and `route()`).
+ * Inside a request, absolute URLs use the request's scheme and host; elsewhere they use the
+ * `app.url` config value.
+ */
+export class UrlGenerator {
+  readonly #router: Router
+  readonly #config: ConfigRepository
+
+  constructor(router: Router, config: ConfigRepository) {
+    this.#router = router
+    this.#config = config
+  }
+
+  /** The URL to a named route: `route('posts.show', { post: 1 })`. */
+  route<N extends RouteName>(
+    name: N,
+    parameters?: RouteParametersFor<N>,
+    options: RouteUrlOptions = {},
+  ): string {
+    const route = this.#router.getByName(name)
+    if (!route) throw new RouteNotDefinedException(`Route [${name}] not defined.`)
+    return this.toRoute(route, (parameters ?? {}) as RouteParameters, options)
+  }
+
+  /** The URL to a route object. */
+  toRoute(route: Route, parameters: RouteParameters = {}, options: RouteUrlOptions = {}): string {
+    const values = normalizeParameters(route, parameters)
+    const used = new Set<string>()
+    const fill = (template: string, encode: (value: string) => string): string =>
+      template.replace(PARAM, (_match, name: string, _field: string | undefined, optional) => {
+        const value = values[name]
+        if (value === undefined || value === null || value === '') {
+          if (optional) return ''
+          throw new MissingRouteParameterException(
+            `Missing required parameter for [Route: ${route.getName() ?? route.uri}] [URI: ${route.uri}] [Missing parameter: ${name}].`,
+          )
+        }
+        used.add(name)
+        return encode(routeKey(value, route.bindingFields[name]))
+      })
+
+    const domain = route.getDomain()
+    const host = domain === undefined ? undefined : fill(domain, (value) => value)
+    let path = fill(route.uri, encodeURIComponent).replace(/\/+$/, '') || '/'
+    path = path.replace(/\/{2,}/g, '/')
+
+    const extra: Record<string, unknown> = {}
+    for (const [key, value] of Object.entries(values)) {
+      if (!used.has(key) && !route.parameterNames.includes(key)) extra[key] = value
+    }
+    const query = qs.stringify(extra)
+    const relative = query === '' ? path : `${path}?${query}`
+
+    if (options.absolute === false && host === undefined) return relative
+    const root = this.root()
+    if (host === undefined) return root + relative
+    const scheme = root.slice(0, root.indexOf('://'))
+    return `${scheme}://${host}${relative}`
+  }
+
+  /** An absolute URL to a path in this app: `to('/posts', { page: 2 })`. */
+  to(path: string, query: Record<string, unknown> = {}): string {
+    if (/^[a-z][a-z0-9+.-]*:\/\//i.test(path)) return path
+    const search = qs.stringify(query)
+    const clean = `/${path.replace(/^\/+/, '')}`
+    return this.root() + (search === '' ? clean : `${clean}?${search}`)
+  }
+
+  /** The current request's URL without the query string. */
+  current(): string {
+    const ctx = currentContext()
+    return ctx ? ctx.request.url() : this.root()
+  }
+
+  /** The current request's URL with the query string. */
+  full(): string {
+    const ctx = currentContext()
+    return ctx ? ctx.request.fullUrl() : this.root()
+  }
+
+  /** `scheme://host[:port]`: from the current request, else `app.url`, else `http://localhost`. */
+  root(): string {
+    const ctx = currentContext()
+    if (ctx) return ctx.request.root()
+    const configured = this.#config.get('app.url' as ConfigPath)
+    return typeof configured === 'string' && configured !== ''
+      ? configured.replace(/\/+$/, '')
+      : 'http://localhost'
+  }
+}
+
+function currentContext(): HttpContext | undefined {
+  return RequestContext.get()?.instances.get(HttpContext) as HttpContext | undefined
+}
+
+function normalizeParameters(route: Route, parameters: RouteParameters): Record<string, unknown> {
+  if (Array.isArray(parameters)) {
+    const named: Record<string, unknown> = {}
+    route.parameterNames.forEach((name, index) => {
+      if (index < parameters.length) named[name] = parameters[index]
+    })
+    return named
+  }
+  if (
+    typeof parameters !== 'object' ||
+    parameters === null ||
+    typeof (parameters as { getRouteKey?: unknown }).getRouteKey === 'function'
+  ) {
+    const first = route.parameterNames[0]
+    return first === undefined ? {} : { [first]: parameters }
+  }
+  return parameters as Record<string, unknown>
+}
+
+function routeKey(value: unknown, field: string | undefined): string {
+  if (value !== null && typeof value === 'object') {
+    if (field !== undefined && field in value)
+      return String((value as Record<string, unknown>)[field])
+    const getRouteKey = (value as { getRouteKey?: () => unknown }).getRouteKey
+    if (typeof getRouteKey === 'function') return String(getRouteKey.call(value))
+  }
+  return String(value)
+}

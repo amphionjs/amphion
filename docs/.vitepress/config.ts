@@ -25,6 +25,17 @@ export default defineConfig({
         ],
       },
       {
+        text: 'The HTTP layer',
+        items: [
+          { text: 'Routing', link: '/guide/routing' },
+          { text: 'Middleware', link: '/guide/middleware' },
+          { text: 'Controllers', link: '/guide/controllers' },
+          { text: 'Requests', link: '/guide/requests' },
+          { text: 'Responses', link: '/guide/responses' },
+          { text: 'URL generation', link: '/guide/urls' },
+        ],
+      },
+      {
         text: 'Security',
         items: [{ text: 'Encryption', link: '/guide/encryption' }],
       },
