@@ -31,3 +31,6 @@ Thumbs.db
 # AGENTS.md, CLAUDE.md, .claude/settings.json, .claude/skills/ and .mcp.json ARE committed.
 CLAUDE.local.md
 .claude/settings.local.json
+
+# Scratch apps made by the lyre tests
+apps/playground/.lyre-tmp/

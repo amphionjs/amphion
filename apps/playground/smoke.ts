@@ -31,6 +31,9 @@ assert.deepEqual(await (await fetch(`${base}/api/status`)).json(), { status: 'ok
 assert.equal((await fetch(`${base}/up`)).status, 200)
 assert.equal((await fetch(`${base}/greet/123`)).status, 404)
 assert.equal(route('greet', { name: 'Ann' }, { absolute: false }), '/greet/Ann')
+// types/routes.ts (written by `lyre route:types`) makes route names a compile-time check.
+// @ts-expect-error 'greeting' is not a route name.
+assert.throws(() => route('greeting'), /E_ROUTE_NOT_DEFINED|not defined/)
 
 // Security headers on every response, an encrypted cookie, and a signed link.
 assert.equal(home.headers.get('x-content-type-options'), 'nosniff')

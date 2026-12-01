@@ -239,14 +239,27 @@ The fallback route runs when no other route matches, instead of the default 404.
 
 ## Listing routes
 
-`router.toJSON()` returns every route with its methods, URI, name, action, middleware and domain. The `node lyre.ts route:list` command (Phase 3) prints this list.
+```bash
+node lyre.ts route:list
+```
+
+```text
+  GET        / ........................................ home › Closure
+  GET        api/posts ............ posts.index › PostsController@index
+  PUT|PATCH  api/posts/{post} .... posts.update › PostsController@update
+```
+
+- **Filtering.** `--method=post`, `--name=posts` and `--path=api` narrow the list.
+- **Middleware.** `-v` shows each route's middleware.
+- **JSON.** `--json` prints `router.toJSON()`, which returns every route with its methods, URI, name, action, middleware, domain and parameters:
 
 ```ts
 import { Router } from '@amphion/http'
 
 app.make(Router).toJSON()
 // [{ methods: ['GET'], uri: '/posts/{post}', name: 'posts.show',
-//    action: 'PostsController@show', middleware: ['web'], domain: null }]
+//    action: 'PostsController@show', middleware: ['web'], domain: null,
+//    parameters: [{ name: 'post', optional: false }] }]
 ```
 
 The route class itself is exported as `RouteDefinition`, because `Route` is the facade.

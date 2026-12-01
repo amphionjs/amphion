@@ -1,6 +1,6 @@
 # Controllers
 
-Controllers group related request handling into a class. They live in `app/Http/Controllers`.
+Controllers group related request handling into a class. They live in `app/Http/Controllers`. Generate one with `node lyre.ts make:controller Users` (add `--resource`, `--api` or `--invokable` for the shapes below).
 
 ```ts
 // app/Http/Controllers/UsersController.ts

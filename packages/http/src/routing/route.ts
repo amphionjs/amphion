@@ -33,6 +33,8 @@ export interface RouteDescription {
   action: string
   middleware: string[]
   domain: string | null
+  /** The parameters in the domain and the URI, in order, for route type generation. */
+  parameters: { name: string; optional: boolean }[]
 }
 
 /** The attributes a group passes on to the routes inside it. */
@@ -292,6 +294,10 @@ export class Route {
         .filter((entry) => !this.#excluded.includes(entry))
         .map((entry) => (typeof entry === 'string' ? entry : entry.name || 'Closure')),
       domain: this.#domain ?? null,
+      parameters: this.parameterNames.map((name) => ({
+        name,
+        optional: this.optionalParameters.has(name),
+      })),
     }
   }
 

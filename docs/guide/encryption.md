@@ -35,17 +35,21 @@ In `bootstrap/env.ts`, declare `APP_KEY: Env.string().optional()`. It is optiona
 
 ### Generating a key
 
-A key is 32 random bytes, written as `base64:` followed by base64, the same format as Laravel's. Until `node lyre.ts key:generate` arrives (Phase 3), create one with:
+A key is 32 random bytes, written as `base64:` followed by base64, the same format as Laravel's. Create one with:
 
 ```bash
-node -e "console.log('base64:' + require('node:crypto').randomBytes(32).toString('base64'))"
+node lyre.ts key:generate
 ```
 
-Put the output in `.env`:
+It writes the key to `.env`:
 
 ```ini
 APP_KEY=base64:3JUT69/8us9drxYDKeF5D1uKI9iEPC4HfYx/3TRWpqQ=
 ```
+
+- **No `.env` yet.** It creates one from `.env.example`, readable by its owner only.
+- **A key is already set, or the app is in production.** It asks before writing. `--force` skips the question; without a terminal the answer is no.
+- **Printing the key.** It never prints the key unless you ask with `--show`, which prints a new key and writes nothing.
 
 Use a different key in each environment, and never commit `.env`. Anyone with the key can read every encrypted value and forge every signed one. You can also make a key in code with `generateKey()`.
 

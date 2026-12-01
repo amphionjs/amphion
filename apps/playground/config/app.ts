@@ -9,7 +9,7 @@ export default defineConfig({
   /** The root of URLs made outside a request, such as signed links in emails. */
   url: env.get('APP_URL'),
   port: env.get('PORT'),
-  /** Encrypts cookies and signs values. Generate one with the command in .env.example. */
+  /** Encrypts cookies and signs values. Generate one with node lyre.ts key:generate. */
   key: env.get('APP_KEY'),
   /** Keys used before a rotation, comma-separated, so old values still decrypt. */
   previousKeys: (env.get('APP_PREVIOUS_KEYS') ?? '')

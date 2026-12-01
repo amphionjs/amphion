@@ -9,6 +9,7 @@ export default class AppServiceProvider extends ServiceProvider {
   }
 
   shutdown(): void {
-    console.log('AppServiceProvider: shut down.')
+    // stderr, so it never mixes into the JSON that `node lyre.ts <command> --json` prints.
+    console.error('AppServiceProvider: shut down.')
   }
 }

@@ -43,7 +43,7 @@ describe('keys', () => {
     expect(error).toBeInstanceOf(MissingAppKeyException)
     expect(error?.code).toBe('E_MISSING_APP_KEY')
     expect(String(error)).toContain('APP_KEY is not set.')
-    expect(error?.help).toContain('randomBytes(32)')
+    expect(error?.help).toBe('Run node lyre.ts key:generate.')
   })
 
   it.each([

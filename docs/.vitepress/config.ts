@@ -38,6 +38,14 @@ export default defineConfig({
         ],
       },
       {
+        text: 'The console',
+        items: [
+          { text: 'The lyre console', link: '/guide/console' },
+          { text: 'Generators', link: '/guide/generators' },
+          { text: 'Tinker', link: '/guide/tinker' },
+        ],
+      },
+      {
         text: 'Security',
         items: [
           { text: 'Encryption', link: '/guide/encryption' },

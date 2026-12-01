@@ -85,7 +85,7 @@ Config loads once at boot, and the process stays alive, so there is no `config:c
 
 ### Typed config paths
 
-Add one line per config file to `types/config.ts`. After that, every `config()` path is checked: a typo is a compile error, and the value has the right type.
+`node lyre.ts make:config mail` creates `config/mail.ts` and types it for you. For files you add by hand, add one line per config file to `types/config.ts`. After that, every `config()` path is checked: a typo is a compile error, and the value has the right type.
 
 ```ts
 // types/config.ts

@@ -30,14 +30,26 @@ export type RouteParameters =
   | number
   | { getRouteKey(): unknown }
 
+/** The value of one route parameter: a string, a number, or a model (`getRouteKey()`). */
+export type RouteParameterValue = string | number | { getRouteKey(): unknown }
+
 /**
- * Typed route names and parameters. The route type generator (Phase 3) augments it; while it is
- * empty, any name is accepted.
+ * The parameters of a typed route, as `route:types` writes them: the named parameters (extra
+ * keys become the query string), a list in URI order, or a single value.
+ */
+export type TypedRouteParameters<P extends object> =
+  | (P & Record<string, unknown>)
+  | readonly RouteParameterValue[]
+  | RouteParameterValue
+
+/**
+ * Typed route names and parameters. `node lyre.ts route:types` writes `types/routes.ts`, which
+ * augments it; while it is empty, any name is accepted.
  *
  * ```ts
  * declare module '@amphion/http' {
  *   interface RouteRegistry {
- *     'posts.show': { post: string | number }
+ *     'posts.show': TypedRouteParameters<{ post: RouteParameterValue }>
  *   }
  * }
  * ```

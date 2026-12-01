@@ -21,7 +21,9 @@
     "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
-    "@amphion/core": "workspace:^"
+    "@amphion/core": "workspace:^",
+    "@amphion/encryption": "workspace:^",
+    "@clack/prompts": "^1.9.0"
   },
   "engines": {
     "node": ">=24"

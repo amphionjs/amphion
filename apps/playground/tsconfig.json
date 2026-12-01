@@ -9,5 +9,7 @@
     "declarationMap": false,
     "isolatedDeclarations": false
   },
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts"],
+  // Scratch apps made by tests/lyre.test.ts type-check on their own.
+  "exclude": ["node_modules", ".lyre-tmp"]
 }

@@ -29,6 +29,9 @@ Run from the repository root:
 - `pnpm changeset`: record a change to a published package
 - `pnpm bench`, `pnpm bench:http`: benchmarks
 - `pnpm docs:dev`: run the docs site locally
+- `pnpm --filter playground lyre <command>`: run a lyre command in the playground, such as `route:list` or `make:controller Posts --resource`. Add `--json` for output you can parse.
+
+In the playground, generate classes with `lyre make:*` instead of writing the boilerplate by hand, and run `lyre route:types` after changing its routes (a test fails while `types/routes.ts` is out of date).
 
 Run the narrowest check first (one package, one test file), then the full suite before you finish.
 

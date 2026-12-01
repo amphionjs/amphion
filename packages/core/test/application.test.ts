@@ -83,6 +83,17 @@ declare module '../src/index.ts' {
 
 const Greeting: Token<string> = token('Greeting')
 
+describe('console mode', () => {
+  it('is off until the lyre kernel turns it on', () => {
+    const application = Application.configure({ basePath: '/srv/app' }).create()
+    expect(application.runningInConsole()).toBe(false)
+    expect(application.setRunningInConsole()).toBe(application)
+    expect(application.runningInConsole()).toBe(true)
+    application.setRunningInConsole(false)
+    expect(application.runningInConsole()).toBe(false)
+  })
+})
+
 describe('ApplicationBuilder extensions', () => {
   ApplicationBuilder.macro('withGreeting', function (this: ApplicationBuilder, greeting: string) {
     return this.onCreate((created) => created.instance(Greeting, greeting))

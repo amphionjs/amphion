@@ -2,9 +2,8 @@ import { Exception } from '@amphion/core'
 
 // The errors @amphion/encryption throws. Messages never contain a key or a payload.
 
-/** The one-liner that prints a new key, until `node lyre.ts key:generate` exists (Phase 3). */
-export const GENERATE_KEY_HINT: string =
-  "Generate one with: node -e \"console.log('base64:' + require('node:crypto').randomBytes(32).toString('base64'))\" and set APP_KEY in .env."
+/** How to fix a missing or invalid key. */
+export const GENERATE_KEY_HINT: string = 'Run node lyre.ts key:generate.'
 
 /** `APP_KEY` is not set. */
 export class MissingAppKeyException extends Exception {

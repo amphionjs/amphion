@@ -151,6 +151,7 @@ export class Application extends Container {
   readonly #booted: AppHook[] = []
   readonly #terminating: AppHook[] = []
   #environment: string
+  #runningInConsole = false
   #state: AppState = 'created'
   #bootPromise: Promise<void> | undefined
   #terminatePromise: Promise<void> | undefined
@@ -243,6 +244,20 @@ export class Application extends Container {
 
   inTesting(): boolean {
     return this.#environment === 'testing'
+  }
+
+  /**
+   * True when the app runs a lyre command (or the tinker REPL) rather than serving HTTP, like
+   * Laravel's `runningInConsole()`. Providers use it to skip work only a server needs.
+   */
+  runningInConsole(): boolean {
+    return this.#runningInConsole
+  }
+
+  /** Marks the app as running a console command. The lyre kernel calls it before `boot()`. */
+  setRunningInConsole(running = true): this {
+    this.#runningInConsole = running
+    return this
   }
 
   /** Where the app is in its lifecycle. */

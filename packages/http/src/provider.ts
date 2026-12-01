@@ -1,3 +1,4 @@
+import type { CommandEntry } from '@amphion/cli'
 import {
   type ConfigPath,
   NoRequestScopeException,
@@ -28,8 +29,16 @@ export const HttpConfigToken: Token<ResolvedHttpConfig> = token('HttpConfig')
  *
  * Once every provider has booted, it loads the route files from `withRouting()`, compiles the
  * router, and builds the encrypter, so a server with a missing `APP_KEY` fails before it listens.
+ * Lyre commands skip that last check (`app.runningInConsole()`), so `key:generate` and
+ * `route:list` work without a key.
  */
 export class HttpServiceProvider extends ServiceProvider {
+  /** The lyre commands this package adds. */
+  commands: readonly CommandEntry[] = [
+    () => import('./commands/route-list.ts'),
+    () => import('./commands/route-types.ts'),
+  ]
+
   register(): void {
     const app = this.app
     const setup = httpSetup(app)
@@ -88,7 +97,7 @@ export class HttpServiceProvider extends ServiceProvider {
       app.make(HttpKernel)
       // Built now so a bad config/cors.ts fails before the server listens.
       app.make(HandleCors)
-      if (app.bound(Encrypter)) app.make(Encrypter)
+      if (app.bound(Encrypter) && !app.runningInConsole()) app.make(Encrypter)
     })
   }
 }

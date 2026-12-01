@@ -91,6 +91,10 @@ export default class AppServiceProvider extends ServiceProvider {
 }
 ```
 
+`node lyre.ts make:provider RiakServiceProvider` writes a new provider and adds it to `bootstrap/providers.ts`.
+
+A provider can also add [lyre commands](./console#commands-from-packages) through a `commands` field. In a command, `app.runningInConsole()` returns `true`, so a provider can skip work that only a server needs.
+
 Register a provider at runtime with `await app.register(MyProvider)`. If the app has already booted, the new provider boots right away. Registering the same class twice returns the first instance.
 
 ### Deferred providers

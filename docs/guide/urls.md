@@ -91,16 +91,30 @@ export default defineConfig({
 
 ## Typed route names
 
-`RouteRegistry` lists route names and their parameters. While it is empty, any name is accepted. A generator in Phase 3 will fill it from your routes. Until then you can declare names by hand, and `route()` then checks names and parameters at compile time:
+`RouteRegistry` lists route names and their parameters. While it is empty, any name is accepted. Fill it from your routes with:
+
+```bash
+node lyre.ts route:types
+```
+
+It writes `types/routes.ts`. Commit the file and run the command again after changing routes; `node lyre.ts serve` also runs it on start.
 
 ```ts
-// types/routes.ts
+// types/routes.ts (generated)
+import type { TypedRouteParameters as Params, RouteParameterValue as Value } from '@amphion/http'
+
 declare module '@amphion/http' {
   interface RouteRegistry {
-    'posts.show': { post: string | number }
+    home: Params<Record<never, never>>
+    'posts.show': Params<{ post: Value }>
   }
 }
 ```
+
+`route()`, `url().signedRoute()` and `url().temporarySignedRoute()` then check names and parameters at compile time:
+- **Names.** A route name that does not exist is a type error.
+- **Parameters.** A missing required parameter is a type error when you pass an object.
+- **Query string.** Extra keys still become the query string.
 
 
 ## Errors

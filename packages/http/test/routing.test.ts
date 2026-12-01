@@ -476,7 +476,7 @@ describe('definitions', () => {
     const { app } = await serve({
       middleware: (middleware) => middleware.alias({ auth: AuthMiddleware }),
       routes: () => {
-        Route.get('/dashboard', () => '')
+        Route.get('/dashboard/{team}/{tab?}', () => '')
           .name('dashboard')
           .middleware('auth')
       },
@@ -484,11 +484,15 @@ describe('definitions', () => {
     expect(app.make(Router).toJSON()).toEqual([
       {
         methods: ['GET'],
-        uri: '/dashboard',
+        uri: '/dashboard/{team}/{tab?}',
         name: 'dashboard',
         action: 'Closure',
         middleware: ['web', 'auth'],
         domain: null,
+        parameters: [
+          { name: 'team', optional: false },
+          { name: 'tab', optional: true },
+        ],
       },
     ])
   })

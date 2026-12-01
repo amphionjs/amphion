@@ -24,6 +24,7 @@
     "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
+    "@amphion/cli": "workspace:^",
     "@amphion/core": "workspace:^",
     "@amphion/encryption": "workspace:^",
     "@fastify/busboy": "^3.2.6",

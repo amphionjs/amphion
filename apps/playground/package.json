@@ -13,9 +13,11 @@
     "dev": "node --watch --conditions=amphion-source server.ts",
     "start": "node server.ts",
     "smoke": "node --conditions=amphion-source smoke.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lyre": "node --conditions=amphion-source lyre.ts"
   },
   "dependencies": {
+    "@amphion/cli": "workspace:^",
     "@amphion/core": "workspace:^",
     "@amphion/encryption": "workspace:^",
     "@amphion/http": "workspace:^",

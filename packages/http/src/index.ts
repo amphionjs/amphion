@@ -100,10 +100,12 @@ export {
   type RouteName,
   type RouteParameters,
   type RouteParametersFor,
+  type RouteParameterValue,
   type RouteRegistry,
   type RouteUrlOptions,
   type SignatureCheckOptions,
   type SignedUrlOptions,
+  type TypedRouteParameters,
   UrlGenerator,
 } from './routing/url-generator.ts'
 export { HttpKernel } from './server/kernel.ts'

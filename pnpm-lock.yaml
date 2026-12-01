@@ -226,6 +226,9 @@ importers:
 
   apps/playground:
     dependencies:
+      '@amphion/cli':
+        specifier: workspace:^
+        version: link:../../packages/cli
       '@amphion/core':
         specifier: workspace:^
         version: link:../../packages/core
@@ -350,6 +353,12 @@ importers:
       '@amphion/core':
         specifier: workspace:^
         version: link:../core
+      '@amphion/encryption':
+        specifier: workspace:^
+        version: link:../encryption
+      '@clack/prompts':
+        specifier: ^1.9.0
+        version: 1.9.0
 
   packages/core:
     dependencies:
@@ -395,6 +404,9 @@ importers:
 
   packages/http:
     dependencies:
+      '@amphion/cli':
+        specifier: workspace:^
+        version: link:../cli
       '@amphion/core':
         specifier: workspace:^
         version: link:../core
