@@ -72,7 +72,7 @@ const manifest = {
       default: './dist/index.js',
     },
   },
-  files: ['dist'],
+  files: ['dist', 'src'],
   scripts: {
     build: 'tsc -p tsconfig.build.json',
     typecheck: 'tsc --noEmit',

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// create-amphion: scaffolds the folder structure of a new Amphion app.
+// create-amphion: creates a new Amphion app from the template next to this file.
 // Usage: npm create amphion@latest my-app
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
+import { randomBytes } from 'node:crypto'
+import { cpSync, existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs, styleText } from 'node:util'
 
@@ -25,68 +26,32 @@ if (existsSync(root) && readdirSync(root).length > 0) {
   process.exit(1)
 }
 
-const folders = [
-  'app/Http/Controllers',
-  'app/Http/Middleware',
-  'app/Http/Requests',
-  'app/Models',
-  'app/Policies',
-  'app/Providers',
-  'app/Jobs',
-  'app/Events',
-  'app/Listeners',
-  'app/Mail',
-  'app/Notifications',
-  'app/Console/Commands',
-  'bootstrap',
-  'config',
-  'database/migrations',
-  'database/seeders',
-  'database/factories',
-  'resources/views',
-  'resources/js',
-  'resources/css',
-  'routes',
-  'storage/app',
-  'storage/logs',
-  'storage/framework',
-  'tests/Feature',
-  'tests/Unit',
-]
+// Copy the template. npm leaves .gitignore out of published packages, so dotfiles are stored
+// with a leading underscore and renamed here.
+cpSync(new URL('./template', import.meta.url), root, { recursive: true })
+renameSync(join(root, '_gitignore'), join(root, '.gitignore'))
+renameSync(join(root, '_env.example'), join(root, '.env.example'))
 
-const files = {
-  'package.json': `${JSON.stringify(
-    {
-      name,
-      private: true,
-      type: 'module',
-      engines: { node: '>=24' },
-      imports: { '#app/*': './app/*', '#config/*': './config/*' },
-    },
-    null,
-    2,
-  )}\n`,
-  '.gitignore': 'node_modules/\n.env\nstorage/logs/*\n!storage/logs/.gitkeep\n',
-  '.env.example': 'APP_NAME=Amphion\nAPP_ENV=local\nAPP_KEY=\nPORT=3000\n',
-  'routes/web.ts':
-    "// Your web routes will live here, for example:\n// Route.get('/', ({ view }) => view.render('welcome'))\n",
-  'README.md': `# ${name}\n\nAn [Amphion](https://github.com/amphionjs/amphion) application.\n`,
-}
+const manifestPath = join(root, 'package.json')
+const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+manifest.name = name.toLowerCase()
+writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
 
-for (const folder of folders) {
-  mkdirSync(join(root, folder), { recursive: true })
-  writeFileSync(join(root, folder, '.gitkeep'), '')
-}
-for (const [file, content] of Object.entries(files)) {
-  writeFileSync(join(root, file), content)
-}
-
-console.log(styleText('green', `\nCreated ${name} with the Amphion project structure.`))
-console.log(`\nNext steps:\n  cd ${name}\n  cp .env.example .env`)
-console.log(
-  styleText(
-    'yellow',
-    '\nAmphion is pre-alpha: the framework packages (@amphion/*) arrive with v0.1.',
-  ),
+// .env with a fresh APP_KEY (32 random bytes, Laravel's format), readable by its owner only.
+// `node lyre.ts key:generate` makes a new one later.
+const key = `base64:${randomBytes(32).toString('base64')}`
+const env = readFileSync(join(root, '.env.example'), 'utf8').replace(
+  /^APP_KEY=.*$/m,
+  `APP_KEY=${key}`,
 )
-console.log('Follow progress at https://github.com/amphionjs/amphion\n')
+writeFileSync(join(root, '.env'), env, { mode: 0o600 })
+
+// Suggest commands for the package manager that ran us (npm, pnpm, yarn or bun).
+const agent = process.env.npm_config_user_agent ?? ''
+const pm = ['pnpm', 'yarn', 'bun'].find((candidate) => agent.startsWith(candidate)) ?? 'npm'
+const run = pm === 'npm' ? 'npm run' : pm
+
+console.log(styleText('green', `\nCreated ${name}, an Amphion app.`))
+console.log(`\nNext steps:\n  cd ${name}\n  ${pm} install\n  ${run} dev`)
+console.log(`\nThen open http://localhost:3000 and run ${styleText('cyan', 'node lyre.ts list')}.`)
+console.log('Docs: https://github.com/amphionjs/amphion/tree/master/docs/guide\n')

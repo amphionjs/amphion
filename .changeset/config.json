@@ -10,7 +10,7 @@
     "version": false,
     "tag": false
   },
-  "fixed": [],
+  "fixed": [["@amphion/*"]],
   "linked": [],
   "ignore": []
 }

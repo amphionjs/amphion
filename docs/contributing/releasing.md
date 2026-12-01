@@ -33,4 +33,15 @@ On npmjs.com, open the package's **Settings**, then **Trusted Publisher**:
 2. Leave **Allow npm publish** and **Allow npm dist-tag** unchecked, so the workflow can only stage.
 3. After the first staged release is approved, set **Publishing access** to require 2FA and disallow tokens.
 
-A brand-new `@amphion/*` package is not on npm yet, so it cannot have a trusted publisher. Publish its first version manually from a maintainer's machine with `npm publish --access public`, then configure it as above.
+A brand-new `@amphion/*` package is not on npm yet, so it cannot have a trusted publisher. Publish its first version manually from a maintainer's machine, from a clean checkout of the version commit, after `pnpm build`:
+
+```bash
+cd packages/<name>
+pnpm publish --access public
+```
+
+Use `pnpm publish`, not `npm publish`. pnpm replaces the `workspace:^` ranges with real versions and applies `publishConfig.exports`, which leaves out the `amphion-source` condition. `npm publish` would upload a package that cannot be installed. Publish dependencies first (`core`, then `encryption`, `cli`, `http` and `validator`), then configure each package as above.
+
+## One version for the framework
+
+Every `@amphion/*` package shares one version: `.changeset/config.json` puts them in a Changesets fixed group (`"fixed": [["@amphion/*"]]`). A changeset for any of them bumps all of them, so `@amphion/core@0.1.x` always goes with `@amphion/http@0.1.x`. Private packages are skipped until they are released. `create-amphion` is outside the group and has its own version. When the framework version moves past the ranges in `packages/create-amphion/template/package.json`, a test fails until you update them.

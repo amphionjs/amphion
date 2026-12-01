@@ -3,6 +3,7 @@
 The container builds your classes and hands them their dependencies, like Laravel's service container. Controllers, middleware, listeners and jobs are all resolved through it, so anything can be swapped for a fake in a test.
 
 ```ts
+import UserService from '#app/Services/UserService.ts'
 import app from '#bootstrap/app.ts'
 
 const users = app.make(UserService)
@@ -55,6 +56,9 @@ container.call(controller, 'store', [ctx])
 
 ```ts
 import { resolve } from '@amphion/core'
+import type { HttpContext } from '@amphion/http'
+import StorePostRequest from '#app/Http/Requests/StorePostRequest.ts'
+import PostService from '#app/Services/PostService.ts'
 
 export default class PostsController {
   posts = resolve(PostService)
@@ -94,6 +98,7 @@ Factories are synchronous. Do async setup (opening a connection pool, for exampl
 
 Interfaces do not exist at runtime, so bind them to a typed symbol:
 
+<!-- fragment -->
 ```ts
 import { type Token, token } from '@amphion/core'
 
@@ -139,6 +144,7 @@ app.scoped(CurrentUser)
 
 Under the hood each request runs inside an `AsyncLocalStorage` scope (`RequestContext`), which follows it across every `await`. The HTTP kernel opens one scope per request; you can open one yourself, for example in a queue worker:
 
+<!-- fragment -->
 ```ts
 import { RequestContext } from '@amphion/core'
 

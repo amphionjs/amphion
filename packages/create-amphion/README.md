@@ -1,14 +1,21 @@
 # create-amphion
 
-Scaffold a new [Amphion](https://github.com/amphionjs/amphion) app. Amphion is a TypeScript-first Node.js framework with the developer experience of Laravel.
+Create a new [Amphion](https://github.com/amphionjs/amphion) app. Amphion is a TypeScript-first Node.js framework with the developer experience of Laravel.
 
 ```bash
 npm create amphion@latest my-app
+cd my-app
+npm install
+npm run dev
 ```
 
-This creates a `my-app` folder with the Amphion project structure (`app/`, `config/`, `database/`, `routes/` and more).
+This creates a `my-app` folder with a working app:
+- **Code:** routes, a service provider, typed config and env, the `lyre` command line (`node lyre.ts list`) and a Vitest test.
+- **Key:** a `.env` with a fresh `APP_KEY`.
 
-> **Status: pre-alpha.** The framework packages (`@amphion/*`) arrive with v0.1. Until then, this installer creates the project structure only.
+It needs Node.js 24 or newer. The app runs its `.ts` files directly, with no build step.
+
+> **Status: pre-alpha.** Amphion v0.1 covers the container, configuration, HTTP, validation and the CLI. The database, auth and views come in later releases.
 
 ## License
 

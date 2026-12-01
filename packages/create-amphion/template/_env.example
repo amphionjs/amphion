@@ -1,0 +1,9 @@
+APP_NAME=Amphion
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost:3000
+# Encrypts cookies and signs URLs. Create one with: node lyre.ts key:generate
+APP_KEY=
+# After rotating APP_KEY, list the old keys here (comma-separated) so old values still decrypt.
+APP_PREVIOUS_KEYS=
+PORT=3000

@@ -2,6 +2,7 @@
 
 `Collection` wraps an array with Laravel's fluent API. Every method returns a new collection and leaves the original unchanged (except `push`, as in Laravel).
 
+<!-- fragment -->
 ```ts
 import { collect } from '@amphion/core'
 
@@ -49,6 +50,7 @@ Item keys are type-checked: `where('activ', true)` is a compile error, and `pluc
 
 `LazyCollection` pulls items one at a time from a sync or async iterable, so it can walk millions of rows or a stream in constant memory. Callbacks may be async, and nothing runs until a terminal method or a `for await` loop pulls items:
 
+<!-- fragment -->
 ```ts
 import { LazyCollection } from '@amphion/core'
 
@@ -69,7 +71,7 @@ await LazyCollection.make(() => readRows('big.csv'))
 Add methods to every collection with `Collection.macro()`, and type them by augmenting the `Collection` interface:
 
 ```ts
-import { Collection } from '@amphion/core'
+import { Collection, collect } from '@amphion/core'
 
 declare module '@amphion/core' {
   interface Collection<T> {

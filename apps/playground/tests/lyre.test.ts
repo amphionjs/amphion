@@ -156,6 +156,21 @@ describe('the playground', () => {
     }
   })
 
+  it('stops quietly when its output pipe closes early (lyre route:list | head -1)', async () => {
+    const { spawn } = await import('node:child_process')
+    const child = spawn(process.execPath, ['--conditions=amphion-source', 'lyre.ts', 'list'], {
+      cwd: playground,
+    })
+    let stderr = ''
+    child.stderr.on('data', (chunk: Buffer) => {
+      stderr += chunk.toString()
+    })
+    child.stdout.once('data', () => child.stdout.destroy())
+    const code = await new Promise((done) => child.on('exit', done))
+    expect(stderr).not.toContain('EPIPE')
+    expect(code).toBe(0)
+  })
+
   it('runs its own command and its closure command', async () => {
     const options = { cwd: playground }
     const args = ['--conditions=amphion-source', 'lyre.ts']

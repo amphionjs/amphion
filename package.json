@@ -21,6 +21,7 @@
     "bench:http": "pnpm --filter @amphion/benchmarks bench:http",
     "docs:dev": "pnpm --filter @amphion/docs dev",
     "docs:build": "pnpm --filter @amphion/docs build",
+    "docs:check": "node scripts/check-doc-examples.ts",
     "new:package": "node scripts/new-package.ts",
     "clean": "turbo run clean"
   },

@@ -84,6 +84,7 @@ request.files() // every file, by field
 
 An uploaded file is written to a temporary file while the body is read. That file is deleted when the response finishes, so call `move()` to keep it:
 
+<!-- fragment -->
 ```ts
 import { UploadedFile } from '@amphion/http'
 

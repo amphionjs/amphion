@@ -29,6 +29,7 @@ Run from the repository root:
 - `pnpm changeset`: record a change to a published package
 - `pnpm bench`, `pnpm bench:http`: benchmarks
 - `pnpm docs:dev`: run the docs site locally
+- `pnpm docs:check`: type-check the code examples in `docs/` (every ```` ```ts ```` block with an `import`; put `<!-- fragment -->` before a deliberately incomplete one)
 - `pnpm --filter playground lyre <command>`: run a lyre command in the playground, such as `route:list` or `make:controller Posts --resource`. Add `--json` for output you can parse.
 
 In the playground, generate classes with `lyre make:*` instead of writing the boilerplate by hand, and run `lyre route:types` after changing its routes (a test fails while `types/routes.ts` is out of date).
@@ -39,7 +40,7 @@ Run the narrowest check first (one package, one test file), then the full suite 
 
 1. Every package belongs to a layer in `scripts/layers.ts`: kernel → transport → data → security → presentation → services → tooling. A package depends only on packages in its own layer or a lower one, never in a cycle. `tests/repo/packages.test.ts` enforces this.
 2. Internal dependencies use `workspace:^`. Shared dev tool versions live in the `catalog:` in `pnpm-workspace.yaml`.
-3. Inside the repo, packages resolve to their TypeScript source through the `amphion-source` export condition, so tests, type checks and the playground never need a build. Published packages ship only compiled `dist/`.
+3. Inside the repo, packages resolve to their TypeScript source through the `amphion-source` export condition, so tests, type checks and the playground never need a build. Published packages ship compiled `dist/`, which is what Node runs, plus `src/`, so source maps and go to definition reach the TypeScript.
 
 ## Hard rules for TypeScript
 
@@ -98,7 +99,7 @@ Framework errors have a stable code, a clear message and a fix hint, for example
 A change is done when all of these are true:
 
 1. `pnpm typecheck`, `pnpm lint` and `pnpm test` pass.
-2. The docs page for the feature is added or updated, and its code examples type-check.
+2. The docs page for the feature is added or updated, and its code examples type-check (`pnpm docs:check`).
 3. A changeset is added for any change to a published package (`pnpm changeset`).
 4. This file (or the package's `AGENTS.md`) is updated if a convention changed.
 

@@ -30,6 +30,7 @@ import { Str } from '@amphion/core'
 
 ## Arr
 
+<!-- fragment -->
 ```ts
 import { Arr } from '@amphion/core'
 

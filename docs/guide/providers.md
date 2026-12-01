@@ -103,6 +103,8 @@ A deferred provider is imported only when one of its bindings is first needed, w
 
 ```ts
 import { deferred } from '@amphion/core'
+import AppServiceProvider from '#app/Providers/AppServiceProvider.ts'
+import Mailer from '#app/Services/Mailer.ts'
 
 export default [
   AppServiceProvider,

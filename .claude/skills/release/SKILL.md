@@ -22,6 +22,7 @@ One sentence, in the past tense, for the changelog.
 
 - Bump types: `patch` for fixes, `minor` for features, `major` for breaking changes (before 1.0, breaking changes are `minor`).
 - Private packages (`"private": true` in `package.json`) are never released: do not add changesets for them.
+- The `@amphion/*` packages are a Changesets fixed group: they always share one version, so a changeset for one bumps them all. `create-amphion` has its own version. After a framework minor bump, update the `@amphion/*` ranges in `packages/create-amphion/template/package.json` (its test fails until you do).
 - Check the result with `pnpm changeset status --verbose`.
 
 ## How a release goes out

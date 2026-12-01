@@ -129,6 +129,7 @@ Route.get('/users/{id}/profile', handler).name('profile')
 
 Use the name to make URLs and redirects, so paths can change without breaking links:
 
+<!-- fragment -->
 ```ts
 import { route } from '@amphion/http'
 
@@ -253,6 +254,7 @@ node lyre.ts route:list
 - **Middleware.** `-v` shows each route's middleware.
 - **JSON.** `--json` prints `router.toJSON()`, which returns every route with its methods, URI, name, action, middleware, domain and parameters:
 
+<!-- fragment -->
 ```ts
 import { Router } from '@amphion/http'
 

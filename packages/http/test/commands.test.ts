@@ -133,8 +133,24 @@ describe('route:types', () => {
       },
     ])
     expect(long).toContain("    'reports.show': Params<{\n      organization: Value\n")
-    expect(routeTypes([])).toContain(
+    const empty = routeTypes([])
+    expect(empty).toContain('\nexport {}\n')
+    expect(empty).toContain(
       '  // biome-ignore lint/suspicious/noEmptyInterface: no named routes yet\n  interface RouteRegistry {}',
+    )
+    const noParameters = routeTypes([
+      {
+        methods: ['GET'],
+        uri: '/',
+        name: 'home',
+        action: 'Closure',
+        middleware: [],
+        domain: null,
+        parameters: [],
+      },
+    ])
+    expect(noParameters).toContain(
+      "import type { TypedRouteParameters as Params } from '@amphion/http'\n",
     )
   })
 })

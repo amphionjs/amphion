@@ -1,0 +1,33 @@
+{
+  "name": "amphion-app",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#app/*": "./app/*",
+    "#bootstrap/*": "./bootstrap/*",
+    "#config/*": "./config/*",
+    "#routes/*": "./routes/*"
+  },
+  "scripts": {
+    "dev": "node lyre.ts serve",
+    "start": "node server.ts",
+    "lyre": "node lyre.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@amphion/cli": "^0.1.0",
+    "@amphion/core": "^0.1.0",
+    "@amphion/encryption": "^0.1.0",
+    "@amphion/http": "^0.1.0",
+    "@amphion/validator": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

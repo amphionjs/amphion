@@ -110,3 +110,5 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm docs:build
+      - name: Type-check the code examples in the docs
+        run: pnpm docs:check

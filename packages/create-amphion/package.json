@@ -1,13 +1,14 @@
 {
   "name": "create-amphion",
-  "version": "0.0.2",
-  "description": "Create a new Amphion app: the Laravel-style framework for Node.js. Scaffolds the project structure.",
+  "version": "0.1.0",
+  "description": "Create a new Amphion app: the Laravel-style framework for Node.js, with routes, the lyre CLI and typed config.",
   "type": "module",
   "bin": {
     "create-amphion": "index.js"
   },
   "files": [
     "index.js",
+    "template",
     "LICENSE",
     "README.md"
   ],
@@ -29,5 +30,10 @@
     "directory": "packages/create-amphion"
   },
   "homepage": "https://github.com/amphionjs/amphion/tree/master/packages/create-amphion",
-  "bugs": "https://github.com/amphionjs/amphion/issues"
+  "bugs": "https://github.com/amphionjs/amphion/issues",
+  "devDependencies": {
+    "@amphion/core": "workspace:^",
+    "@amphion/encryption": "workspace:^",
+    "@amphion/http": "workspace:^"
+  }
 }

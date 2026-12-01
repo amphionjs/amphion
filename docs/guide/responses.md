@@ -96,6 +96,7 @@ Laravel's `redirect()->with('status', ...)` flashes data to the session. It arri
 
 `abort()` stops the request with an HTTP error, rendered by the exception handler:
 
+<!-- fragment -->
 ```ts
 import { abort, abortIf, abortUnless } from '@amphion/http'
 

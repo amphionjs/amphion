@@ -1,7 +1,6 @@
 {
   "name": "@amphion/cli",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "The lyre command kernel: signatures, prompts, make:* generators and the tinker REPL. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": false,
@@ -13,7 +12,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "src"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

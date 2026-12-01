@@ -107,6 +107,7 @@ So an empty form field counts as missing: a required field fails, and an optiona
 
 `rules()` and `request.validate()` accept any Standard Schema validator. Error messages come from that library:
 
+<!-- fragment -->
 ```ts
 import { z } from 'zod'
 

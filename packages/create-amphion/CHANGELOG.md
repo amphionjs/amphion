@@ -1,5 +1,11 @@
 # create-amphion
 
+## 0.1.0
+
+### Minor Changes
+
+- Creates a working Amphion app on the v0.1 framework packages: routes, a lyre CLI, typed config and env, a generated APP_KEY and an example test.
+
 ## 0.0.2
 
 ### Patch Changes

@@ -23,13 +23,14 @@ Amphion brings Laravel's ideas to Node.js: a service container, service provider
 - Redis (optional, for queues, cache and sessions)
 ## Getting started
  
-Available with the first release (v0.1):
- 
 ```bash
 npm create amphion@latest my-app
 cd my-app
-node lyre.ts serve
+npm install
+npm run dev        # node lyre.ts serve: http://localhost:3000, restarts on changes
 ```
+
+v0.1 covers the container, configuration, HTTP, validation and the `lyre` CLI. The database, auth, views and the other services shown below arrive in later releases.
  
 All official packages live under the `@amphion` scope on npm. The unscoped `amphion` package on npm is an unrelated project.
  

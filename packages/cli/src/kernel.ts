@@ -434,6 +434,13 @@ export const Lyre: LyreFacade = {
    * what `lyre.ts` calls.
    */
   async handle(app: Application, argv: readonly string[] = process.argv.slice(2)): Promise<number> {
+    // `node lyre.ts route:list | head` closes stdout early. That is not an error: exit quietly
+    // instead of crashing with EPIPE. The error arrives after the writes, possibly once the
+    // command has finished, so the listener stays for the life of the process.
+    process.stdout.on('error', (error: NodeJS.ErrnoException) => {
+      if (error.code !== 'EPIPE') throw error
+      process.exit(process.exitCode ?? 0)
+    })
     const code = await ConsoleKernel.for(app).run(argv, { terminate: true })
     process.exitCode = code
     return code

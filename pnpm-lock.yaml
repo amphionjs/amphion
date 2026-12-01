@@ -370,7 +370,17 @@ importers:
         specifier: ^0.0.33
         version: 0.0.33
 
-  packages/create-amphion: {}
+  packages/create-amphion:
+    devDependencies:
+      '@amphion/core':
+        specifier: workspace:^
+        version: link:../core
+      '@amphion/encryption':
+        specifier: workspace:^
+        version: link:../encryption
+      '@amphion/http':
+        specifier: workspace:^
+        version: link:../http
 
   packages/database:
     dependencies:

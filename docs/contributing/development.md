@@ -28,6 +28,7 @@ Run from the repository root:
 | `pnpm format` | Applies Biome's formatting and safe fixes |
 | `pnpm bench` | Runs the micro-benchmarks (`pnpm bench:http` for the HTTP baseline) |
 | `pnpm docs:dev` | Starts this documentation site locally |
+| `pnpm docs:check` | Type-checks the code examples in the docs. Put `<!-- fragment -->` before a snippet that is deliberately incomplete |
 | `pnpm new:package <name>` | Scaffolds a new package (see below) |
 | `pnpm changeset` | Records a change for the next release (see [Releasing](./releasing)) |
 
