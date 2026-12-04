@@ -23,7 +23,7 @@ const posts = await Post.with('author').latest().paginate()
 
 Read the guide: [Eloquent ORM](https://github.com/amphionjs/amphion/blob/master/docs/guide/eloquent.md).
 
-> **Status: pre-alpha.** Built in Phase 4; not released yet.
+> **Status: pre-alpha.** First released in v0.2.
 
 ## License
 

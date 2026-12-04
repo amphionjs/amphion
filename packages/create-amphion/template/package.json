@@ -17,13 +17,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@amphion/cli": "^0.1.0",
-    "@amphion/core": "^0.1.0",
-    "@amphion/database": "^0.1.0",
-    "@amphion/encryption": "^0.1.0",
-    "@amphion/http": "^0.1.0",
-    "@amphion/orm": "^0.1.0",
-    "@amphion/validator": "^0.1.0"
+    "@amphion/cli": "^0.2.0",
+    "@amphion/core": "^0.2.0",
+    "@amphion/database": "^0.2.0",
+    "@amphion/encryption": "^0.2.0",
+    "@amphion/http": "^0.2.0",
+    "@amphion/orm": "^0.2.0",
+    "@amphion/validator": "^0.2.0"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",

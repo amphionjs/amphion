@@ -15,7 +15,7 @@ This creates a `my-app` folder with a working app:
 
 It needs Node.js 24 or newer. The app runs its `.ts` files directly, with no build step.
 
-> **Status: pre-alpha.** Amphion v0.1 covers the container, configuration, HTTP, validation and the CLI. The database, auth and views come in later releases.
+> **Status: pre-alpha.** Amphion v0.2 covers the container, configuration, HTTP, validation, the CLI, the database and the ORM. Auth and views come in later releases.
 
 ## License
 

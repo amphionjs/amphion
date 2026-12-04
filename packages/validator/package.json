@@ -1,6 +1,6 @@
 {
   "name": "@amphion/validator",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Form Request classes and error bags on VineJS, with Standard Schema support. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": [

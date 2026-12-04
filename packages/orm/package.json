@@ -1,7 +1,6 @@
 {
   "name": "@amphion/orm",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.2.0",
   "description": "Eloquent-style models with relations, casts, scopes, events, factories and serialization. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": [

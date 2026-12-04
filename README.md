@@ -30,7 +30,7 @@ npm install
 npm run dev        # node lyre.ts serve: http://localhost:3000, restarts on changes
 ```
 
-v0.1 covers the container, configuration, HTTP, validation and the `lyre` CLI. The database, auth, views and the other services shown below arrive in later releases.
+v0.2 covers the container, configuration, HTTP, validation, the `lyre` CLI, the database (PostgreSQL, MySQL, SQLite) and the Eloquent-style ORM. Auth, views and the other services shown below arrive in later releases.
  
 All official packages live under the `@amphion` scope on npm. The unscoped `amphion` package on npm is an unrelated project.
  
@@ -260,6 +260,7 @@ my-app/
 | Milestone | Scope |
 | --- | --- |
 | v0.1 alpha | Core kernel, HTTP layer, CLI |
+| v0.2 alpha | Database, migrations and the ORM |
 | v0.5 beta | Database, ORM, security and authentication |
 | v0.9 public beta | Views, frontend, application services, testing, realtime |
 | v1.0 | Installer, starter kits, full documentation |

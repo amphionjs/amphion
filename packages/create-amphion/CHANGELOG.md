@@ -1,5 +1,11 @@
 # create-amphion
 
+## 0.2.0
+
+### Minor Changes
+
+- New apps include the database and the ORM: `config/database.ts` (SQLite by default), the `DB_*` variables, `database/` folders with a `DatabaseSeeder`, the `#database/*` import, and Faker for factories.
+
 ## 0.1.0
 
 ### Minor Changes

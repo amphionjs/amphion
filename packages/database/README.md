@@ -16,7 +16,7 @@ await DB.transaction(async () => {
 
 Read the guide: [database](https://github.com/amphionjs/amphion/blob/master/docs/guide/database.md), [query builder](https://github.com/amphionjs/amphion/blob/master/docs/guide/queries.md), [migrations](https://github.com/amphionjs/amphion/blob/master/docs/guide/migrations.md).
 
-> **Status: pre-alpha.** Built in Phase 4; not released yet.
+> **Status: pre-alpha.** First released in v0.2.
 
 ## License
 
