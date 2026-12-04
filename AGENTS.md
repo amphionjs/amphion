@@ -102,7 +102,8 @@ A change is done when all of these are true:
 1. `pnpm typecheck`, `pnpm lint` and `pnpm test` pass.
 2. The docs page for the feature is added or updated, and its code examples type-check (`pnpm docs:check`).
 3. A changeset is added for any change to a published package (`pnpm changeset`).
-4. This file (or the package's `AGENTS.md`) is updated if a convention changed.
+4. A version bump updates each released package's `README.md`: the status line names the new version (`> **Status: pre-alpha (v0.2).** ...`) and what changed, and the examples match the release. npm shows the README of the published version, and only the next release can change it. `tests/repo/packages.test.ts` checks the status line.
+5. This file (or the package's `AGENTS.md`) is updated if a convention changed.
 
 ## Git
 

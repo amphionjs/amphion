@@ -4,7 +4,7 @@ The lyre command kernel, the Artisan of Amphion: Laravel-style command signature
 
 Part of [Amphion](https://github.com/amphionjs/amphion), a TypeScript-first Node.js framework with the developer experience of Laravel.
 
-> **Status: pre-alpha.** Built in Phase 3, released with v0.1.
+> **Status: pre-alpha (v0.2).** Released since v0.1. v0.2: `confirmToProceed()` for destructive commands, and generators from other packages (`make:model`, `make:migration`...) with their own stubs.
 
 ```ts
 // lyre.ts
@@ -33,7 +33,11 @@ node lyre.ts list
 node lyre.ts make:controller Posts --resource
 node lyre.ts route:list --json
 node lyre.ts tinker
+node lyre.ts make:model Post -mf   # with @amphion/orm
+node lyre.ts migrate              # with @amphion/database
 ```
+
+Packages add their own commands: `route:list` comes with `@amphion/http`, the `migrate` and `db:*` commands with `@amphion/database`, `make:model` and `make:factory` with `@amphion/orm`.
 
 Every command accepts `--json` for scripts and AI agents.
 

@@ -155,4 +155,18 @@ describe.each(folders)('packages/%s', (folder) => {
   it('stays private until it is released (version 0.0.0 means unreleased)', () => {
     if (manifest.version === '0.0.0') expect(manifest.private).toBe(true)
   })
+
+  it("names its current version in the README's status line, which npm shows", () => {
+    // npm shows the README of the published version, and only a release can change it. So a
+    // version bump must update the status line: `> **Status: pre-alpha (v0.2).** ...`.
+    if (manifest.private) return
+    const readme = readFileSync(join(packagesDir, folder, 'README.md'), 'utf8')
+    const [major, minor] = (manifest.version ?? '').split('.')
+    const status = /^> \*\*Status:[^\n]*$/m.exec(readme)?.[0] ?? ''
+    expect(status, `packages/${folder}/README.md has no "> **Status: ..." line`).not.toBe('')
+    expect(
+      status,
+      `packages/${folder}/README.md: update the status line for v${major}.${minor}`,
+    ).toContain(`(v${major}.${minor})`)
+  })
 })

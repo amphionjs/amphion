@@ -4,7 +4,7 @@ HTTP server, router, Request, Response, middleware pipeline and exception handle
 
 Part of [Amphion](https://github.com/amphionjs/amphion), a TypeScript-first Node.js framework with the developer experience of Laravel.
 
-> **Status: pre-alpha.** Built in Phase 2, released with v0.1.
+> **Status: pre-alpha (v0.2).** Released since v0.1. v0.2: implicit route model binding for actions that list the model in `static methods`.
 
 ```ts
 // routes/web.ts
@@ -20,7 +20,7 @@ Route.group({ prefix: '/admin', middleware: ['auth'], name: 'admin.' }, () => {
 
 Cookies are encrypted by default, signed URLs come with a `signed` middleware, and CORS (closed by default) and security headers run on every request.
 
-See the guide: [routing](https://github.com/amphionjs/amphion/blob/master/docs/guide/routing.md), [middleware](https://github.com/amphionjs/amphion/blob/master/docs/guide/middleware.md), [controllers](https://github.com/amphionjs/amphion/blob/master/docs/guide/controllers.md), [requests](https://github.com/amphionjs/amphion/blob/master/docs/guide/requests.md), [responses](https://github.com/amphionjs/amphion/blob/master/docs/guide/responses.md) [URL generation](https://github.com/amphionjs/amphion/blob/master/docs/guide/urls.md), [error handling](https://github.com/amphionjs/amphion/blob/master/docs/guide/error-handling.md) and [CORS and security headers](https://github.com/amphionjs/amphion/blob/master/docs/guide/security-headers.md).
+See the guide: [routing](https://github.com/amphionjs/amphion/blob/master/docs/guide/routing.md), [middleware](https://github.com/amphionjs/amphion/blob/master/docs/guide/middleware.md), [controllers](https://github.com/amphionjs/amphion/blob/master/docs/guide/controllers.md), [requests](https://github.com/amphionjs/amphion/blob/master/docs/guide/requests.md), [responses](https://github.com/amphionjs/amphion/blob/master/docs/guide/responses.md), [URL generation](https://github.com/amphionjs/amphion/blob/master/docs/guide/urls.md), [error handling](https://github.com/amphionjs/amphion/blob/master/docs/guide/error-handling.md) and [CORS and security headers](https://github.com/amphionjs/amphion/blob/master/docs/guide/security-headers.md).
 
 ## Dependencies
 
