@@ -11,4 +11,9 @@ export default Env.create(new URL('..', import.meta.url), {
   APP_KEY: Env.string().optional(),
   APP_PREVIOUS_KEYS: Env.string().optional(),
   PORT: Env.number().default(3000),
+
+  // The database (config/database.ts). SQLite needs no server: the file is created on first use.
+  DB_CONNECTION: Env.enum(['sqlite', 'pgsql', 'mysql'] as const).default('sqlite'),
+  DB_DATABASE: Env.string().default('database/database.sqlite'),
+  DB_URL: Env.string().optional(),
 })

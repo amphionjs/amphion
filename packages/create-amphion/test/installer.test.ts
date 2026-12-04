@@ -3,7 +3,7 @@
 // the new app: lyre commands, an HTTP request, the type checker.
 
 import { execFile } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
@@ -82,6 +82,20 @@ describe('create-amphion', () => {
     expect(JSON.parse((await lyre('env:check', '--json')).stdout)).toMatchObject({ ok: true })
   })
 
+  it('migrates and seeds its SQLite database, and generates models', async () => {
+    await lyre('make:model', 'Post', '-mf')
+    const migrated = JSON.parse((await lyre('migrate', '--json')).stdout) as {
+      migrations: { name: string }[]
+    }
+    expect(migrated.migrations).toHaveLength(1)
+    expect(existsSync(join(app, 'database/database.sqlite'))).toBe(true)
+    expect((await lyre('db:seed')).stdout).toContain('DatabaseSeeder')
+    const status = JSON.parse((await lyre('migrate:status', '--json')).stdout) as {
+      migrations: { ran: boolean }[]
+    }
+    expect(status.migrations.every((migration) => migration.ran)).toBe(true)
+  })
+
   it('ships route types that match its routes', async () => {
     await lyre('route:types', '--path=types/generated.ts')
     expect(readFileSync(join(app, 'types/generated.ts'), 'utf8')).toBe(
@@ -114,6 +128,29 @@ describe('create-amphion', () => {
 }, 60_000)
 
 describe('the template', () => {
+  it('is never released while it depends on an unpublished package', () => {
+    // The template may use packages that are still private (not on npm yet), but then
+    // create-amphion must not be released: npm install would fail in every new app.
+    const template = JSON.parse(readFileSync(join(pkg, 'template/package.json'), 'utf8'))
+    const unpublished = Object.keys(template.dependencies as Record<string, string>)
+      .filter((dep) => dep.startsWith('@amphion/'))
+      .filter((dep) => {
+        const manifest = join(repo, 'packages', dep.slice('@amphion/'.length), 'package.json')
+        return JSON.parse(readFileSync(manifest, 'utf8')).private === true
+      })
+    if (unpublished.length === 0) return
+    const changesets = readdirSync(join(repo, '.changeset')).filter(
+      (file) => file.endsWith('.md') && file !== 'README.md',
+    )
+    const releasing = changesets.filter((file) =>
+      /^["']?create-amphion["']?\s*:/m.test(readFileSync(join(repo, '.changeset', file), 'utf8')),
+    )
+    expect(
+      releasing,
+      `create-amphion is released while ${unpublished.join(', ')} are unpublished`,
+    ).toEqual([])
+  })
+
   it('depends on the current framework version', () => {
     // The framework packages share one version (a Changesets fixed group). When it moves past
     // what the template asks for, update the ranges in template/package.json.

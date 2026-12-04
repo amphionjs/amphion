@@ -55,11 +55,16 @@ export abstract class GeneratorCommand extends Command {
   /** Files written so far, relative to the app root. */
   readonly created: string[] = []
 
-  /** The stub's text: the app's copy in `stubs/` wins over the built-in one. */
+  /**
+   * The stub's text: the app's copy in `stubs/` wins over the built-in one. A package's generator
+   * brings its own stubs in a static `stubs` field (`static stubs = { model: '...' }`), which
+   * `stub:publish` also copies.
+   */
   stub(name: string): string {
     const published = this.app.makePath('stubs', `${name}.stub`)
     if (existsSync(published)) return readFileSync(published, 'utf8')
-    const builtIn = STUBS[name]
+    const own = (this.constructor as { stubs?: Readonly<Record<string, string>> }).stubs?.[name]
+    const builtIn = own ?? STUBS[name]
     if (builtIn === undefined) throw new Error(`There is no stub named "${name}".`)
     return builtIn
   }

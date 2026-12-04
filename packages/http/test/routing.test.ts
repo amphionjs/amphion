@@ -504,3 +504,54 @@ function tag(name: string, seen: string[]) {
     await next()
   }
 }
+
+describe('implicit route model binding', () => {
+  class Post {
+    id = 0
+    static rows = new Map([['1', { id: 1, title: 'Hello' }]])
+    static resolveRouteBinding(value: string): unknown {
+      return Post.rows.get(value)
+    }
+  }
+  class PostsController {
+    static methods = { show: [Post] } as const
+    show(_ctx: HttpContext, post: { title?: string; id?: number }) {
+      return { title: post.title ?? `bound ${post.id}` }
+    }
+    raw({ params }: HttpContext) {
+      return { post: params.post }
+    }
+  }
+
+  it('binds a parameter when the action lists the model in static methods', async () => {
+    const { request, app } = await serve({
+      routes: (router) => {
+        router.implicitBinding((parameter) => (parameter === 'post' ? Post : undefined))
+        router.get('/posts/{post}', [PostsController, 'show'])
+        router.get('/raw/{post}', [PostsController, 'raw'])
+        router.get('/closure/{post}', ({ params }) => ({ post: params.post }))
+      },
+    })
+    expect(app.isBooted()).toBe(true)
+    expect(await (await request('/posts/1')).json()).toEqual({ title: 'Hello' })
+    expect((await request('/posts/2')).status).toBe(404)
+    // Without the model in static methods (as without a type-hint in Laravel): the raw value.
+    expect(await (await request('/raw/2')).json()).toEqual({ post: '2' })
+    expect(await (await request('/closure/2')).json()).toEqual({ post: '2' })
+  })
+
+  it('hands an explicitly bound model to the action that lists it', async () => {
+    const { request } = await serve({
+      routes: (router) => {
+        router.model('post', {
+          resolveRouteBinding: (value: string) =>
+            value === '1' ? Object.assign(new Post(), { id: 42 }) : undefined,
+        })
+        router.get('/posts/{post}', [PostsController, 'show'])
+      },
+    })
+    // The bound instance arrives as the argument, not a new one built by the container.
+    expect(await (await request('/posts/1')).json()).toEqual({ title: 'bound 42' })
+    expect((await request('/posts/9')).status).toBe(404)
+  })
+})

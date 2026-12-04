@@ -223,9 +223,24 @@ Route.bind('user', async (value, ctx) => await Users.findByName(value))
 
 Binding runs after the route's middleware, so authentication runs before the lookup. A guest gets a 401, never a 404 that reveals whether a record exists.
 
-::: info Planned
-Laravel binds `{post}` to `Post` without `Route.model()`, by reading the controller's type hints. Node cannot see types at runtime, so this waits for the ORM (Phase 4), which can find the model for a parameter by name.
-:::
+### Implicit binding
+
+Laravel binds `{post}` to `Post` without `Route.model()`, when the action type-hints `Post $post`. Node cannot see types at runtime, so in Amphion a controller action lists the model in `static methods`, and receives the bound model as that argument:
+
+```ts
+import type { HttpContext } from '@amphion/http'
+import Post from '#app/Models/Post.ts'
+
+export default class PostsController {
+  static methods = { show: [Post] } as const
+
+  show(_ctx: HttpContext, post: Post) {
+    return post
+  }
+}
+```
+
+The parameter is matched to the model by name (`{post}` → `Post`), among the models in `app/Models`; `OrmServiceProvider` sets this up. Closures, and actions that do not list the model, get the raw value. See [route model binding](./eloquent#route-model-binding) in the ORM guide.
 
 ## Redirect routes and the fallback route
 

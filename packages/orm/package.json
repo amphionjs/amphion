@@ -4,7 +4,10 @@
   "private": true,
   "description": "Eloquent-style models with relations, casts, scopes, events, factories and serialization. Part of the Amphion framework for Node.js.",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/temporal.ts",
+    "./dist/temporal.js"
+  ],
   "exports": {
     ".": {
       "amphion-source": "./src/index.ts",
@@ -22,7 +25,11 @@
     "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
-    "@amphion/database": "workspace:^"
+    "@amphion/cli": "workspace:^",
+    "@amphion/core": "workspace:^",
+    "@amphion/database": "workspace:^",
+    "@amphion/encryption": "workspace:^",
+    "temporal-polyfill": "^1.0.9"
   },
   "engines": {
     "node": ">=24"
@@ -49,6 +56,18 @@
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
       }
+    }
+  },
+  "devDependencies": {
+    "@amphion/http": "workspace:^",
+    "@faker-js/faker": "^10.6.0"
+  },
+  "peerDependencies": {
+    "@faker-js/faker": ">=9"
+  },
+  "peerDependenciesMeta": {
+    "@faker-js/faker": {
+      "optional": true
     }
   }
 }

@@ -12,8 +12,10 @@
  *   the template or an earlier example), it is written next to it under another name.
  * - A block with `declare module` (a typed registry) is checked on its own, because it would
  *   narrow `route()` or `config()` for every other example.
- * - An `#app/...` (or `#config`, `#routes`, `#bootstrap`) module that an example imports but the
- *   page does not define gets a stub whose exports are typed `any`.
+ * - An `#app/...` (or `#config`, `#database`, `#routes`, `#bootstrap`) module that an example
+ *   imports but the page does not define gets a stub whose exports are typed `any`. Stubs of
+ *   models, factories, seeders and commands extend the real base class, so relations and
+ *   factories accept them.
  * - A block right after `<!-- fragment -->` is skipped: use it for snippets that are
  *   deliberately incomplete, such as a few calls on variables defined elsewhere.
  *
@@ -52,10 +54,11 @@ interface Example extends Block {
 }
 
 const NAMED_FILE =
-  /^\/\/ ((?:app|bootstrap|config|routes|types|tests)\/[\w./-]+\.ts|lyre\.ts|server\.ts)\s*(?:\(|$)/
+  /^\/\/ ((?:app|bootstrap|config|database|routes|types|tests)\/[\w./-]+\.ts|lyre\.ts|server\.ts)\s*(?:\(|$)/
+// The clause may span lines (`import {\n a,\n b } from`), but never another import's `from`.
 const STATIC_IMPORT =
-  /^import\s+(?:type\s+)?([\s\S]*?)\s+from\s+'(#(?:app|bootstrap|config|routes)\/[^']+)'/gm
-const DYNAMIC_IMPORT = /import\(\s*'(#(?:app|bootstrap|config|routes)\/[^']+)'\s*\)/g
+  /^import\s+(?:type\s+)?((?:(?!\bfrom\s+')[\s\S])*?)\s+from\s+'(#(?:app|bootstrap|config|database|routes)\/[^']+)'/gm
+const DYNAMIC_IMPORT = /import\(\s*'(#(?:app|bootstrap|config|database|routes)\/[^']+)'\s*\)/g
 
 /** Markdown files under docs/, without the VitePress folders and node_modules. */
 function markdownFiles(dir: string): string[] {
@@ -106,6 +109,35 @@ function stub(file: string, names: { default: boolean; named: Set<string> }): st
       "import { Command } from '@amphion/cli'",
       'export default class Stub extends Command {',
       "  static signature = 'stub'",
+      '}',
+    )
+  } else if (names.default && /^app\/Models\//.test(file)) {
+    lines.push(
+      "import { Model } from '@amphion/orm'",
+      'export default class Stub extends Model {',
+      '  [key: string]: any',
+      '  static [key: string]: any',
+      '  static newFactory(): any {',
+      '    return undefined',
+      '  }',
+      '}',
+    )
+  } else if (names.default && /^database\/factories\//.test(file)) {
+    lines.push(
+      "import { Factory } from '@amphion/orm'",
+      'export default class Stub extends Factory<any> {',
+      '  [key: string]: any',
+      '  model: any',
+      '  definition(): any {',
+      '    return {}',
+      '  }',
+      '}',
+    )
+  } else if (names.default && /^database\/seeders\//.test(file)) {
+    lines.push(
+      "import { Seeder } from '@amphion/database'",
+      'export default class Stub extends Seeder {',
+      '  async run(): Promise<void> {}',
       '}',
     )
   } else if (names.default) {

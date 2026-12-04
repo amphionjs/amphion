@@ -1,41 +1,44 @@
 import type { HttpContext } from '@amphion/http'
 import StorePostRequest from '#app/Http/Requests/StorePostRequest.ts'
 import UpdatePostRequest from '#app/Http/Requests/UpdatePostRequest.ts'
-import PostRepository, { type Post } from '#app/Services/PostRepository.ts'
+import Post from '#app/Models/Post.ts'
 
 /**
- * A JSON API resource controller (`Route.apiResource('posts', PostsController)`). `{post}` is
- * bound to the record in routes/api.ts, so a missing post is a 404 before any action runs.
+ * A JSON API resource controller (`Route.apiResource('posts', PostsController)`). Actions that
+ * list Post in `static methods` get `{post}` as a Post model (implicit route model binding, like
+ * a type-hint in Laravel), so a missing post is a 404 before the action runs.
  */
 export default class PostsController {
-  static inject = [PostRepository] as const
-  static methods = { store: [StorePostRequest], update: [UpdatePostRequest] } as const
+  static methods = {
+    store: [StorePostRequest],
+    show: [Post],
+    update: [UpdatePostRequest, Post],
+    destroy: [Post],
+  } as const
 
-  posts: PostRepository
-
-  constructor(posts: PostRepository) {
-    this.posts = posts
-  }
-
-  index() {
-    return { data: this.posts.all() }
+  /** GET /api/posts?page=2: 15 posts per page, with their author. */
+  async index() {
+    return Post.query().with('author').latest('id').paginate()
   }
 
   async store({ response }: HttpContext, request: StorePostRequest) {
-    const post = this.posts.create(await request.validated())
+    const post = await Post.create(await request.validated())
+    // Reload it, so the response has the database defaults (published: false) too.
+    await post.refresh()
     response.status(201).header('location', `/api/posts/${post.id}`).json({ data: post })
   }
 
-  show({ params }: HttpContext) {
-    return { data: params.post as Post }
+  async show(_ctx: HttpContext, post: Post) {
+    return { data: await post.load('author', 'comments') }
   }
 
-  async update({ params }: HttpContext, request: UpdatePostRequest) {
-    return { data: this.posts.update(params.post as Post, await request.validated()) }
+  async update(_ctx: HttpContext, request: UpdatePostRequest, post: Post) {
+    await post.update(await request.validated())
+    return { data: post }
   }
 
-  destroy({ params, response }: HttpContext) {
-    this.posts.delete(params.post as Post)
+  async destroy({ response }: HttpContext, post: Post) {
+    await post.delete()
     response.noContent()
   }
 }

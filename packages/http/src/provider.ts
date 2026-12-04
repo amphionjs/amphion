@@ -15,6 +15,7 @@ import { type CorsConfig, HandleCors } from './middleware/builtin/handle-cors.ts
 import { SecurityHeaders } from './middleware/builtin/security-headers.ts'
 import { Request } from './request/request.ts'
 import { Response } from './response/response.ts'
+import { ROUTER_KEY } from './routing/keys.ts'
 import { Router } from './routing/router.ts'
 import { UrlGenerator } from './routing/url-generator.ts'
 import { HttpKernel } from './server/kernel.ts'
@@ -47,6 +48,7 @@ export class HttpServiceProvider extends ServiceProvider {
       resolveHttpConfig(app.config.get('http' as ConfigPath) as HttpConfig),
     )
     app.singleton(Router, () => new Router(app, setup.middleware))
+    app.alias(ROUTER_KEY, Router)
     app.singleton(UrlGenerator, () => new UrlGenerator(app.make(Router), app.config, app))
     app.singleton(
       HandleCors,

@@ -1,4 +1,4 @@
-import type { Constructor, Container } from '@amphion/core'
+import type { BindingKey, Constructor, Container } from '@amphion/core'
 import type { HttpContext } from '../context.ts'
 import {
   DuplicateRouteException,
@@ -43,6 +43,21 @@ export type BindableModel =
 
 const BODY_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
+/** The binder `Route.model()` and implicit binding use for a model class. */
+function modelBinder(parameter: string, model: BindableModel): RouteBinder {
+  return async (value, _ctx, field) => {
+    const resolver = (model as { resolveRouteBinding?: (value: string, field?: string) => unknown })
+      .resolveRouteBinding
+    if (typeof resolver === 'function') return resolver.call(model, value, field)
+    if (field !== undefined) {
+      throw new InvalidRouteException(
+        `{${parameter}:${field}} needs a resolveRouteBinding(value, field) method on the bound class.`,
+      )
+    }
+    return (model as { findOrFail(value: string): unknown }).findOrFail(value)
+  }
+}
+
 /**
  * The router, with Laravel's API. Define routes in `routes/web.ts` and `routes/api.ts` through
  * the `Route` facade:
@@ -66,6 +81,7 @@ export class Router {
   readonly #groups: GroupContext[] = []
   readonly #named = new Map<string, Route>()
   readonly #binders = new Map<string, RouteBinder>()
+  #implicit: ((parameter: string) => BindableModel | undefined) | undefined
   readonly #stacks = new WeakMap<Route, readonly ResolvedMiddleware[]>()
   readonly #matcher: Matcher
   #fallback: Route | undefined
@@ -222,24 +238,31 @@ export class Router {
    * a 404. Binding runs after the route's middleware, so authentication runs first.
    */
   model(parameter: string, model: BindableModel): void {
-    this.bind(parameter, async (value, _ctx, field) => {
-      const resolver = (
-        model as { resolveRouteBinding?: (value: string, field?: string) => unknown }
-      ).resolveRouteBinding
-      if (typeof resolver === 'function') return resolver.call(model, value, field)
-      if (field !== undefined) {
-        throw new InvalidRouteException(
-          `{${parameter}:${field}} needs a resolveRouteBinding(value, field) method on the bound class.`,
-        )
-      }
-      return (model as { findOrFail(value: string): unknown }).findOrFail(value)
-    })
+    this.bind(parameter, modelBinder(parameter, model))
   }
 
   /** Binds a parameter with a resolver, like Laravel's `Route::bind()`. */
   bind(parameter: string, resolver: RouteBinder): void {
     this.#assertOpen()
     this.#binders.set(parameter, resolver)
+  }
+
+  /**
+   * Implicit route model binding, like Laravel's. `resolver` maps a parameter name to a model
+   * class (`post` → `Post`), or undefined. A controller action that lists the model in its
+   * `static methods` (Amphion's type-hint) gets the bound model as that argument, and
+   * `ctx.params.post` holds it too:
+   *
+   * ```ts
+   * static methods = { show: [Post] } as const
+   * show(ctx: HttpContext, post: Post) {}
+   * ```
+   *
+   * Closures and actions that do not list the model get the raw value, as in Laravel without a
+   * type-hint. `@amphion/orm` sets the resolver up for the models in `app/Models`.
+   */
+  implicitBinding(resolver: (parameter: string) => BindableModel | undefined): void {
+    this.#implicit = resolver
   }
 
   // Reading routes ---------------------------------------------------------------------------
@@ -349,23 +372,96 @@ export class Router {
         ? (action as readonly [Constructor<object>, string])
         : [action as Constructor<object>, 'handle']
       const instance = await this.#container.makeAsync(controller)
-      result = await this.#container.call(instance as Record<string, unknown>, method, [ctx])
+      result = await this.#container.call(
+        instance as Record<string, unknown>,
+        method,
+        [ctx],
+        this.#boundModels(ctx, route),
+      )
     }
     if (result !== undefined && result !== null && !(result instanceof Response)) {
       ctx.response.send(result)
     }
   }
 
-  async #bindParameters(ctx: HttpContext, route: Route): Promise<void> {
-    if (this.#binders.size === 0) return
+  /**
+   * The models a controller action asks for in `static methods` (`show: [Post]`), by route
+   * parameter: `{post}` when the implicit binding resolver maps `post` to `Post`. Laravel binds
+   * implicitly when the action type-hints the model; this list is Amphion's type-hint.
+   */
+  #implicitModels(route: Route): Map<string, BindableModel> {
+    const found = new Map<string, BindableModel>()
+    const implicit = this.#implicit
+    const action = route.action
+    if (implicit === undefined || (typeof action !== 'function' && !Array.isArray(action)))
+      return found
+    if (typeof action === 'function' && !isClass(action)) return found
+    const [controller, method] = Array.isArray(action)
+      ? (action as readonly [Constructor<object>, string])
+      : [action as Constructor<object>, 'handle']
+    const listed = (controller as { methods?: Record<string, readonly unknown[]> }).methods?.[
+      method
+    ]
+    if (listed === undefined) return found
     for (const name of route.parameterNames) {
-      const binder = this.#binders.get(name)
+      if (this.#binders.has(name)) continue
+      const model = implicit(name)
+      if (model !== undefined && listed.includes(model)) found.set(name, model)
+    }
+    return found
+  }
+
+  async #bindParameters(ctx: HttpContext, route: Route): Promise<void> {
+    if (this.#binders.size === 0 && this.#implicit === undefined) return
+    const implicitModels = this.#implicitModels(route)
+    for (const name of route.parameterNames) {
       const value = ctx.params[name]
-      if (binder === undefined || typeof value !== 'string') continue
+      if (typeof value !== 'string') continue
+      const model = implicitModels.get(name)
+      const binder = this.#binders.get(name) ?? (model ? modelBinder(name, model) : undefined)
+      if (binder === undefined) continue
       const bound = await binder(value, ctx, route.bindingFields[name])
       if (bound === undefined || bound === null) throw new NotFoundHttpException()
       ctx.params[name] = bound
     }
+  }
+
+  /**
+   * The bound values an action receives through `static methods`, by class: every route
+   * parameter bound (explicitly or implicitly) to an instance of a listed class.
+   */
+  #boundModels(ctx: HttpContext, route: Route): Map<BindingKey, unknown> | undefined {
+    const action = route.action
+    if (!Array.isArray(action) && !(typeof action === 'function' && isClass(action)))
+      return undefined
+    const [controller, method] = Array.isArray(action)
+      ? (action as readonly [Constructor<object>, string])
+      : [action as Constructor<object>, 'handle']
+    const listed = (controller as { methods?: Record<string, readonly unknown[]> }).methods?.[
+      method
+    ]
+    if (listed === undefined) return undefined
+    let given: Map<BindingKey, unknown> | undefined
+    // Implicit bindings are matched by name; explicit ones by the bound value's class.
+    for (const [name, model] of this.#implicitModels(route)) {
+      given ??= new Map()
+      given.set(model as unknown as BindingKey, ctx.params[name])
+    }
+    for (const name of route.parameterNames) {
+      const value = ctx.params[name]
+      if (value === null || typeof value !== 'object') continue
+      for (const entry of listed) {
+        if (
+          typeof entry === 'function' &&
+          !given?.has(entry as BindingKey) &&
+          value instanceof entry
+        ) {
+          given ??= new Map()
+          given.set(entry as BindingKey, value)
+        }
+      }
+    }
+    return given
   }
 
   #resolveStack(route: Route): readonly ResolvedMiddleware[] {

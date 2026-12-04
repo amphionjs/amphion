@@ -48,10 +48,13 @@ node lyre.ts stub:publish
 
 This copies every stub into `stubs/` (`controller.stub`, `controller.resource.stub`, `request.stub`, ...). Generators use your copy when one exists, so you can change what new files look like for the whole team. Placeholders such as `{{ className }}` are filled in when the file is written. `stub:publish --force` restores the built-in versions.
 
-## Generators added by later packages
+## Generators added by packages
 
-Each package adds the generators for its own classes, in the phase that builds it:
-- `make:model`, `make:migration`, `make:factory` and `make:seeder` come with the database and ORM packages;
+Each package adds the generators for its own classes:
+- `make:migration` and `make:seeder` come with `@amphion/database` ([migrations](./migrations), [seeding](./seeding));
+- `make:model` (with `-m`, `-f`, `-s`, `-c`, `-r`, `--api` and `-a`) and `make:factory` come with `@amphion/orm` ([models](./eloquent#defining-models), [factories](./eloquent-factories)).
+
+`stub:publish` copies their stubs too. Planned, in the phases that build their packages:
 - `make:policy` comes with authorization;
 - `make:job`, `make:event`, `make:listener`, `make:mail` and `make:notification` come with the application services.
 

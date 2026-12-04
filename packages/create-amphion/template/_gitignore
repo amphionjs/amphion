@@ -6,3 +6,4 @@ storage/logs/*
 !storage/logs/.gitkeep
 storage/framework/*
 !storage/framework/.gitkeep
+database/*.sqlite*

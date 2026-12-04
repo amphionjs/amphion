@@ -36,6 +36,8 @@ Did you mean make:controller?
 | `serve` | Runs `server.ts` and restarts it when a file changes |
 | `tinker` | A REPL with the app booted ([tinker](./tinker)) |
 | `route:list`, `route:types` | List the routes; write the [route types](./urls#typed-route-names) |
+| `migrate`, `migrate:rollback`, `migrate:reset`, `migrate:refresh`, `migrate:fresh`, `migrate:status`, `migrate:install` | Run and undo [migrations](./migrations) (`@amphion/database`) |
+| `db:seed`, `db:wipe` | Run the [seeders](./seeding); drop every table |
 | `make:*`, `stub:publish` | [Generators](./generators) |
 
 ## Options every command accepts

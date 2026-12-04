@@ -46,6 +46,26 @@ export default defineConfig({
         ],
       },
       {
+        text: 'Database',
+        items: [
+          { text: 'Getting started', link: '/guide/database' },
+          { text: 'Query builder', link: '/guide/queries' },
+          { text: 'Pagination', link: '/guide/pagination' },
+          { text: 'Migrations', link: '/guide/migrations' },
+          { text: 'Seeding', link: '/guide/seeding' },
+        ],
+      },
+      {
+        text: 'Eloquent ORM',
+        items: [
+          { text: 'Getting started', link: '/guide/eloquent' },
+          { text: 'Relationships', link: '/guide/eloquent-relationships' },
+          { text: 'Casts and accessors', link: '/guide/eloquent-mutators' },
+          { text: 'Serialization and API resources', link: '/guide/eloquent-serialization' },
+          { text: 'Factories', link: '/guide/eloquent-factories' },
+        ],
+      },
+      {
         text: 'Security',
         items: [
           { text: 'Encryption', link: '/guide/encryption' },

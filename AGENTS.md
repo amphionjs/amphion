@@ -24,6 +24,7 @@ Run from the repository root:
 - `pnpm typecheck`: type-check everything without emitting
 - `pnpm --filter @amphion/<name> typecheck`: type-check one package
 - `pnpm test`: run all tests (Vitest); `pnpm test packages/<name>` runs one package, or pass one test file
+- `pnpm db:up` / `pnpm db:down`: start or stop PostgreSQL and MySQL for the tests (`compose.yaml`, Docker); `pnpm test:db` then runs the suite on all three databases (plain `pnpm test` runs SQLite only)
 - `pnpm lint`: lint and format check (Biome); `pnpm format` applies the fixes
 - `pnpm new:package <name> --description "..." --deps core`: scaffold a package (never create one by hand)
 - `pnpm changeset`: record a change to a published package
@@ -32,7 +33,7 @@ Run from the repository root:
 - `pnpm docs:check`: type-check the code examples in `docs/` (every ```` ```ts ```` block with an `import`; put `<!-- fragment -->` before a deliberately incomplete one)
 - `pnpm --filter playground lyre <command>`: run a lyre command in the playground, such as `route:list` or `make:controller Posts --resource`. Add `--json` for output you can parse.
 
-In the playground, generate classes with `lyre make:*` instead of writing the boilerplate by hand, and run `lyre route:types` after changing its routes (a test fails while `types/routes.ts` is out of date).
+In the playground, generate classes with `lyre make:*` (`make:model Post -mf`, `make:migration`...) instead of writing the boilerplate by hand, and run `lyre route:types` after changing its routes (a test fails while `types/routes.ts` is out of date). Its database is SQLite: `pnpm --filter playground lyre migrate`, then `db:seed`.
 
 Run the narrowest check first (one package, one test file), then the full suite before you finish.
 
@@ -64,7 +65,7 @@ Run the narrowest check first (one package, one test file), then the full suite 
    ```
    Framework packages and generator stubs always use this style. App code may also use `resolve(Token)` in field initializers and default parameters (`posts = resolve(PostService)`).
 6. Never store request data in a singleton. Per-request state goes through the request context (`AsyncLocalStorage`).
-7. ORM model attributes are declared with `declare` (`declare email: string`), so class fields never shadow the ORM's accessors.
+7. ORM model attributes are declared with `declare` (`declare email: string`), so class fields never shadow the ORM's accessors. Models are Proxies, so the `Model` base class itself has no `#private` members.
 8. Public APIs have explicit types (`isolatedDeclarations` is on).
 
 ## Laravel is the reference
@@ -91,7 +92,7 @@ Framework errors have a stable code, a clear message and a fix hint, for example
 ## Testing
 
 - Every feature ships with tests. A bug fix starts with a test that fails before the fix.
-- Database tests run against PostgreSQL, MySQL and SQLite.
+- Database tests run against PostgreSQL, MySQL and SQLite: `describe.each(dialects())` with `useDatabase()` from `packages/database/test/dialects.ts`.
 - Tests must not depend on network access or on the order they run in.
 
 ## Definition of done

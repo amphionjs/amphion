@@ -7,3 +7,9 @@ APP_KEY=
 # After rotating APP_KEY, list the old keys here (comma-separated) so old values still decrypt.
 APP_PREVIOUS_KEYS=
 PORT=3000
+
+# The database: sqlite (no server needed), pgsql or mysql. For pgsql and mysql, set DB_URL,
+# such as postgres://user:password@127.0.0.1:5432/app
+DB_CONNECTION=sqlite
+DB_DATABASE=database/database.sqlite
+DB_URL=

@@ -37,6 +37,8 @@ export interface CommandClass {
    * app down cleanly. For long-running commands such as `tinker`.
    */
   startApp?: boolean
+  /** A generator's own stubs, by name: `stub()` and `stub:publish` use them. */
+  stubs?: Readonly<Record<string, string>>
 }
 
 let bind: (command: Command, context: CommandContext) => void
@@ -234,6 +236,19 @@ export abstract class Command {
   /** Asks the user to pick one of the choices. */
   choice<T extends string>(question: string, choices: readonly T[], defaultValue?: T): Promise<T> {
     return this.#ctx.prompter.choice(question, choices, defaultValue)
+  }
+
+  /**
+   * Laravel's `confirmToProceed()`: in production, asks before a destructive command runs,
+   * unless `--force` was passed. Without a terminal the answer is no. Returns whether to go on.
+   */
+  async confirmToProceed(warning = 'The application is in production.'): Promise<boolean> {
+    if (!this.app.isProduction()) return true
+    if (this.hasOption('force') && this.option('force') === true) return true
+    this.warn(warning)
+    if (await this.confirm('Do you really wish to run this command?', false)) return true
+    this.comment('Command cancelled. Pass --force to run it in production.')
+    return false
   }
 
   // Other commands ---------------------------------------------------------------------------

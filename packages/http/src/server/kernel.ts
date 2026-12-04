@@ -9,6 +9,7 @@ import type { MiddlewareConfig, ResolvedMiddleware } from '../middleware/middlew
 import { runPipeline, terminableMiddleware } from '../middleware/pipeline.ts'
 import { Request } from '../request/request.ts'
 import { Response } from '../response/response.ts'
+import { REQUEST_KEY } from '../routing/keys.ts'
 import type { Router } from '../routing/router.ts'
 import { compileTrust, normalizeAddress, type TrustFunction } from '../support/proxy.ts'
 
@@ -71,6 +72,9 @@ export class HttpKernel {
     store.instances.set(HttpContext, ctx)
     store.instances.set(Request, ctx.request)
     store.instances.set(Response, ctx.response)
+    // Packages that cannot import @amphion/http (the paginators of @amphion/database) read the
+    // current request from here.
+    store.data.set(REQUEST_KEY, ctx.request)
 
     try {
       this.#global ??= this.#middleware.resolve(this.#middleware.getGlobal())

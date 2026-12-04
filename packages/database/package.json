@@ -22,7 +22,11 @@
     "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
-    "@amphion/core": "workspace:^"
+    "@amphion/cli": "workspace:^",
+    "@amphion/core": "workspace:^",
+    "knex": "3.3.0",
+    "mysql2": "^3.26.1",
+    "pg": "^8.23.1"
   },
   "engines": {
     "node": ">=24"
@@ -50,5 +54,8 @@
         "default": "./dist/index.js"
       }
     }
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
   }
 }

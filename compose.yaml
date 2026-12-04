@@ -1,0 +1,32 @@
+# Databases for running the test suite locally: `pnpm db:up`, then `pnpm test:db`.
+# They match the service containers in .github/workflows/ci.yml, and are bound to 127.0.0.1 only.
+# `pnpm test:db` sets DB_PG_URL and DB_MYSQL_URL for them; SQLite needs no service.
+name: amphion-test
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: amphion
+      POSTGRES_PASSWORD: amphion
+      POSTGRES_DB: amphion_test
+    ports: ['127.0.0.1:5432:5432']
+    tmpfs: [/var/lib/postgresql]
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'amphion']
+      interval: 2s
+      retries: 30
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: amphion
+      MYSQL_USER: amphion
+      MYSQL_PASSWORD: amphion
+      MYSQL_DATABASE: amphion_test
+    ports: ['127.0.0.1:3306:3306']
+    tmpfs: [/var/lib/mysql]
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1', '-uroot', '-pamphion']
+      interval: 2s
+      retries: 60

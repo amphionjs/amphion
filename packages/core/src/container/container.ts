@@ -225,12 +225,14 @@ export class Container {
    * ```
    *
    * `resolve()` in the method's default parameters also works, because the call runs with this
-   * container active.
+   * container active. `given` supplies some of the listed dependencies instead of resolving
+   * them: the router passes route-bound models this way.
    */
   call<T extends object, K extends keyof T>(
     target: T,
     method: K,
     args: readonly unknown[] = [],
+    given?: ReadonlyMap<BindingKey, unknown>,
   ): T[K] extends (...params: never[]) => infer R ? R : never {
     const fn = target[method]
     if (typeof fn !== 'function') {
@@ -243,7 +245,9 @@ export class Container {
     const previous = active
     active = this
     try {
-      const injected = deps ? deps.map((dep) => this.#dependency(consumer, dep)) : []
+      const injected = deps
+        ? deps.map((dep) => (given?.has(dep) ? given.get(dep) : this.#dependency(consumer, dep)))
+        : []
       return fn.apply(target, [...args, ...injected])
     } finally {
       active = previous

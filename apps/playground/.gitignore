@@ -1,0 +1,2 @@
+# The SQLite database (config/database.ts).
+database/*.sqlite*

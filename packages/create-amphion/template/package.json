@@ -6,6 +6,7 @@
     "#app/*": "./app/*",
     "#bootstrap/*": "./bootstrap/*",
     "#config/*": "./config/*",
+    "#database/*": "./database/*",
     "#routes/*": "./routes/*"
   },
   "scripts": {
@@ -18,11 +19,14 @@
   "dependencies": {
     "@amphion/cli": "^0.1.0",
     "@amphion/core": "^0.1.0",
+    "@amphion/database": "^0.1.0",
     "@amphion/encryption": "^0.1.0",
     "@amphion/http": "^0.1.0",
+    "@amphion/orm": "^0.1.0",
     "@amphion/validator": "^0.1.0"
   },
   "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
     "@types/node": "^24.19.4",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

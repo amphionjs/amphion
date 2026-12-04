@@ -107,7 +107,7 @@ export default class StorePostRequest extends FormRequest {
  
 ```ts
 // app/Models/Post.ts
-import { Model, belongsTo, hasMany } from '@amphion/orm'
+import { belongsTo, hasMany, Model } from '@amphion/orm'
 import User from '#app/Models/User.ts'
 import Comment from '#app/Models/Comment.ts'
  
@@ -118,7 +118,7 @@ export default class Post extends Model {
   declare id: number
   declare title: string
   declare body: string
-  declare published_at: Date | null
+  declare published_at: Temporal.Instant | null
  
   author() {
     return belongsTo(this, User, 'user_id')

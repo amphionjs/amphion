@@ -11,8 +11,10 @@
   },
   "dependencies": {
     "@amphion/core": "workspace:^",
+    "@amphion/database": "workspace:^",
     "@amphion/encryption": "workspace:^",
-    "@amphion/http": "workspace:^"
+    "@amphion/http": "workspace:^",
+    "@amphion/orm": "workspace:^"
   },
   "devDependencies": {
     "@adonisjs/application": "^9.1.1",

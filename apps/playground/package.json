@@ -7,6 +7,7 @@
     "#app/*": "./app/*",
     "#bootstrap/*": "./bootstrap/*",
     "#config/*": "./config/*",
+    "#database/*": "./database/*",
     "#routes/*": "./routes/*"
   },
   "scripts": {
@@ -19,11 +20,16 @@
   "dependencies": {
     "@amphion/cli": "workspace:^",
     "@amphion/core": "workspace:^",
+    "@amphion/database": "workspace:^",
     "@amphion/encryption": "workspace:^",
     "@amphion/http": "workspace:^",
+    "@amphion/orm": "workspace:^",
     "@amphion/validator": "workspace:^"
   },
   "engines": {
     "node": ">=24"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "^10.6.0"
   }
 }

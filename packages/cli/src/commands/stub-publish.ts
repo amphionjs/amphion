@@ -8,11 +8,16 @@ export default class StubPublishCommand extends Command {
     {--force : Overwrite stubs that were already published}`
   static description = 'Publish the stubs the make:* generators use, so you can change them'
 
-  handle(): void {
+  async handle(): Promise<void> {
     const dir = this.app.makePath('stubs')
     mkdirSync(dir, { recursive: true })
     const created: string[] = []
-    for (const [name, content] of Object.entries(STUBS)) {
+    // The built-in stubs, plus those of generators that packages add (their static `stubs`).
+    const stubs: Record<string, string> = { ...STUBS }
+    for (const command of (await this.kernel.commands()).values()) {
+      Object.assign(stubs, (command as { stubs?: Record<string, string> }).stubs)
+    }
+    for (const [name, content] of Object.entries(stubs)) {
       const path = this.app.makePath('stubs', `${name}.stub`)
       if (existsSync(path) && this.option('force') !== true) continue
       writeFileSync(path, content)
