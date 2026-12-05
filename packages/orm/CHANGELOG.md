@@ -1,5 +1,20 @@
 # @amphion/orm
 
+## 0.3.0
+
+### Minor Changes
+
+- 531c42e: Added the `hashed` cast, which hashes a value with `@amphion/hash` before the model is stored.
+- 7f1f3f9: Added Laravel's `whereKey()` on model queries and `syncOriginalAttribute()` on models.
+
+### Patch Changes
+
+- Updated dependencies [7f1f3f9]
+  - @amphion/database@0.3.0
+  - @amphion/cli@0.3.0
+  - @amphion/core@0.3.0
+  - @amphion/encryption@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes

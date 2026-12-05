@@ -1,6 +1,6 @@
 {
   "name": "@amphion/core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Service container, application lifecycle, service providers, typed config and env, request context (AsyncLocalStorage) and base exceptions. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": false,

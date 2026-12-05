@@ -1,5 +1,11 @@
 # @amphion/encryption
 
+## 0.3.0
+
+### Patch Changes
+
+- @amphion/core@0.3.0
+
 ## 0.2.0
 
 ### Patch Changes
