@@ -1,6 +1,23 @@
 import type { Connection } from '@amphion/database'
 import type { HttpContext } from '@amphion/http'
+import { SessionTableMissingException } from '../errors.ts'
 import type { SessionData, SessionHandler } from './handler.ts'
+
+/** True when a driver error, or one of its causes, says a table does not exist. */
+function isMissingTable(error: unknown): boolean {
+  for (let current = error; current !== null && typeof current === 'object'; ) {
+    const { code, errno, message } = current as {
+      code?: unknown
+      errno?: unknown
+      message?: unknown
+    }
+    // PostgreSQL 42P01, MySQL 1146 (ER_NO_SUCH_TABLE), SQLite "no such table".
+    if (code === '42P01' || code === 'ER_NO_SUCH_TABLE' || errno === 1146) return true
+    if (typeof message === 'string' && /\bno such table\b/i.test(message)) return true
+    current = (current as { cause?: unknown }).cause
+  }
+  return false
+}
 
 interface SessionRow {
   payload: string
@@ -34,10 +51,25 @@ export class DatabaseSessionHandler implements SessionHandler {
   }
 
   async read(id: string): Promise<SessionData | undefined> {
-    const row = (await this.#connection
-      .table(this.#table)
-      .where('id', id)
-      .first(['payload', 'last_activity'])) as SessionRow | undefined
+    let row: SessionRow | undefined
+    try {
+      row = (await this.#connection
+        .table(this.#table)
+        .where('id', id)
+        .first(['payload', 'last_activity'])) as SessionRow | undefined
+    } catch (error) {
+      // A new app that was not migrated yet: say so, instead of an SQL error. Any other error
+      // (a pool timeout, an aborted transaction) is passed on as it is.
+      if (isMissingTable(error)) {
+        throw new SessionTableMissingException(
+          `The sessions table "${this.#table}" does not exist.`,
+          {
+            cause: error,
+          },
+        )
+      }
+      throw error
+    }
     if (row === undefined) return undefined
     if (Number(row.last_activity) * 1000 <= Date.now() - this.#lifetime) return undefined
     try {

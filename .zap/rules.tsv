@@ -1,0 +1,3 @@
+# ZAP baseline rules turned off for the playground, each with its reason (tab-separated:
+# rule id, IGNORE / WARN / FAIL, reason). scripts/zap.ts fails on any high-risk alert.
+# Keep this list short: every line here is a check the scan no longer makes.

@@ -8,6 +8,7 @@ const HEADERS = {
   contentTypeOptions: 'x-content-type-options',
   referrerPolicy: 'referrer-policy',
   crossOriginOpenerPolicy: 'cross-origin-opener-policy',
+  crossOriginResourcePolicy: 'cross-origin-resource-policy',
 } as const
 
 /**

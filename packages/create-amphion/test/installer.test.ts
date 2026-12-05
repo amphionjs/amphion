@@ -3,7 +3,17 @@
 // the new app: lyre commands, an HTTP request, the type checker.
 
 import { execFile } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
@@ -50,12 +60,33 @@ describe('create-amphion', () => {
       'types/routes.ts',
       'tests/Feature/Home.test.ts',
       'storage/logs/.gitkeep',
+      'vitest.config.ts',
+      'app/Models/User.ts',
+      'database/migrations/0001_01_01_000000_create_users_table.ts',
     ]) {
       expect(existsSync(join(app, file)), file).toBe(true)
     }
     expect(existsSync(join(app, '_gitignore'))).toBe(false)
+    // Inside this repo's pnpm workspace: no second pnpm-workspace.yaml (see the next test).
+    expect(existsSync(join(app, 'pnpm-workspace.yaml'))).toBe(false)
     const manifest = JSON.parse(readFileSync(join(app, 'package.json'), 'utf8'))
     expect(manifest.name).toBe(name)
+  })
+
+  it('allows argon2 in a pnpm-workspace.yaml outside a pnpm workspace', async () => {
+    const outside = mkdtempSync(join(tmpdir(), 'amphion-create-'))
+    try {
+      const result = await run(process.execPath, [join(pkg, 'index.js'), 'solo'], { cwd: outside })
+      expect(readFileSync(join(outside, 'solo', 'pnpm-workspace.yaml'), 'utf8')).toMatch(
+        /allowBuilds:\s+argon2: true/,
+      )
+      expect(result.stdout).not.toContain('inside a pnpm workspace')
+      const inside = await installer('nested')
+      expect(inside.stdout).toContain('inside a pnpm workspace')
+    } finally {
+      rmSync(outside, { recursive: true, force: true })
+      rmSync(join(scratch, 'nested'), { recursive: true, force: true })
+    }
   })
 
   it('writes .env with a fresh, valid APP_KEY, readable by its owner only', () => {
@@ -87,7 +118,8 @@ describe('create-amphion', () => {
     const migrated = JSON.parse((await lyre('migrate', '--json')).stdout) as {
       migrations: { name: string }[]
     }
-    expect(migrated.migrations).toHaveLength(1)
+    // The users, password_reset_tokens and sessions tables, then the Post model's.
+    expect(migrated.migrations).toHaveLength(2)
     expect(existsSync(join(app, 'database/database.sqlite'))).toBe(true)
     expect((await lyre('db:seed')).stdout).toContain('DatabaseSeeder')
     const status = JSON.parse((await lyre('migrate:status', '--json')).stdout) as {
@@ -104,17 +136,62 @@ describe('create-amphion', () => {
     rmSync(join(app, 'types/generated.ts'))
   })
 
-  it('serves the welcome page', async () => {
+  it('serves the welcome page, and logs a user in with its session', async () => {
+    // Its own setup, so the test does not depend on the order: both commands are safe to repeat.
+    await lyre('migrate')
+    await lyre('db:seed')
+    // A login route of the test's own: the template ships no login pages (starter kits will).
+    const web = join(app, 'routes/web.ts')
+    const routes = readFileSync(web, 'utf8')
+    writeFileSync(
+      web,
+      `${routes}
+Route.post('/installer-login', async ({ auth, request }) => ({
+  ok: await auth.attempt({ email: request.input('email'), password: request.input('password') }),
+}))
+Route.get('/installer-me', async ({ auth, session }) => ({
+  email: (await auth.user())?.email ?? null,
+  token: session.token(),
+}))
+`,
+    )
     const application = (await import(pathToFileURL(join(app, 'bootstrap/app.ts')).href))
       .default as Application
     await application.boot()
     const { port } = await application.make(HttpServer).listen(0, '127.0.0.1')
+    const base = `http://127.0.0.1:${port}`
     try {
-      const response = await fetch(`http://127.0.0.1:${port}/`)
+      const response = await fetch(`${base}/`)
       expect(response.status).toBe(200)
       expect(await response.text()).toContain('Welcome to Amphion')
+
+      // The seeded user (test@example.com / "password"), through the session and CSRF.
+      const cookies = new Map<string, string>()
+      const send = async (path: string, init: RequestInit = {}) => {
+        const headers = new Headers(init.headers)
+        headers.set('cookie', [...cookies].map(([key, value]) => `${key}=${value}`).join('; '))
+        const answer = await fetch(base + path, { ...init, headers, redirect: 'manual' })
+        for (const line of answer.headers.getSetCookie()) {
+          const [pair = ''] = line.split(';')
+          const index = pair.indexOf('=')
+          cookies.set(pair.slice(0, index), pair.slice(index + 1))
+        }
+        return answer
+      }
+      const guest = (await (await send('/installer-me')).json()) as { email: null; token: string }
+      expect(guest.email).toBeNull()
+      const login = await send('/installer-login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-csrf-token': guest.token },
+        body: JSON.stringify({ email: 'test@example.com', password: 'password' }),
+      })
+      expect(await login.json()).toEqual({ ok: true })
+      expect(await (await send('/installer-me')).json()).toMatchObject({
+        email: 'test@example.com',
+      })
     } finally {
       await application.terminate()
+      writeFileSync(web, routes)
     }
   })
 

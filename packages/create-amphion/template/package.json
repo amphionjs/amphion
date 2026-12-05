@@ -17,12 +17,16 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@amphion/auth": "^0.2.0",
+    "@amphion/authorization": "^0.2.0",
     "@amphion/cli": "^0.2.0",
     "@amphion/core": "^0.2.0",
     "@amphion/database": "^0.2.0",
     "@amphion/encryption": "^0.2.0",
+    "@amphion/hash": "^0.2.0",
     "@amphion/http": "^0.2.0",
     "@amphion/orm": "^0.2.0",
+    "@amphion/session": "^0.2.0",
     "@amphion/validator": "^0.2.0"
   },
   "devDependencies": {

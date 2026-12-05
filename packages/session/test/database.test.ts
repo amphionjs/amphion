@@ -5,7 +5,12 @@ import { Application, Container } from '@amphion/core'
 import { DB, Migrator, Schema } from '@amphion/database'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { dialects, useDatabase } from '../../database/test/dialects.ts'
-import { DatabaseSessionHandler, Session, SessionServiceProvider } from '../src/index.ts'
+import {
+  DatabaseSessionHandler,
+  Session,
+  SessionServiceProvider,
+  SessionTableMissingException,
+} from '../src/index.ts'
 
 // A scratch app inside the package, so the generated migration can import @amphion/database.
 const scratchRoot = join(import.meta.dirname, '.tmp')
@@ -89,6 +94,29 @@ describe.each(dialects())('the database session driver on $name', (dialect) => {
     expect(await handler().read(session.getId())).toBeUndefined()
     await handler().gc(hour)
     expect(await DB.table('sessions').count()).toBe(0)
+  })
+
+  it('says to migrate when the sessions table does not exist', async () => {
+    await Schema.dropIfExists('sessions')
+    await expect(handler().read('x'.repeat(40))).rejects.toBeInstanceOf(
+      SessionTableMissingException,
+    )
+  })
+
+  it('passes other read errors on as they are', async () => {
+    await Schema.dropIfExists('broken_sessions')
+    await Schema.create('broken_sessions', (t) => {
+      t.string('id').primary()
+    })
+    const broken = new DatabaseSessionHandler({
+      connection: db.manager.connection(),
+      table: 'broken_sessions',
+      lifetime: hour,
+    })
+    const error = await broken.read('x'.repeat(40)).catch((caught: unknown) => caught)
+    expect(error).toBeInstanceOf(Error)
+    expect(error).not.toBeInstanceOf(SessionTableMissingException)
+    await Schema.dropIfExists('broken_sessions')
   })
 
   it('treats a damaged payload as no session', async () => {

@@ -5,6 +5,14 @@ import type { HttpContext } from '../context.ts'
 import { redact } from '../support/redact.ts'
 import { HttpException } from './http-exception.ts'
 
+/**
+ * The CSP directives that do not fall back to `default-src`, for pages the framework renders: no
+ * forms, no `<base>`, and framing by this site only, like the app's own pages. Without them, a
+ * page with `default-src 'none'` could be framed by any site (ZAP rule 10055).
+ */
+export const NO_FALLBACK_DIRECTIVES: string =
+  "base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+
 /** An error class, for matching thrown values with `instanceof`. */
 export type ErrorClass<E = unknown> = abstract new (...args: never[]) => E
 
@@ -154,7 +162,10 @@ export class ExceptionHandler {
       return
     }
     const nonce = randomBytes(16).toString('base64')
-    response.header('content-security-policy', `default-src 'none'; style-src 'nonce-${nonce}'`)
+    response.header(
+      'content-security-policy',
+      `default-src 'none'; style-src 'nonce-${nonce}'; ${NO_FALLBACK_DIRECTIVES}`,
+    )
     response.send(htmlPage(status, message, status >= 500 ? ctx.id : undefined, nonce))
   }
 
@@ -198,7 +209,7 @@ export class ExceptionHandler {
     ]
     ctx.response.header(
       'content-security-policy',
-      `default-src 'none'; script-src ${scripts.join(' ')}; style-src 'nonce-${nonce}'; style-src-attr 'unsafe-inline'; img-src 'self' data:; connect-src 'self'`,
+      `default-src 'none'; script-src ${scripts.join(' ')}; style-src 'nonce-${nonce}'; style-src-attr 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; ${NO_FALLBACK_DIRECTIVES}`,
     )
     ctx.response.send(html)
   }

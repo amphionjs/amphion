@@ -26,7 +26,8 @@
     "docs:build": "pnpm --filter @amphion/docs build",
     "docs:check": "node scripts/check-doc-examples.ts",
     "new:package": "node scripts/new-package.ts",
-    "clean": "turbo run clean"
+    "clean": "turbo run clean",
+    "security:zap": "node scripts/zap.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",

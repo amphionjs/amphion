@@ -215,7 +215,16 @@ for (const path of markdownFiles(docsDir)) {
   // that rely on them, and with the repo's compiler settings so @amphion/* resolves to the
   // workspace source.
   cpSync(template, app, { recursive: true })
-  for (const path of ['types', 'server.ts', 'tests']) {
+  // The template's User model goes too: examples use `User` loosely (roles, is_admin...), so it is
+  // always the permissive stub below, which extends Authenticatable like the real one.
+  for (const path of [
+    'types',
+    'server.ts',
+    'tests',
+    'app/Models/User.ts',
+    'database/factories/UserFactory.ts',
+    'database/seeders/DatabaseSeeder.ts',
+  ]) {
     rmSync(join(app, path), { recursive: true, force: true })
   }
 
@@ -241,6 +250,9 @@ for (const path of markdownFiles(docsDir)) {
     wanted.set(file, entry)
     return entry
   }
+  // The template's config/auth.ts and seeder import the User model.
+  const user = want('#app/Models/User.ts')
+  if (user !== undefined) user.default = true
   for (const example of examples) {
     for (const [, clause = '', specifier = ''] of example.code.matchAll(STATIC_IMPORT)) {
       const entry = want(specifier)

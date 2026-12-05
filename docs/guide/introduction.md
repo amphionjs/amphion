@@ -17,6 +17,6 @@ Amphion is in early development. v0.2 covers the core kernel, the HTTP layer, th
 | --- | --- | --- |
 | v0.1 alpha | Core kernel, HTTP layer, CLI | Released |
 | v0.2 alpha | Database, migrations and the ORM | Released |
-| v0.5 beta | Security, sessions and authentication | Next |
+| v0.5 beta | Security, sessions and authentication | Built, not released yet |
 | v0.9 public beta | Views, frontend, application services, testing, realtime | Planned |
 | v1.0 | Installer, starter kits, full documentation | Planned |

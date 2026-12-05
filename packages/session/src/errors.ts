@@ -29,6 +29,13 @@ export class SessionTooLargeException extends Exception {
     'Keep less in the session, or set `driver` in config/session.ts to `database`.'
 }
 
+/** The `database` driver's table does not exist yet. */
+export class SessionTableMissingException extends Exception {
+  static override code: string | undefined = 'E_SESSION_TABLE_MISSING'
+  static override help: string | undefined =
+    'Run node lyre.ts migrate (the migration comes with new apps; otherwise node lyre.ts make:session-table), or set SESSION_DRIVER=cookie.'
+}
+
 /** `config/session.ts` names a driver that does not exist. */
 export class UnknownSessionDriverException extends Exception {
   static override code: string | undefined = 'E_UNKNOWN_SESSION_DRIVER'

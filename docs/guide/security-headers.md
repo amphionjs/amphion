@@ -13,6 +13,7 @@ Every response gets these headers, including error pages and 404s:
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `Cross-Origin-Opener-Policy` | `same-origin` |
+| `Cross-Origin-Resource-Policy` | `same-origin`: other sites cannot embed responses without CORS (`cross-origin` for public assets) |
 | `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`, only on HTTPS requests in production |
 
 The default CSP allows scripts, styles, images and connections only from your own origin, and no inline scripts. Pages that load assets from a CDN or a Vite dev server need a wider policy.

@@ -1,0 +1,4 @@
+# pnpm settings (npm and Yarn ignore this file).
+# argon2 hashes passwords with a native module; pnpm runs its install script only when allowed.
+allowBuilds:
+  argon2: true

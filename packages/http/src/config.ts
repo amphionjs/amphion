@@ -119,6 +119,11 @@ export interface SecurityHeadersConfig {
   referrerPolicy?: string | false
   /** `Cross-Origin-Opener-Policy`. Default: `same-origin`. */
   crossOriginOpenerPolicy?: string | false
+  /**
+   * `Cross-Origin-Resource-Policy`. Default: `same-origin`: other sites cannot embed the app's
+   * responses (images, scripts) without CORS. Set `cross-origin` for public assets.
+   */
+  crossOriginResourcePolicy?: string | false
 }
 
 /** {@link HttpConfig} with every default filled in and every size and duration in numbers. */
@@ -165,6 +170,7 @@ const SECURITY_HEADERS: Required<SecurityHeadersConfig> = {
   contentTypeOptions: 'nosniff',
   referrerPolicy: 'strict-origin-when-cross-origin',
   crossOriginOpenerPolicy: 'same-origin',
+  crossOriginResourcePolicy: 'same-origin',
 }
 
 /** Types a `config/http.ts` file. */

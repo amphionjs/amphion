@@ -184,7 +184,9 @@ describe('error pages', () => {
     const missing = await request('/nope')
     expect(missing.status).toBe(404)
     const csp = String(missing.headers.get('content-security-policy'))
-    expect(csp).toMatch(/^default-src 'none'; style-src 'nonce-[^']+'$/)
+    expect(csp).toMatch(
+      /^default-src 'none'; style-src 'nonce-[^']+'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'$/,
+    )
     const page = await missing.text()
     expect(page).toContain('404 Not Found')
     expect(page).toContain(`<style nonce="${/'nonce-([^']+)'/.exec(csp)?.[1]}">`)

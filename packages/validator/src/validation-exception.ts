@@ -46,7 +46,10 @@ export class ValidationException extends Exception {
       return
     }
     if (ValidationException.browserRenderer?.(this, ctx)) return
-    response.header('content-security-policy', "default-src 'none'")
+    response.header(
+      'content-security-policy',
+      "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
+    )
     response.send(errorPage(this.errors))
   }
 }

@@ -16,4 +16,8 @@ export default Env.create(new URL('..', import.meta.url), {
   DB_CONNECTION: Env.enum(['sqlite', 'pgsql', 'mysql'] as const).default('sqlite'),
   DB_DATABASE: Env.string().default('database/database.sqlite'),
   DB_URL: Env.string().optional(),
+
+  // Sessions (config/session.ts). `database` uses the sessions table: node lyre.ts migrate.
+  SESSION_DRIVER: Env.enum(['database', 'cookie', 'memory'] as const).default('database'),
+  SESSION_LIFETIME: Env.string().default('120m'),
 })

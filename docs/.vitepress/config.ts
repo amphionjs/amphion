@@ -68,6 +68,7 @@ export default defineConfig({
       {
         text: 'Security',
         items: [
+          { text: 'Security defaults', link: '/guide/security' },
           { text: 'Encryption', link: '/guide/encryption' },
           { text: 'Hashing', link: '/guide/hashing' },
           { text: 'Sessions', link: '/guide/session' },

@@ -9,6 +9,7 @@ export { type ErrorsInput, requireSession } from './augment.ts'
 export { defineSessionConfig, type SessionConfig, type SessionDriverName } from './config.ts'
 export {
   SessionNotStartedException,
+  SessionTableMissingException,
   SessionTooLargeException,
   TokenMismatchException,
   UnknownSessionDriverException,

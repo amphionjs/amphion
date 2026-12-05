@@ -9,7 +9,20 @@ import { html } from '#app/Support/html.ts'
 import { page } from '#app/Support/layout.ts'
 import '#routes/auth.ts'
 
-Route.get('/', () => resolve(Greeter).greet()).name('home')
+// The home page links every page, so a crawler (the OWASP ZAP scan) finds them all.
+Route.get('/', (ctx) =>
+  page(
+    ctx,
+    'Home',
+    html`<p>${resolve(Greeter).greet()}</p>
+<ul>
+  <li><a href="/register">Register</a> · <a href="/login">Log in</a> · <a href="/forgot-password">Forgot your password?</a></li>
+  <li><a href="/dashboard">Dashboard</a> · <a href="/user/security">Security</a></li>
+  <li><a href="/counter">A session counter</a> · <a href="/visits">An encrypted cookie</a></li>
+  <li><a href="/api/status">The API</a> · <a href="/api/posts">Posts (JSON)</a></li>
+</ul>`,
+  ),
+).name('home')
 
 // The benchmark target (pnpm bench:http).
 Route.get('/hello', () => 'Hello, world').name('hello')

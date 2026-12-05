@@ -2,8 +2,16 @@
 // create-amphion: creates a new Amphion app from the template next to this file.
 // Usage: npm create amphion@latest my-app
 import { randomBytes } from 'node:crypto'
-import { cpSync, existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import {
+  cpSync,
+  existsSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { parseArgs, styleText } from 'node:util'
 
 const { positionals } = parseArgs({ allowPositionals: true, strict: false })
@@ -32,6 +40,18 @@ cpSync(new URL('./template', import.meta.url), root, { recursive: true })
 renameSync(join(root, '_gitignore'), join(root, '.gitignore'))
 renameSync(join(root, '_env.example'), join(root, '.env.example'))
 
+// pnpm-workspace.yaml lets pnpm run argon2's install script. Inside an existing pnpm workspace
+// (a monorepo), a second one would split the app off from it: leave it out and say what to add.
+let parentWorkspace
+for (let dir = dirname(root); ; dir = dirname(dir)) {
+  if (existsSync(join(dir, 'pnpm-workspace.yaml'))) {
+    parentWorkspace = join(dir, 'pnpm-workspace.yaml')
+    break
+  }
+  if (dirname(dir) === dir) break
+}
+if (parentWorkspace !== undefined) rmSync(join(root, 'pnpm-workspace.yaml'))
+
 const manifestPath = join(root, 'package.json')
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
 manifest.name = name.toLowerCase()
@@ -52,6 +72,11 @@ const pm = ['pnpm', 'yarn', 'bun'].find((candidate) => agent.startsWith(candidat
 const run = pm === 'npm' ? 'npm run' : pm
 
 console.log(styleText('green', `\nCreated ${name}, an Amphion app.`))
-console.log(`\nNext steps:\n  cd ${name}\n  ${pm} install\n  ${run} dev`)
+console.log(`\nNext steps:\n  cd ${name}\n  ${pm} install\n  node lyre.ts migrate\n  ${run} dev`)
 console.log(`\nThen open http://localhost:3000 and run ${styleText('cyan', 'node lyre.ts list')}.`)
+if (parentWorkspace !== undefined) {
+  console.log(
+    `\nThis folder is inside a pnpm workspace. Allow argon2's build there (${parentWorkspace}):\n  allowBuilds:\n    argon2: true`,
+  )
+}
 console.log('Docs: https://github.com/amphionjs/amphion/tree/master/docs/guide\n')

@@ -13,3 +13,7 @@ PORT=3000
 DB_CONNECTION=sqlite
 DB_DATABASE=database/database.sqlite
 DB_URL=
+
+# Sessions: database (the sessions table), cookie (an encrypted cookie) or memory (tests).
+SESSION_DRIVER=database
+SESSION_LIFETIME=120m

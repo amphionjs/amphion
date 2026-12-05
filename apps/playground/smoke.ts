@@ -26,7 +26,7 @@ const base = `http://127.0.0.1:${port}`
 
 const home = await fetch(`${base}/`)
 assert.equal(home.status, 200)
-assert.equal(await home.text(), 'Hello from Amphion Playground.')
+assert.match(await home.text(), /Hello from Amphion Playground\./)
 assert.equal(await (await fetch(`${base}/hello`)).text(), 'Hello, world')
 assert.deepEqual(await (await fetch(`${base}/greet/Ann`)).json(), { message: 'Hello, Ann!' })
 assert.deepEqual(await (await fetch(`${base}/api/status`)).json(), { status: 'ok' })

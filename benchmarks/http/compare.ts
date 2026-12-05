@@ -26,6 +26,7 @@ const targets: Target[] = [
   { name: 'node:http', script: 'node.ts' },
   { name: 'Fastify', script: 'fastify.ts' },
   { name: 'AdonisJS', script: 'adonisjs.ts' },
+  { name: 'AdonisJS + Shield', script: 'adonisjs-shield.ts' },
   { name: 'Amphion', script: 'amphion.ts' },
   { name: 'Amphion (minimal)', script: 'amphion.ts', args: ['--minimal'] },
 ].filter(
