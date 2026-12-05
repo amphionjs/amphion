@@ -1,6 +1,6 @@
 import type { HttpContext } from '../context.ts'
 import { UnsafeRedirectException } from '../exceptions/errors.ts'
-import { sessionPreviousUrl } from '../routing/keys.ts'
+import { currentSession, sessionPreviousUrl } from '../routing/keys.ts'
 import { type RouteName, type RouteParametersFor, UrlGenerator } from '../routing/url-generator.ts'
 import type { Response } from './response.ts'
 
@@ -52,6 +52,36 @@ export class Redirector {
       if (target !== undefined) return target
     }
     return undefined
+  }
+
+  /**
+   * Redirects to the login page (or any path), remembering the page the guest wanted, like
+   * Laravel's `redirect()->guest()`. After login, `intended()` goes back there. The page is
+   * remembered only for full page loads (GET, not JSON) on routes with a session.
+   */
+  guest(path: string, status = 302): Response {
+    const request = this.#ctx.request
+    const session = currentSession()
+    if (session !== undefined && request.isMethod('GET') && !request.expectsJson()) {
+      session.put('url.intended', request.fullUrl())
+    }
+    return this.to(path, status)
+  }
+
+  /**
+   * Redirects to the page a guest wanted before logging in (`guest()`), or to `fallback`, like
+   * Laravel's `redirect()->intended()`.
+   */
+  intended(fallback = '/', status = 302): Response {
+    const intended = currentSession()?.pull<unknown>('url.intended')
+    const target = typeof intended === 'string' ? this.#local(intended) : undefined
+    return this.#send(target ?? this.#local(fallback) ?? '/', status)
+  }
+
+  /** Remembers a URL for `intended()`. */
+  setIntendedUrl(url: string): this {
+    currentSession()?.put('url.intended', url)
+    return this
   }
 
   /** Redirects to the current URL, keeping the query string. */

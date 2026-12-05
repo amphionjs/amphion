@@ -90,6 +90,8 @@ response.redirect().away('https://example.com') // to another site
 
 `to()` and `back()` never leave your app. `back()` follows the `Referer` only when it points to this host, and otherwise goes to the fallback. `to()` with a URL on another host throws `E_UNSAFE_REDIRECT`, and so do tricks that browsers read as other hosts (`//evil.com`, `/\evil.com`, control characters). So a redirect built from user input, such as a `?next=` parameter, cannot send users to a phishing site. Use `away()` when sending users elsewhere is the point, and never pass it unchecked user input.
 
+After a login, `redirect().intended('/dashboard')` goes to the page the user wanted before the login page (remembered by `redirect().guest('/login')`, which the [`auth` middleware](./authentication#protecting-routes) uses), or to the fallback.
+
 With [sessions](./session), a redirect can carry flash data to the next page: `response.redirect().route('home').with('status', 'Saved!')`, plus `withErrors()` and `withInput()`. `back()` then also falls back to the last page of the session when there is no `Referer`.
 
 ## Aborting

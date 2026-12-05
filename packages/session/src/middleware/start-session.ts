@@ -1,5 +1,5 @@
 import { RequestContext } from '@amphion/core'
-import { type HttpContext, type NextFn, PREVIOUS_URL_KEY } from '@amphion/http'
+import { type HttpContext, type NextFn, PREVIOUS_URL_KEY, SESSION_KEY } from '@amphion/http'
 import { SessionManager } from '../manager.ts'
 import { attachSession } from '../request-session.ts'
 
@@ -22,7 +22,9 @@ export class StartSession {
     const session = this.#manager.build(ctx)
     await session.start()
     attachSession(ctx, session)
-    RequestContext.get()?.data.set(PREVIOUS_URL_KEY, () => session.previousUrl())
+    const scope = RequestContext.get()?.data
+    scope?.set(PREVIOUS_URL_KEY, () => session.previousUrl())
+    scope?.set(SESSION_KEY, session)
     await this.#manager.collectGarbage(session.getHandler())
 
     await next()

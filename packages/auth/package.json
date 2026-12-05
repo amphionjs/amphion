@@ -2,9 +2,12 @@
   "name": "@amphion/auth",
   "version": "0.0.0",
   "private": true,
-  "description": "Authentication guards (session, opaque tokens, JWT) and auth flows. Part of the Amphion framework for Node.js.",
+  "description": "Authentication: session, API token and JWT guards, the Authenticatable model, remember me and the auth middleware. Part of the Amphion framework for Node.js.",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/augment.ts",
+    "./dist/augment.js"
+  ],
   "exports": {
     ".": {
       "amphion-source": "./src/index.ts",
@@ -22,9 +25,25 @@
     "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
-    "@amphion/http": "workspace:^",
+    "@amphion/cli": "workspace:^",
+    "@amphion/core": "workspace:^",
+    "@amphion/database": "workspace:^",
     "@amphion/hash": "workspace:^",
-    "@amphion/orm": "workspace:^"
+    "@amphion/http": "workspace:^",
+    "@amphion/orm": "workspace:^",
+    "@amphion/session": "workspace:^"
+  },
+  "peerDependencies": {
+    "jose": ">=6"
+  },
+  "peerDependenciesMeta": {
+    "jose": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@amphion/encryption": "workspace:^",
+    "jose": "^6.1.0"
   },
   "engines": {
     "node": ">=24"

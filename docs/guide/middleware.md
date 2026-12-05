@@ -68,6 +68,16 @@ middleware.appendToGroup('admin-area', AuditLog)
 
 A group name can be used anywhere a middleware can: `.middleware('admin-area')`.
 
+### Built-in aliases
+
+| Alias | Middleware | From |
+| --- | --- | --- |
+| `signed` | Needs a valid [signed URL](./urls#signed-urls) | `@amphion/http` |
+| `throttle` | [Rate limiting](./rate-limiting): `throttle:60,1` or `throttle:<limiter>` | `@amphion/http` |
+| `auth`, `guest` | [Authentication](./authentication#protecting-routes): `auth`, `auth:api` | `@amphion/auth` |
+| `abilities`, `ability` | [API token abilities](./api-tokens#abilities) | `@amphion/auth` |
+| `can` | [Authorization](./authorization#in-routes-and-controllers): `can:update,post` | `@amphion/authorization` |
+
 ### Aliases and parameters
 
 An alias gives a middleware a short name. Routes can then pass it parameters after a colon, separated by commas. They arrive after `next`:

@@ -111,6 +111,18 @@ function stub(file: string, names: { default: boolean; named: Set<string> }): st
       "  static signature = 'stub'",
       '}',
     )
+  } else if (names.default && file === 'app/Models/User.ts') {
+    // Apps' User model extends Authenticatable, so guards and gates accept it.
+    lines.push(
+      "import { Authenticatable } from '@amphion/auth'",
+      'export default class Stub extends Authenticatable {',
+      '  [key: string]: any',
+      '  static [key: string]: any',
+      '  static newFactory(): any {',
+      '    return undefined',
+      '  }',
+      '}',
+    )
   } else if (names.default && /^app\/Models\//.test(file)) {
     lines.push(
       "import { Model } from '@amphion/orm'",

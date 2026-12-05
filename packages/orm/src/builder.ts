@@ -221,6 +221,12 @@ export class ModelQueryBuilder<M extends Model> extends QueryBuilder<M> {
     return models
   }
 
+  /** Limits the query to a primary key (or a list of them), like Laravel's `whereKey()`. */
+  whereKey(id: unknown): this {
+    const column = this.qualifyColumn(modelMeta(this.model).primaryKey)
+    return Array.isArray(id) ? this.whereIn(column, id) : this.where(column, id)
+  }
+
   /** The model with this primary key. */
   override find(id: unknown, columns?: readonly Column[]): Promise<M | undefined> {
     return this.clone()

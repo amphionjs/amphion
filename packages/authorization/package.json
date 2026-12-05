@@ -2,9 +2,14 @@
   "name": "@amphion/authorization",
   "version": "0.0.0",
   "private": true,
-  "description": "Gates and policies for authorization. Part of the Amphion framework for Node.js.",
+  "description": "Gates and policies for authorization, like Laravel's. Part of the Amphion framework for Node.js.",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/augment.ts",
+    "./dist/augment.js",
+    "./src/index.ts",
+    "./dist/index.js"
+  ],
   "exports": {
     ".": {
       "amphion-source": "./src/index.ts",
@@ -22,9 +27,12 @@
     "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
+    "@amphion/auth": "workspace:^",
+    "@amphion/cli": "workspace:^",
+    "@amphion/core": "workspace:^",
     "@amphion/http": "workspace:^",
-    "@amphion/hash": "workspace:^",
-    "@amphion/orm": "workspace:^"
+    "@amphion/orm": "workspace:^",
+    "@amphion/validator": "workspace:^"
   },
   "engines": {
     "node": ">=24"

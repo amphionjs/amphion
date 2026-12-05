@@ -361,6 +361,15 @@ export class Router {
     await runPipeline(ctx, stack, () => this.#runAction(ctx, route), this.#container, renderError)
   }
 
+  /**
+   * Replaces route parameters by their bound models now, like Laravel's `SubstituteBindings`.
+   * The router does it before the action anyway; middleware that needs the models earlier (the
+   * `can` middleware) calls it. Running it twice changes nothing.
+   */
+  async substituteBindings(ctx: HttpContext): Promise<void> {
+    if (ctx.route !== undefined) await this.#bindParameters(ctx, ctx.route)
+  }
+
   async #runAction(ctx: HttpContext, route: Route): Promise<void> {
     await this.#bindParameters(ctx, route)
     const action = route.action

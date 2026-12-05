@@ -13,6 +13,7 @@ import { HttpContext } from './context.ts'
 import { ExceptionHandler, Exceptions } from './exceptions/handler.ts'
 import { type CorsConfig, HandleCors } from './middleware/builtin/handle-cors.ts'
 import { SecurityHeaders } from './middleware/builtin/security-headers.ts'
+import { RateLimiterService } from './rate-limiting/rate-limiter.ts'
 import { Request } from './request/request.ts'
 import { Response } from './response/response.ts'
 import { ROUTER_KEY } from './routing/keys.ts'
@@ -56,6 +57,10 @@ export class HttpServiceProvider extends ServiceProvider {
     app.singleton(
       HandleCors,
       () => new HandleCors(app.config.get('cors' as ConfigPath) as CorsConfig | undefined),
+    )
+    app.singleton(
+      RateLimiterService,
+      () => new RateLimiterService(app, app.make(HttpConfigToken).rateLimiter.store),
     )
     app.singleton(
       SecurityHeaders,

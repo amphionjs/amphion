@@ -18,6 +18,8 @@
     "lyre": "node --conditions=amphion-source lyre.ts"
   },
   "dependencies": {
+    "@amphion/auth": "workspace:^",
+    "@amphion/authorization": "workspace:^",
     "@amphion/cli": "workspace:^",
     "@amphion/core": "workspace:^",
     "@amphion/database": "workspace:^",

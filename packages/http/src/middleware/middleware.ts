@@ -3,6 +3,7 @@ import { MiddlewareNotFoundException } from '../exceptions/errors.ts'
 import { isClass } from '../support/is-class.ts'
 import { HandleCors } from './builtin/handle-cors.ts'
 import { SecurityHeaders } from './builtin/security-headers.ts'
+import { ThrottleRequests } from './builtin/throttle-requests.ts'
 import { ValidateSignature } from './builtin/validate-signature.ts'
 
 /** Calls the next middleware (or the route), and resolves once the inner layers are done. */
@@ -73,6 +74,7 @@ export class MiddlewareConfig {
   ])
   readonly #aliases = new Map<string, MiddlewareClass | MiddlewareFunction>([
     ['signed', ValidateSignature],
+    ['throttle', ThrottleRequests],
   ])
 
   /** Adds global middleware at the end (runs last before routing). */

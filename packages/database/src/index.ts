@@ -65,6 +65,7 @@ export {
 } from './query/builder.ts'
 export { Expression, raw } from './query/expression.ts'
 export { formatDateTime, normalizeValue } from './query/values.ts'
+export { DatabaseRateLimiterStore, type RateLimitRow } from './rate-limiter-store.ts'
 export {
   Blueprint,
   ColumnDefinition,

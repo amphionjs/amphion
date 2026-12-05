@@ -62,6 +62,14 @@ export interface HttpConfig {
   cookies?: CookieDefaults
   /** Security headers added to every response. `false` leaves one out. */
   headers?: SecurityHeadersConfig
+  /** Where `RateLimiter` and the `throttle` middleware count attempts. */
+  rateLimiter?: {
+    /**
+     * `memory` (this process only; the default) or `database` (shared by every process; needs
+     * `@amphion/database` and `node lyre.ts make:rate-limit-table`).
+     */
+    store?: 'memory' | 'database' | (string & {})
+  }
 }
 
 /**
@@ -146,6 +154,7 @@ export interface ResolvedHttpConfig {
     sameSite: 'lax' | 'strict' | 'none'
   }
   headers: Required<SecurityHeadersConfig>
+  rateLimiter: { store: string }
 }
 
 const SECURITY_HEADERS: Required<SecurityHeadersConfig> = {
@@ -203,5 +212,6 @@ export function resolveHttpConfig(config: HttpConfig = {}): ResolvedHttpConfig {
       sameSite: config.cookies?.sameSite ?? 'lax',
     },
     headers: { ...SECURITY_HEADERS, ...config.headers },
+    rateLimiter: { store: config.rateLimiter?.store ?? 'memory' },
   }
 }

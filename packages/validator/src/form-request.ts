@@ -1,14 +1,18 @@
-import { Exception } from '@amphion/core'
+import { Exception, type ExceptionOptions } from '@amphion/core'
 import { HttpContext, type Request, type RouteParams } from '@amphion/http'
 import { type Validated, type ValidationSchema, validate } from './validate.ts'
 
-/** `authorize()` returned false (403). */
+/**
+ * The action is not allowed (403), like Laravel's `AuthorizationException`: a Form Request's
+ * `authorize()` returned false, or a gate or policy denied it (`@amphion/authorization`, which
+ * may set another status or code).
+ */
 export class AuthorizationException extends Exception {
   static override status = 403
   static override code: string | undefined = 'E_UNAUTHORIZED_ACTION'
 
-  constructor(message = 'This action is unauthorized.') {
-    super(message)
+  constructor(message = 'This action is unauthorized.', options: ExceptionOptions = {}) {
+    super(message, options)
   }
 }
 

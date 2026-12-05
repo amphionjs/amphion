@@ -49,6 +49,7 @@ export {
   MethodNotAllowedHttpException,
   NotFoundHttpException,
   PayloadTooLargeException,
+  ThrottleRequestsException,
   UnsupportedMediaTypeException,
 } from './exceptions/http-exception.ts'
 export {
@@ -57,6 +58,10 @@ export {
   HandleCors,
 } from './middleware/builtin/handle-cors.ts'
 export { SecurityHeaders } from './middleware/builtin/security-headers.ts'
+export {
+  MissingRateLimiterException,
+  ThrottleRequests,
+} from './middleware/builtin/throttle-requests.ts'
 export { ValidateSignature } from './middleware/builtin/validate-signature.ts'
 export {
   type GroupChanges,
@@ -68,6 +73,21 @@ export {
   type NextFn,
 } from './middleware/middleware.ts'
 export { HttpConfigToken, HttpServiceProvider } from './provider.ts'
+export { Limit, type LimitResponse } from './rate-limiting/limit.ts'
+export {
+  type LimiterCallback,
+  RateLimiter,
+  RateLimiterService,
+  type RateLimiterStoreFactory,
+  rateLimiter,
+  rateLimiterStoreKey,
+  UnknownRateLimiterStoreException,
+} from './rate-limiting/rate-limiter.ts'
+export {
+  MemoryRateLimiterStore,
+  type RateLimiterStore,
+  type RateLimitRecord,
+} from './rate-limiting/store.ts'
 export type { UploadedFiles } from './request/body-parser.ts'
 export { Request } from './request/request.ts'
 export { UploadedFile } from './request/uploaded-file.ts'
@@ -79,7 +99,17 @@ export {
   Response,
 } from './response/response.ts'
 export { Route, route, url } from './routing/helpers.ts'
-export { PREVIOUS_URL_KEY, REQUEST_KEY, ROUTER_KEY, sessionPreviousUrl } from './routing/keys.ts'
+export {
+  currentSession,
+  PREVIOUS_URL_KEY,
+  REQUEST_KEY,
+  ROUTER_KEY,
+  SESSION_KEY,
+  type SessionAccess,
+  sessionPreviousUrl,
+  USER_RESOLVER_KEY,
+  type UserResolver,
+} from './routing/keys.ts'
 export { FindMyWayMatcher, type Matcher, type RouteMatch } from './routing/matcher.ts'
 export { PendingResource, type ResourceAction } from './routing/resource.ts'
 export {

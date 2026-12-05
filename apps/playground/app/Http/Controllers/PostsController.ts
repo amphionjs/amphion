@@ -21,8 +21,9 @@ export default class PostsController {
     return Post.query().with('author').latest('id').paginate()
   }
 
-  async store({ response }: HttpContext, request: StorePostRequest) {
-    const post = await Post.create(await request.validated())
+  async store({ auth, response }: HttpContext, request: StorePostRequest) {
+    const user = await auth.user()
+    const post = await Post.create({ ...(await request.validated()), user_id: user?.id ?? null })
     // Reload it, so the response has the database defaults (published: false) too.
     await post.refresh()
     response.status(201).header('location', `/api/posts/${post.id}`).json({ data: post })
@@ -32,13 +33,16 @@ export default class PostsController {
     return { data: await post.load('author', 'comments') }
   }
 
-  async update(_ctx: HttpContext, request: UpdatePostRequest, post: Post) {
+  async update(ctx: HttpContext, request: UpdatePostRequest, post: Post) {
+    // PostPolicy: only the author (403 otherwise).
+    await ctx.authorize('update', post)
     await post.update(await request.validated())
     return { data: post }
   }
 
-  async destroy({ response }: HttpContext, post: Post) {
+  async destroy(ctx: HttpContext, post: Post) {
+    await ctx.authorize('delete', post)
     await post.delete()
-    response.noContent()
+    ctx.response.noContent()
   }
 }

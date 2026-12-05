@@ -55,6 +55,7 @@
     }
   },
   "devDependencies": {
+    "@amphion/http": "workspace:^",
     "@types/pg": "^8.23.1"
   }
 }

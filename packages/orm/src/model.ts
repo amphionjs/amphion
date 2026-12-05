@@ -620,6 +620,12 @@ export class Model {
     return this
   }
 
+  /** Marks one attribute's current value as its original one, like Laravel's. */
+  syncOriginalAttribute(key: string): this {
+    this.$original = { ...this.$original, [key]: snapshot(this.$attributes[key]) }
+    return this
+  }
+
   /** @internal */
   syncChanges(): this {
     this.$changes = this.getDirty()

@@ -1,4 +1,6 @@
 // Service providers, in the order they register and boot.
+import { AuthServiceProvider } from '@amphion/auth'
+import { AuthorizationServiceProvider } from '@amphion/authorization'
 import type { ProviderEntry } from '@amphion/core'
 import { DatabaseServiceProvider } from '@amphion/database'
 import { EncryptionServiceProvider } from '@amphion/encryption'
@@ -15,5 +17,7 @@ export default [
   DatabaseServiceProvider,
   OrmServiceProvider,
   SessionServiceProvider,
+  AuthServiceProvider,
+  AuthorizationServiceProvider,
   AppServiceProvider,
 ] satisfies ProviderEntry[]

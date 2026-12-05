@@ -126,7 +126,7 @@ await session().regenerate() // new id and CSRF token, data kept
 await session().invalidate() // data removed, new id and token
 ```
 
-Amphion's authentication, which arrives later in Phase 5, will do both for you.
+[Authentication](./authentication) does both for you: `auth.login()` regenerates the session, and `auth.logout()` invalidates it.
 
 ::: info Different from Laravel
 An id the store does not know is never adopted: the session starts with a new one, like PHP's strict mode. Laravel keeps a well-formed id even if no session has it.

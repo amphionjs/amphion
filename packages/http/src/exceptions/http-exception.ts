@@ -51,6 +51,18 @@ export class PayloadTooLargeException extends HttpException {
   }
 }
 
+/**
+ * Too many requests (429), like Laravel's `ThrottleRequestsException`. Sends `Retry-After` and
+ * the `X-RateLimit-*` headers.
+ */
+export class ThrottleRequestsException extends HttpException {
+  static override code: string | undefined = 'E_TOO_MANY_REQUESTS'
+
+  constructor(message = 'Too Many Attempts.', options: HttpExceptionOptions = {}) {
+    super(429, message, options)
+  }
+}
+
 /** The request body could not be parsed (400). */
 export class InvalidBodyException extends HttpException {
   static override code: string | undefined = 'E_INVALID_BODY'

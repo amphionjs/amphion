@@ -226,6 +226,12 @@ importers:
 
   apps/playground:
     dependencies:
+      '@amphion/auth':
+        specifier: workspace:^
+        version: link:../../packages/auth
+      '@amphion/authorization':
+        specifier: workspace:^
+        version: link:../../packages/authorization
       '@amphion/cli':
         specifier: workspace:^
         version: link:../../packages/cli
@@ -333,6 +339,15 @@ importers:
 
   packages/auth:
     dependencies:
+      '@amphion/cli':
+        specifier: workspace:^
+        version: link:../cli
+      '@amphion/core':
+        specifier: workspace:^
+        version: link:../core
+      '@amphion/database':
+        specifier: workspace:^
+        version: link:../database
       '@amphion/hash':
         specifier: workspace:^
         version: link:../hash
@@ -342,18 +357,37 @@ importers:
       '@amphion/orm':
         specifier: workspace:^
         version: link:../orm
+      '@amphion/session':
+        specifier: workspace:^
+        version: link:../session
+    devDependencies:
+      '@amphion/encryption':
+        specifier: workspace:^
+        version: link:../encryption
+      jose:
+        specifier: ^6.1.0
+        version: 6.2.19
 
   packages/authorization:
     dependencies:
-      '@amphion/hash':
+      '@amphion/auth':
         specifier: workspace:^
-        version: link:../hash
+        version: link:../auth
+      '@amphion/cli':
+        specifier: workspace:^
+        version: link:../cli
+      '@amphion/core':
+        specifier: workspace:^
+        version: link:../core
       '@amphion/http':
         specifier: workspace:^
         version: link:../http
       '@amphion/orm':
         specifier: workspace:^
         version: link:../orm
+      '@amphion/validator':
+        specifier: workspace:^
+        version: link:../validator
 
   packages/broadcast:
     dependencies:
@@ -422,6 +456,9 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
     devDependencies:
+      '@amphion/http':
+        specifier: workspace:^
+        version: link:../http
       '@types/pg':
         specifier: ^8.23.1
         version: 8.23.1
@@ -2318,6 +2355,9 @@ packages:
 
   jju@1.4.0:
     resolution: {integrity: sha512-8wb9Yw966OSxApiCt0K3yNJL8pnNeIv+OEq2YMidz4FKP6nonSRoOXc80iXY4JaN2FC11B9qsNmDsm+ZOfMROA==}
+
+  jose@6.2.19:
+    resolution: {integrity: sha512-NnThKzdK4dJTUQOBoMB0bF3Xmw4EtbFTo4xzeLaoBwcuOdBVDQcKB3/86DUTWjVMXkZOdaqZVo2OU6DllhS+9Q==}
 
   json-schema-ref-resolver@3.0.1:
     resolution: {integrity: sha512-w+HwgljXpVwZ3IidoUR1qPZxSOQ+NRQWuVe6a5pe8XbHsNZE4UAwVPUvzZagn7yBKbJtt6UJnRFYbNTRPZI45Q==}
@@ -4681,6 +4721,8 @@ snapshots:
   isexe@2.0.0: {}
 
   jju@1.4.0: {}
+
+  jose@6.2.19: {}
 
   json-schema-ref-resolver@3.0.1:
     dependencies:

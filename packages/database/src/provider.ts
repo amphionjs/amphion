@@ -3,6 +3,13 @@ import { type ConfigPath, ServiceProvider } from '@amphion/core'
 import type { DatabaseConfig } from './config.ts'
 import { DatabaseManager } from './manager.ts'
 import { Migrator } from './migrations/migrator.ts'
+import { DatabaseRateLimiterStore } from './rate-limiter-store.ts'
+
+/**
+ * Where `@amphion/http` looks for the rate limiter's `database` store (`rateLimiterStoreKey()`
+ * there). A `Symbol.for` key, so this package does not import the HTTP layer.
+ */
+const RATE_LIMITER_STORE_KEY = Symbol.for('amphion.http.rateLimiterStore.database')
 
 /** The config used when the app has no `config/database.ts`: SQLite, as in Laravel 11. */
 export const DEFAULT_DATABASE_CONFIG: DatabaseConfig = {
@@ -31,6 +38,7 @@ export class DatabaseServiceProvider extends ServiceProvider {
     () => import('./commands/db-wipe.ts'),
     () => import('./commands/make-migration.ts'),
     () => import('./commands/make-seeder.ts'),
+    () => import('./commands/make-rate-limit-table.ts'),
   ]
 
   #manager: DatabaseManager | undefined
@@ -49,6 +57,11 @@ export class DatabaseServiceProvider extends ServiceProvider {
         table: config?.migrations?.table ?? 'migrations',
       })
     })
+    // The rate limiter's `database` store, for @amphion/http.
+    app.instance(
+      RATE_LIMITER_STORE_KEY,
+      () => new DatabaseRateLimiterStore(app.make(DatabaseManager).connection()),
+    )
   }
 
   async shutdown(): Promise<void> {
