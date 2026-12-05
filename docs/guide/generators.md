@@ -52,7 +52,8 @@ This copies every stub into `stubs/` (`controller.stub`, `controller.resource.st
 
 Each package adds the generators for its own classes:
 - `make:migration` and `make:seeder` come with `@amphion/database` ([migrations](./migrations), [seeding](./seeding));
-- `make:model` (with `-m`, `-f`, `-s`, `-c`, `-r`, `--api` and `-a`) and `make:factory` come with `@amphion/orm` ([models](./eloquent#defining-models), [factories](./eloquent-factories)).
+- `make:model` (with `-m`, `-f`, `-s`, `-c`, `-r`, `--api` and `-a`) and `make:factory` come with `@amphion/orm` ([models](./eloquent#defining-models), [factories](./eloquent-factories));
+- `make:session-table` comes with `@amphion/session` ([sessions](./session#drivers)).
 
 `stub:publish` copies their stubs too. Planned, in the phases that build their packages:
 - `make:policy` comes with authorization;

@@ -39,6 +39,7 @@ export default class User extends Model {
 | `datetime`, `immutable_datetime`, `timestamp` | a `Temporal.Instant` | `2026-12-04 09:30:00` in UTC |
 | `encrypted` | the plain string | the string encrypted with `APP_KEY` (AES-256-GCM) |
 | `encrypted:json`, `encrypted:array`, `encrypted:object`, `encrypted:collection` | the plain value | the JSON encrypted |
+| `hashed` | what you assigned, then the hash once saved | a password hash ([hashing](./hashing#the-hashed-cast)) |
 
 - **Primary keys and timestamps.** An incrementing primary key is cast to `int`, and `created_at`, `updated_at` and `deleted_at` to `datetime`, without being listed.
 - **Assignment.** It casts too: `user.is_admin = 1` holds `true`, and `post.published_at = '2026-12-04T09:30:00Z'` holds an Instant.

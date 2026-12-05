@@ -43,6 +43,9 @@ export class HttpServiceProvider extends ServiceProvider {
   register(): void {
     const app = this.app
     const setup = httpSetup(app)
+    // The app's withMiddleware() runs after every provider registered (so it can change what
+    // packages added) and before any boots (so boot() code sees the app's middleware).
+    app.booting(() => setup.applyMiddleware())
 
     app.singleton(HttpConfigToken, () =>
       resolveHttpConfig(app.config.get('http' as ConfigPath) as HttpConfig),

@@ -252,6 +252,17 @@ export class UrlGenerator {
     return ctx ? ctx.request.fullUrl() : this.root()
   }
 
+  /**
+   * The previous URL, like Laravel's `url()->previous()`: the `Referer` header, else the last
+   * page of the session, when it is in this app; otherwise `fallback` (or the root).
+   */
+  previous(fallback?: string): string {
+    const ctx = currentContext()
+    const previous = ctx?.response.redirect().previous()
+    if (previous !== undefined) return previous.startsWith('/') ? this.root() + previous : previous
+    return fallback === undefined ? this.root() : this.to(fallback)
+  }
+
   /** `scheme://host[:port]`: from the current request, else `app.url`, else `http://localhost`. */
   root(): string {
     const ctx = currentContext()

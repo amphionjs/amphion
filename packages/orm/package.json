@@ -58,6 +58,7 @@
     }
   },
   "devDependencies": {
+    "@amphion/hash": "workspace:^",
     "@amphion/http": "workspace:^",
     "@faker-js/faker": "^10.6.0"
   },

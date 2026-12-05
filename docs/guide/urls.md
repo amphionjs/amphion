@@ -31,6 +31,7 @@ url('/about') // http://localhost/about
 url('/search', { q: 'node' }) // http://localhost/search?q=node
 url().current() // the current URL without the query string
 url().full() // the current URL with the query string
+url().previous() // the Referer, else the session's last page (or url().previous('/home'))
 url().root() // http://localhost
 ```
 

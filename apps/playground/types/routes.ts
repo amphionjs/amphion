@@ -5,6 +5,8 @@ import type { TypedRouteParameters as Params, RouteParameterValue as Value } fro
 declare module '@amphion/http' {
   interface RouteRegistry {
     'api.status': Params<Record<never, never>>
+    counter: Params<Record<never, never>>
+    'counter.reset': Params<Record<never, never>>
     greet: Params<{ name: Value }>
     hello: Params<Record<never, never>>
     home: Params<Record<never, never>>

@@ -1,5 +1,6 @@
 import type { HttpContext } from '../context.ts'
 import { UnsafeRedirectException } from '../exceptions/errors.ts'
+import { sessionPreviousUrl } from '../routing/keys.ts'
 import { type RouteName, type RouteParametersFor, UrlGenerator } from '../routing/url-generator.ts'
 import type { Response } from './response.ts'
 
@@ -36,13 +37,21 @@ export class Redirector {
   }
 
   /**
-   * Redirects to the previous page (the `Referer` header) when it is in this app, otherwise to
-   * `fallback`.
+   * Redirects to the previous page when it is in this app, otherwise to `fallback`. The previous
+   * page is the `Referer` header, or the last page of the session (`@amphion/session`).
    */
   back(status = 302, fallback = '/'): Response {
-    const referer = this.#ctx.request.header('referer')
-    const target = referer === undefined ? undefined : this.#local(referer)
+    const target = this.previous()
     return this.#send(target ?? this.#local(fallback) ?? '/', status)
+  }
+
+  /** @internal The previous URL when it is in this app: the `Referer`, else the session's. */
+  previous(): string | undefined {
+    for (const url of [this.#ctx.request.header('referer'), sessionPreviousUrl()]) {
+      const target = url === undefined ? undefined : this.#local(url)
+      if (target !== undefined) return target
+    }
+    return undefined
   }
 
   /** Redirects to the current URL, keeping the query string. */

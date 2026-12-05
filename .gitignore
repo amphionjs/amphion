@@ -34,3 +34,4 @@ CLAUDE.local.md
 
 # Scratch apps made by the lyre tests
 apps/playground/.lyre-tmp/
+packages/*/test/.tmp/

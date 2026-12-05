@@ -79,7 +79,7 @@ export {
   Response,
 } from './response/response.ts'
 export { Route, route, url } from './routing/helpers.ts'
-export { REQUEST_KEY, ROUTER_KEY } from './routing/keys.ts'
+export { PREVIOUS_URL_KEY, REQUEST_KEY, ROUTER_KEY, sessionPreviousUrl } from './routing/keys.ts'
 export { FindMyWayMatcher, type Matcher, type RouteMatch } from './routing/matcher.ts'
 export { PendingResource, type ResourceAction } from './routing/resource.ts'
 export {

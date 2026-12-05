@@ -2,9 +2,14 @@
   "name": "@amphion/session",
   "version": "0.0.0",
   "private": true,
-  "description": "Sessions with cookie, Redis, database and memory drivers, flash data and CSRF protection. Part of the Amphion framework for Node.js.",
+  "description": "Sessions with cookie, database and memory drivers, flash data, old input and CSRF protection. Part of the Amphion framework for Node.js.",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/augment.ts",
+    "./dist/augment.js",
+    "./src/middleware/validate-csrf-token.ts",
+    "./dist/middleware/validate-csrf-token.js"
+  ],
   "exports": {
     ".": {
       "amphion-source": "./src/index.ts",
@@ -22,9 +27,12 @@
     "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
+    "@amphion/cli": "workspace:^",
+    "@amphion/core": "workspace:^",
+    "@amphion/database": "workspace:^",
+    "@amphion/encryption": "workspace:^",
     "@amphion/http": "workspace:^",
-    "@amphion/hash": "workspace:^",
-    "@amphion/orm": "workspace:^"
+    "@amphion/validator": "workspace:^"
   },
   "engines": {
     "node": ">=24"

@@ -1,6 +1,8 @@
+import { ServiceProvider } from '@amphion/core'
 import { describe, expect, it } from 'vitest'
 import {
   type HttpContext,
+  httpSetup,
   MiddlewareConfig,
   MiddlewareNotFoundException,
   type NextFn,
@@ -108,6 +110,47 @@ describe('order', () => {
     expect(() => config.resolve(['nope'])).toThrow(MiddlewareNotFoundException)
     config.group('loop', ['loop'])
     expect(() => config.resolve(['loop'])).toThrow('includes itself')
+  })
+})
+
+describe("the app's withMiddleware()", () => {
+  it('runs after providers, so it can remove middleware a package added', async () => {
+    const log: string[] = []
+    const packageMiddleware = named('package', log)
+    class PackageProvider extends ServiceProvider {
+      register(): void {
+        httpSetup(this.app).middleware.web({ prepend: [packageMiddleware] })
+      }
+    }
+    const kept = await serve({
+      providers: [PackageProvider],
+      routes: () => Route.get('/', () => 'ok'),
+    })
+    await kept.request('/')
+    expect(log).toEqual(['package before', 'package after'])
+
+    log.length = 0
+    const removed = await serve({
+      providers: [PackageProvider],
+      routes: () => Route.get('/', () => 'ok'),
+      middleware: (middleware) => middleware.web({ remove: [packageMiddleware] }),
+    })
+    expect(await (await removed.request('/')).text()).toBe('ok')
+    expect(log).toEqual([])
+  })
+
+  it("runs before providers boot, so boot() code sees the app's middleware", async () => {
+    let resolved = 0
+    class BootReader extends ServiceProvider {
+      boot(): void {
+        resolved = httpSetup(this.app).middleware.resolve(['admin']).length
+      }
+    }
+    await serve({
+      providers: [BootReader],
+      middleware: (middleware) => middleware.alias({ admin: named('admin', []) }),
+    })
+    expect(resolved).toBe(1)
   })
 })
 

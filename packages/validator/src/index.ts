@@ -14,4 +14,4 @@ export {
   type ValidationSchema,
   validate,
 } from './validate.ts'
-export { type ErrorBag, ValidationException } from './validation-exception.ts'
+export { type BrowserRenderer, type ErrorBag, ValidationException } from './validation-exception.ts'

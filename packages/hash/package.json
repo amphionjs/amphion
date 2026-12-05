@@ -22,7 +22,9 @@
     "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
-    "@amphion/core": "workspace:^"
+    "@amphion/core": "workspace:^",
+    "argon2": "^0.45.2",
+    "bcryptjs": "^3.0.3"
   },
   "engines": {
     "node": ">=24"

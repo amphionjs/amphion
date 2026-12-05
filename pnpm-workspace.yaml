@@ -22,6 +22,7 @@ catalog:
 # Dependency install scripts are blocked unless listed here (approve with `pnpm approve-builds <pkg>`).
 allowBuilds:
   esbuild: true # VitePress's bundler downloads its native binary
+  argon2: true # @amphion/hash: argon2id password hashing (native module, prebuilt binaries)
 
 # Never install a version published less than a day ago.
 minimumReleaseAge: 1440

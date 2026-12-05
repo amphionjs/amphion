@@ -28,6 +28,21 @@ export class HttpSetup {
   routing: RoutingOptions = {}
   readonly middleware: MiddlewareConfig = new MiddlewareConfig()
   readonly exceptions: ((exceptions: Exceptions) => void)[] = []
+  /** The app's `withMiddleware()` callbacks, applied by {@link applyMiddleware}. */
+  readonly middlewareCallbacks: ((middleware: MiddlewareConfig) => void)[] = []
+  #applied = false
+
+  /**
+   * Applies the app's `withMiddleware()` callbacks, once. `HttpServiceProvider` calls it when
+   * the app starts booting: after every provider's `register()`, so the app's changes come after
+   * the ones packages make (the session's `web` middleware, for example) and can remove them, as
+   * in Laravel; and before any `boot()`, so boot code sees the app's middleware.
+   */
+  applyMiddleware(): void {
+    if (this.#applied) return
+    this.#applied = true
+    for (const configure of this.middlewareCallbacks) configure(this.middleware)
+  }
 }
 
 /** The app's {@link HttpSetup}, created on first use. */
@@ -86,7 +101,9 @@ ApplicationBuilder.macro(
 ApplicationBuilder.macro(
   'withMiddleware',
   function (this: ApplicationBuilder, configure: (middleware: MiddlewareConfig) => void) {
-    return this.onCreate((app) => configure(httpSetup(app).middleware))
+    return this.onCreate((app) => {
+      httpSetup(app).middlewareCallbacks.push(configure)
+    })
   },
 )
 

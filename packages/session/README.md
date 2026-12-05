@@ -1,10 +1,26 @@
 # @amphion/session
 
-Sessions with cookie, Redis, database and memory drivers, flash data and CSRF protection.
+Laravel's sessions for Amphion: database, cookie and memory drivers, flash data, old input and validation errors after a redirect, and CSRF protection on every web route (the session token plus a `Sec-Fetch-Site` / `Origin` check).
 
 Part of [Amphion](https://github.com/amphionjs/amphion), a TypeScript-first Node.js framework with the developer experience of Laravel.
 
-> **Status: scaffold only.** Planned for Phase 5 (security, sessions and auth).
+```ts
+import { Route } from '@amphion/http'
+import { csrfField } from '@amphion/session'
+
+Route.get('/profile', ({ session }) => `
+  <p>${session.get('status', '')}</p>
+  <form method="POST" action="/profile">${csrfField()}<button>Save</button></form>
+`)
+
+Route.post('/profile', ({ response }) =>
+  response.redirect().back().with('status', 'Profile updated!'),
+)
+```
+
+Read the guide: [sessions](https://github.com/amphionjs/amphion/blob/master/docs/guide/session.md), [CSRF protection](https://github.com/amphionjs/amphion/blob/master/docs/guide/csrf.md).
+
+> **Status: pre-alpha.** Built in Phase 5; not released yet.
 
 ## License
 

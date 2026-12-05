@@ -28,6 +28,7 @@ export type BuiltInCast =
   | 'encrypted:array'
   | 'encrypted:object'
   | 'encrypted:collection'
+  | 'hashed'
 
 /**
  * A custom cast, like Laravel's `CastsAttributes`: `get` turns the stored value into what the
@@ -75,6 +76,31 @@ function encrypter(): Encrypter {
     })
   }
   return app.make(Encrypter)
+}
+
+/** What the `hashed` cast needs from `@amphion/hash`'s `HashManager`. */
+export interface PasswordHasher {
+  make(value: string): Promise<string>
+  isHashed(value: string): boolean
+  info(hashedValue: string): { algorithm: string }
+  getDefaultDriver(): string
+}
+
+/**
+ * The hash manager's container alias (`HASH_MANAGER_KEY` in @amphion/hash). The ORM finds it
+ * by key instead of importing @amphion/hash, so apps that never hash do not load argon2.
+ */
+const HASH_MANAGER_KEY = Symbol.for('amphion.hash.manager')
+
+/** The hash manager, for the `hashed` cast. */
+export function hasher(): PasswordHasher {
+  const app = Application.getInstance()
+  if (!app?.bound(HASH_MANAGER_KEY)) {
+    throw new OrmException('The hashed cast needs the hash manager.', {
+      help: 'Add HashServiceProvider from @amphion/hash to bootstrap/providers.ts.',
+    })
+  }
+  return app.make(HASH_MANAGER_KEY) as PasswordHasher
 }
 
 function parseJson(value: unknown): unknown {

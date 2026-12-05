@@ -170,3 +170,26 @@ describe.each(folders)('packages/%s', (folder) => {
     ).toContain(`(v${major}.${minor})`)
   })
 })
+
+describe('release order', () => {
+  it('releases no framework package while a released one depends on an unreleased one', () => {
+    // The @amphion/* packages are a Changesets fixed group, so one changeset bumps them all. If
+    // a released package (orm) depends on a private one (hash), that release would publish a
+    // package whose dependency is not on npm. Release them together instead: write the
+    // changesets in the release that makes the private packages public.
+    const byName = new Map([...manifests.values()].map((manifest) => [manifest.name, manifest]))
+    const blocked = [...manifests.values()]
+      .filter((manifest) => !manifest.private)
+      .flatMap((manifest) =>
+        Object.keys(manifest.dependencies ?? {})
+          .filter((dep) => byName.get(dep)?.private === true)
+          .map((dep) => `${manifest.name} -> ${dep}`),
+      )
+    if (blocked.length === 0) return
+    const changesetDir = join(root, '.changeset')
+    const pending = readdirSync(changesetDir)
+      .filter((file) => file.endsWith('.md') && file !== 'README.md')
+      .filter((file) => /^["']?@amphion\//m.test(readFileSync(join(changesetDir, file), 'utf8')))
+    expect(pending, `unreleased dependencies: ${blocked.join(', ')}`).toEqual([])
+  })
+})

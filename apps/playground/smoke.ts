@@ -16,6 +16,8 @@ import { createPlaygroundServer } from './server.ts'
 // CI has no .env file, so give the app a key. bootstrap/env.ts is first read during app.boot(),
 // and the real environment wins over .env. The child process below inherits it.
 process.env.APP_KEY ??= generateKey()
+// CI has no migrated database either; the cookie driver keeps sessions in the browser.
+process.env.SESSION_DRIVER ??= 'cookie'
 
 // 1. Boot, serve the routes, shut down.
 const server = await createPlaygroundServer()
@@ -39,13 +41,53 @@ assert.throws(() => route('greeting'), /E_ROUTE_NOT_DEFINED|not defined/)
 assert.equal(home.headers.get('x-content-type-options'), 'nosniff')
 const firstVisit = await fetch(`${base}/visits`)
 assert.deepEqual(await firstVisit.json(), { visits: 1 })
-const visitsCookie = (firstVisit.headers.getSetCookie()[0] ?? '').split(';')[0] ?? ''
+const visitsCookie =
+  firstVisit.headers
+    .getSetCookie()
+    .find((line) => line.startsWith('visits='))
+    ?.split(';')[0] ?? ''
 assert.doesNotMatch(visitsCookie, /visits=1/)
 const secondVisit = await fetch(`${base}/visits`, { headers: { cookie: visitsCookie } })
 assert.deepEqual(await secondVisit.json(), { visits: 2 })
 const { link } = (await (await fetch(`${base}/unsubscribe-link/7`)).json()) as { link: string }
 assert.equal(await (await fetch(link)).text(), 'User 7 is unsubscribed.')
 assert.equal((await fetch(link.replace('/unsubscribe/7', '/unsubscribe/8'))).status, 403)
+
+// Sessions and CSRF: the session cookie carries the counter, and a POST without the token is
+// refused with 419.
+const jar = new Map<string, string>()
+const browse = async (path: string, init: RequestInit = {}) => {
+  const cookie = [...jar].map(([name, value]) => `${name}=${value}`).join('; ')
+  const response = await fetch(`${base}${path}`, {
+    ...init,
+    redirect: 'manual',
+    headers: { ...(init.headers as Record<string, string>), cookie },
+  })
+  for (const line of response.headers.getSetCookie()) {
+    const [pair = ''] = line.split(';')
+    const index = pair.indexOf('=')
+    jar.set(pair.slice(0, index), pair.slice(index + 1))
+  }
+  return response
+}
+type Counter = { count: number; status: string | null; token: string }
+assert.equal(((await (await browse('/counter')).json()) as Counter).count, 1)
+const counter = (await (await browse('/counter')).json()) as Counter
+assert.equal(counter.count, 2)
+assert.match(
+  (await fetch(`${base}/counter`)).headers.get('set-cookie') ?? '',
+  /playground_session=.*HttpOnly.*SameSite=Lax/i,
+)
+const form = { 'content-type': 'application/x-www-form-urlencoded' }
+assert.equal((await browse('/counter/reset', { method: 'POST', headers: form })).status, 419)
+const reset = await browse('/counter/reset', {
+  method: 'POST',
+  headers: form,
+  body: `_token=${counter.token}`,
+})
+assert.equal(reset.status, 302)
+const afterReset = (await (await browse('/counter')).json()) as Counter
+assert.deepEqual([afterReset.count, afterReset.status], [1, 'The counter was reset.'])
 
 // 2. A service with an injected dependency, shared as a singleton.
 const greeter = app.make(Greeter)

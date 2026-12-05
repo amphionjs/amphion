@@ -5,17 +5,31 @@ import { ExceptionHandler, type HttpContext } from '@amphion/http'
 /** Error messages by field, with dot paths for nested fields: `{ 'items.0.name': ['...'] }`. */
 export type ErrorBag = Record<string, string[]>
 
+/** Renders a validation error for a browser. Returns `false` to fall back to the error page. */
+export type BrowserRenderer = (error: ValidationException, ctx: HttpContext) => boolean
+
 /**
  * The input did not pass validation (422), like Laravel's `ValidationException`. It renders
- * itself: JSON clients get Laravel's shape, `{ message, errors }`; browsers get a page that lists
- * the errors. Redirecting back with the errors and the old input needs sessions (Phase 5).
+ * itself: JSON clients get Laravel's shape, `{ message, errors }`. Browsers are redirected back
+ * with the errors and the old input when the route has a session (`@amphion/session`), and get
+ * a page that lists the errors otherwise.
  */
 export class ValidationException extends Exception {
   static override status = 422
   static override code: string | undefined = 'E_VALIDATION_ERROR'
 
+  /**
+   * How browsers get the error. `@amphion/session` sets it to redirect back with the errors and
+   * the old input.
+   */
+  static browserRenderer: BrowserRenderer | undefined = undefined
+
   /** The messages by field. */
   readonly errors: ErrorBag
+  /** The error bag the messages are flashed under, for pages with several forms. */
+  errorBag = 'default'
+  /** Where to send the browser instead of back, like Laravel's `redirectTo`. */
+  redirectTo: string | undefined = undefined
 
   constructor(errors: ErrorBag) {
     super(summary(errors))
@@ -31,6 +45,7 @@ export class ValidationException extends Exception {
       response.json({ message: this.message, errors: this.errors })
       return
     }
+    if (ValidationException.browserRenderer?.(this, ctx)) return
     response.header('content-security-policy', "default-src 'none'")
     response.send(errorPage(this.errors))
   }

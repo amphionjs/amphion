@@ -55,7 +55,9 @@ middleware.remove(LogRequests)
 
 ### Groups
 
-Routes from `routes/web.ts` run the `web` group, and routes from `routes/api.ts` run the `api` group. Both groups start empty; later phases add sessions, CSRF protection and cookies to `web`.
+Routes from `routes/web.ts` run the `web` group, and routes from `routes/api.ts` run the `api` group. Both start empty. Packages add to them: [`@amphion/session`](./session) puts `StartSession` and [`ValidateCsrfToken`](./csrf) at the start of `web`.
+
+The app's `withMiddleware()` runs after every provider's `register()` and before any `boot()`, so it can change or remove what a package added, as in Laravel.
 
 ```ts
 middleware.web({ append: [ShareMenu], prepend: [StartTimer], remove: [Unwanted] })

@@ -93,7 +93,7 @@ Invalid input throws `ValidationException` (`E_VALIDATION_ERROR`, 422), which re
 
 Nested fields use dot paths: `items.0.name`. Whether the response is JSON follows the exception handler's rule (`expectsJson()`, or your `shouldRenderJsonWhen()`).
 
-Browsers get a page that lists the errors. Laravel instead redirects back to the form with the errors and the old input. That needs sessions, which come in Phase 5.
+On routes with a [session](./session) (the `web` group), browsers are redirected back to the form with the errors and the old input, as in Laravel; passwords are never flashed back. Without a session, browsers get a page that lists the errors.
 
 ## Empty fields and whitespace
 

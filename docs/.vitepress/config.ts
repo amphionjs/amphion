@@ -69,6 +69,9 @@ export default defineConfig({
         text: 'Security',
         items: [
           { text: 'Encryption', link: '/guide/encryption' },
+          { text: 'Hashing', link: '/guide/hashing' },
+          { text: 'Sessions', link: '/guide/session' },
+          { text: 'CSRF protection', link: '/guide/csrf' },
           { text: 'CORS and security headers', link: '/guide/security-headers' },
         ],
       },

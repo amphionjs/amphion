@@ -16,6 +16,7 @@ import {
   castFromDatabase,
   castToDatabase,
   comparable,
+  hasher,
 } from './casts.ts'
 import {
   LazyLoadingViolationException,
@@ -699,6 +700,7 @@ export class Model {
   async $performInsert(): Promise<boolean> {
     if (!(await this.fireModelEvent('creating'))) return false
     if (this.$meta.timestamps) this.updateTimestamps()
+    await this.$hashAttributes()
     const values = this.$dirtyForDatabase(this.$attributes)
     const query = (this.constructor as ModelClass<this>).queryWithoutScopes()
     const { primaryKey, incrementing } = this.$meta
@@ -719,6 +721,7 @@ export class Model {
   async $performUpdate(): Promise<boolean> {
     if (!(await this.fireModelEvent('updating'))) return false
     if (this.$meta.timestamps) this.updateTimestamps()
+    await this.$hashAttributes()
     const dirty = this.getDirty()
     if (Object.keys(dirty).length > 0) {
       await this.keyQuery().toBase().update(this.$dirtyForDatabase(dirty))
@@ -726,6 +729,33 @@ export class Model {
       await this.fireModelEvent('updated')
     }
     return true
+  }
+
+  /**
+   * @internal Hashes the changed attributes with the `hashed` cast before they are stored.
+   * Laravel hashes on assignment; hashing is async in Node, so it happens here, after the
+   * `creating` / `updating` listeners. A value that is already a hash is kept when it uses the
+   * configured algorithm (Laravel's `verifyConfiguration`), and refused otherwise.
+   */
+  async $hashAttributes(): Promise<void> {
+    for (const [key, cast] of Object.entries(this.$meta.casts)) {
+      if (cast !== 'hashed' || !this.isDirty(key)) continue
+      const value = this.$attributes[key]
+      if (value === null || value === undefined) continue
+      const hash = hasher()
+      const plain = String(value)
+      if (hash.isHashed(plain)) {
+        const algorithm = hash.info(plain).algorithm
+        if (algorithm !== hash.getDefaultDriver()) {
+          throw new OrmException(
+            `The value of [${this.constructor.name}.${key}] is a ${algorithm} hash, but the app hashes with ${hash.getDefaultDriver()}.`,
+            { help: 'Assign the plain value, or hash it with Hash.make().' },
+          )
+        }
+        continue
+      }
+      this.$attributes[key] = await hash.make(plain)
+    }
   }
 
   /** Fills and saves: `await post.update({ title: 'New' })`. */
@@ -768,6 +798,7 @@ export class Model {
     this.forceFill(extra)
     if (!(await this.fireModelEvent('updating'))) return 0
     if (this.$meta.timestamps) this.updateTimestamps()
+    await this.$hashAttributes()
     const values = this.$dirtyForDatabase(this.getDirty())
     const affected = await this.keyQuery().toBase().increment(column, amount, values)
     this.setAttribute(column, Number(this.getAttribute(column) ?? 0) + amount)

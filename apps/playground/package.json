@@ -22,8 +22,10 @@
     "@amphion/core": "workspace:^",
     "@amphion/database": "workspace:^",
     "@amphion/encryption": "workspace:^",
+    "@amphion/hash": "workspace:^",
     "@amphion/http": "workspace:^",
     "@amphion/orm": "workspace:^",
+    "@amphion/session": "workspace:^",
     "@amphion/validator": "workspace:^"
   },
   "engines": {
