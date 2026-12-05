@@ -8,6 +8,7 @@ import { HashServiceProvider } from '@amphion/hash'
 import { HttpServiceProvider } from '@amphion/http'
 import { OrmServiceProvider } from '@amphion/orm'
 import { SessionServiceProvider } from '@amphion/session'
+import { SocialiteServiceProvider } from '@amphion/socialite'
 import AppServiceProvider from '#app/Providers/AppServiceProvider.ts'
 
 export default [
@@ -19,5 +20,6 @@ export default [
   SessionServiceProvider,
   AuthServiceProvider,
   AuthorizationServiceProvider,
+  SocialiteServiceProvider,
   AppServiceProvider,
 ] satisfies ProviderEntry[]

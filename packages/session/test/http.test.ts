@@ -1,6 +1,6 @@
 import { EncryptionServiceProvider, generateKey } from '@amphion/encryption'
 import type { Router } from '@amphion/http'
-import { vine } from '@amphion/validator'
+import { FormRequest, vine } from '@amphion/validator'
 import { describe, expect, it } from 'vitest'
 import { serve } from '../../http/test/helpers.ts'
 import {
@@ -16,6 +16,22 @@ interface RegisterPage {
   email: unknown
   password: unknown
   errors: Record<string, string[]>
+}
+
+/** A Form Request with its own redirect and error bag, as in Laravel. */
+class SubscribeRequest extends FormRequest {
+  redirect = '/newsletter'
+  errorBag = 'newsletter'
+  rules() {
+    return vine.object({ email: vine.string().email() })
+  }
+}
+
+class NewsletterController {
+  static methods = { store: [SubscribeRequest] } as const
+  async store(_ctx: unknown, request: SubscribeRequest) {
+    return request.validated()
+  }
 }
 
 function routes(router: Router): void {
@@ -34,6 +50,8 @@ function routes(router: Router): void {
   })
   router.post('/submit', () => ({ ok: true }))
   router.post('/webhooks/stripe', () => ({ ok: true }))
+  router.post('/newsletter', [NewsletterController, 'store'])
+  router.get('/newsletter', ({ session }) => ({ errors: session.errors('newsletter').messages() }))
   router.post('/register', async ({ request }) => {
     await request.validate(
       vine.object({
@@ -298,6 +316,20 @@ describe('redirects with flashed data', () => {
     // Flash data lasts one request.
     const next = (await (await browser.request('/register')).json()) as RegisterPage
     expect(next.email).toBeNull()
+  })
+
+  it("follows a Form Request's redirect and error bag", async () => {
+    const browser = await app()
+    const response = await browser.post(
+      '/newsletter',
+      { _token: await browser.token(), email: 'nope' },
+      { referer: `${browser.server.url}/elsewhere` },
+    )
+    expect(response.headers.get('location')).toBe('/newsletter')
+    const page = (await (await browser.request('/newsletter')).json()) as {
+      errors: Record<string, string[]>
+    }
+    expect(Object.keys(page.errors)).toEqual(['email'])
   })
 
   it('still answers JSON clients with 422', async () => {

@@ -5,7 +5,19 @@ import type { Router } from '@amphion/http'
 import { csrfToken, SessionServiceProvider } from '@amphion/session'
 import { serve, type TestServer } from '../../http/test/helpers.ts'
 import { Browser } from '../../session/test/browser.ts'
-import { type AuthConfig, AuthServiceProvider, type JwtGuard } from '../src/index.ts'
+import {
+  type AuthConfig,
+  AuthServiceProvider,
+  completeTwoFactorChallenge,
+  type JwtGuard,
+  loginWithPasskey,
+  Password,
+  passkeyAuthenticationOptions,
+  passkeyRegistrationOptions,
+  registerPasskey,
+  startTwoFactorChallenge,
+  verifyEmail,
+} from '../src/index.ts'
 import { Admin, User } from './models.ts'
 
 export { Admin, User }
@@ -20,9 +32,32 @@ export async function createAuthSchema(): Promise<void> {
       t.string('email').unique()
       t.string('password')
       t.string('remember_token', 100).nullable()
+      t.timestamp('email_verified_at').nullable()
+      t.text('two_factor_secret').nullable()
+      t.text('two_factor_recovery_codes').nullable()
+      t.timestamp('two_factor_confirmed_at').nullable()
       t.timestamps()
     })
   }
+  await Schema.dropIfExists('password_reset_tokens')
+  await Schema.create('password_reset_tokens', (t) => {
+    t.string('email').primary()
+    t.string('token')
+    t.timestamp('created_at').nullable()
+  })
+  await Schema.dropIfExists('passkeys')
+  await Schema.create('passkeys', (t) => {
+    t.id()
+    t.morphs('owner')
+    t.string('name')
+    t.string('credential_id').unique()
+    t.text('public_key')
+    t.bigInteger('counter').default(0)
+    t.text('transports').nullable()
+    t.boolean('backed_up').default(false)
+    t.timestamp('last_used_at').nullable()
+    t.timestamps()
+  })
   await Schema.dropIfExists('personal_access_tokens')
   await Schema.create('personal_access_tokens', (t) => {
     t.id()
@@ -96,9 +131,113 @@ function routes(router: Router): void {
   })
   // Throttled before any auth middleware: still counted per logged-in user.
   router.get('/limited', () => 'ok').middleware('throttle:1,1')
+  router.get('/links', async () => {
+    const ada = await User.query().where('email', 'ada@example.com').firstOrFail()
+    return { reset: ada.passwordResetUrl('token'), verify: ada.emailVerificationUrl() }
+  })
+  // Stores ?to= as the intended page, then reads it back the way a passkey login does.
+  router.get('/intended', ({ request, response, session }) => {
+    session.put('url.intended', String(request.query('to')))
+    return { redirect: response.redirect().getIntendedUrl('/home') }
+  })
   router.get('/can-everything', async ({ auth }) => {
     const user = (await auth.user()) as User
     return { can: user.tokenCan('anything') }
+  })
+}
+
+/** The routes of the auth flows: password reset, verification, confirmation, 2FA, passkeys. */
+function flowRoutes(router: Router): void {
+  router.post('/forgot-password', async ({ request }) => ({
+    status: await Password.sendResetLink({ email: request.input('email') }),
+  }))
+  router.get('/reset-password/{token}', () => 'reset form').name('password.reset')
+  router.post('/reset-password', async ({ request }) => ({
+    status: await Password.reset(
+      {
+        email: request.input('email'),
+        token: request.input('token'),
+        password: request.input('password'),
+      },
+      async (user, password) => {
+        ;(user as User).password = password
+        await (user as User).save()
+      },
+    ),
+  }))
+  router.get('/email/verify', () => 'verify notice').name('verification.notice')
+  router
+    .get('/email/verify/{id}/{hash}', async (ctx) => {
+      await verifyEmail(ctx)
+      return 'verified'
+    })
+    .name('verification.verify')
+    .middleware(['auth', 'signed'])
+  router.post('/email/verification-notification', async ({ auth }) => {
+    await ((await auth.user()) as User).sendEmailVerificationNotification()
+    return 'sent'
+  })
+  router.get('/verified-only', () => 'members').middleware(['auth', 'verified'])
+  router.get('/confirm-password', () => 'confirm form').name('password.confirm')
+  router.post('/confirm-password', async ({ auth, request, response, session }) => {
+    const user = (await auth.user()) as User
+    if (!(await auth.validate({ email: user.email, password: request.input('password') }))) {
+      return response.status(422).json({ ok: false })
+    }
+    session.passwordConfirmed()
+    return response.redirect().intended('/')
+  })
+  router.get('/sensitive', () => 'sensitive').middleware(['auth', 'password.confirm'])
+  // Two-factor.
+  router.post('/two-factor/enable', async ({ auth }) => {
+    const user = (await auth.user()) as User
+    const codes = await user.enableTwoFactorAuthentication()
+    return { codes, url: user.twoFactorOtpauthUrl() }
+  })
+  router.post('/two-factor/confirm', async ({ auth, request }) => ({
+    ok: await ((await auth.user()) as User).confirmTwoFactorAuthentication(
+      String(request.input('code')),
+    ),
+  }))
+  router.post('/login-2fa', async (ctx) => {
+    const { auth, request } = ctx
+    let challenged = false
+    const ok = await auth.attemptWhen(
+      { email: request.input('email'), password: request.input('password') },
+      (user) => {
+        if ((user as User).hasEnabledTwoFactorAuthentication()) {
+          startTwoFactorChallenge(ctx, user, request.boolean('remember'))
+          challenged = true
+          return false
+        }
+        return true
+      },
+    )
+    return { ok, challenged }
+  })
+  router.post('/two-factor-challenge', async (ctx) => ({
+    ok: await completeTwoFactorChallenge(ctx, {
+      code: ctx.request.input('code') as string | null,
+      recoveryCode: ctx.request.input('recovery_code') as string | null,
+    }),
+  }))
+  // Passkeys.
+  router.post('/passkeys/options', async (ctx) =>
+    passkeyRegistrationOptions(ctx, (await ctx.auth.user()) as User),
+  )
+  router.post('/passkeys', async (ctx) => {
+    const passkey = await registerPasskey(
+      ctx,
+      (await ctx.auth.user()) as User,
+      ctx.request.input('response') as never,
+      String(ctx.request.input('name', 'Passkey')),
+    )
+    return { id: passkey.id }
+  })
+  router.post('/passkeys/login/options', (ctx) => passkeyAuthenticationOptions(ctx))
+  router.post('/passkeys/login', async (ctx) => {
+    const user = await loginWithPasskey(ctx, ctx.request.input('response') as never)
+    return { id: user.getAuthIdentifier() }
   })
 }
 
@@ -142,7 +281,11 @@ export interface AuthApp {
 }
 
 export async function authApp(
-  options: { auth?: AuthConfig; session?: Record<string, unknown> } = {},
+  options: {
+    auth?: AuthConfig
+    session?: Record<string, unknown>
+    app?: Record<string, unknown>
+  } = {},
 ): Promise<AuthApp> {
   const server = await serve({
     providers: [
@@ -153,7 +296,8 @@ export async function authApp(
       AuthServiceProvider,
     ],
     config: {
-      app: { key: generateKey() },
+      // Debug on: reset and verification links are written to stderr, where the tests read them.
+      app: { key: generateKey(), debug: true, ...options.app },
       hashing: { argon: { memory: 1024, time: 1, threads: 1 }, bcrypt: { rounds: 4 } },
       database: {
         default: 'sqlite',
@@ -162,7 +306,10 @@ export async function authApp(
       session: options.session ?? { driver: 'memory' },
       auth: options.auth ?? authConfig(),
     },
-    routes,
+    routes: (router) => {
+      routes(router)
+      flowRoutes(router)
+    },
     api: apiRoutes,
   })
   await createAuthSchema()

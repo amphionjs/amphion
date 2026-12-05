@@ -71,6 +71,8 @@ export interface SignedUrlOptions {
   expiresIn?: Duration
   /** `true` (the default) signs the host too; `false` signs only the path and query. */
   absolute?: boolean
+  /** The scheme and host to use instead of the request's (see {@link RouteUrlOptions.root}). */
+  root?: string
 }
 
 /** Options for {@link UrlGenerator.hasValidSignature}. */
@@ -85,6 +87,11 @@ export interface SignatureCheckOptions {
 export interface RouteUrlOptions {
   /** `true` (the default) for `https://host/path`, `false` for `/path`. */
   absolute?: boolean
+  /**
+   * The scheme and host to use instead of the request's, such as `app.url` for links sent by
+   * email: the request's `Host` header is chosen by the client.
+   */
+  root?: string
 }
 
 /**
@@ -144,7 +151,7 @@ export class UrlGenerator {
     const relative = query === '' ? path : `${path}?${query}`
 
     if (options.absolute === false && host === undefined) return relative
-    const root = this.root()
+    const root = options.root === undefined ? this.root() : options.root.replace(/\/+$/, '')
     if (host === undefined) return root + relative
     const scheme = root.slice(0, root.indexOf('://'))
     return `${scheme}://${host}${relative}`
@@ -180,7 +187,10 @@ export class UrlGenerator {
     if (options.expiresIn !== undefined) {
       values.expires = Math.floor((Date.now() + parseDuration(options.expiresIn)) / 1000)
     }
-    const url = this.toRoute(route, values, { absolute: options.absolute ?? true })
+    const url = this.toRoute(route, values, {
+      absolute: options.absolute ?? true,
+      ...(options.root === undefined ? {} : { root: options.root }),
+    })
     const signature = this.#verifier().signature(url)
     return `${url}${url.includes('?') ? '&' : '?'}signature=${signature}`
   }
@@ -192,7 +202,9 @@ export class UrlGenerator {
     parameters?: RouteParametersFor<N>,
     options: Omit<SignedUrlOptions, 'expiresIn'> = {},
   ): string {
-    return this.signedRoute(name, parameters, { ...options, expiresIn })
+    // The parameters were typed by this method's signature; checking them again against
+    // every route name makes TypeScript give up on apps with many routes.
+    return this.signedRoute(name, parameters as never, { ...options, expiresIn })
   }
 
   /**

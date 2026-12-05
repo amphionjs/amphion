@@ -6,7 +6,12 @@ import { Migrator, Schema } from '@amphion/database'
 import { HashManager } from '@amphion/hash'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { dialects, useDatabase } from '../../database/test/dialects.ts'
-import { AuthServiceProvider, OrmUserProvider, PersonalAccessToken } from '../src/index.ts'
+import {
+  AuthServiceProvider,
+  OrmUserProvider,
+  PasswordBroker,
+  PersonalAccessToken,
+} from '../src/index.ts'
 import { User } from './models.ts'
 
 // A scratch app inside the package, so the generated migration can import @amphion/database.
@@ -100,5 +105,52 @@ describe.each(dialects())('users and tokens on $name', (dialect) => {
     expect(await PersonalAccessToken.findToken(`${accessToken.id}|wrong`)).toBeUndefined()
     expect(await PersonalAccessToken.findToken('abc|def')).toBeUndefined()
     expect(await user.tokens().count()).toBe(1)
+  })
+})
+
+describe.each(dialects())('password reset tokens on $name', (dialect) => {
+  const db = useDatabase(dialect)
+  const hasher = new HashManager({ argon: { memory: 1024, time: 1, threads: 1 } })
+
+  beforeEach(async () => {
+    db.app.instance(Symbol.for('amphion.hash.manager'), hasher)
+    await Schema.dropIfExists('password_reset_tokens')
+    await Schema.dropIfExists('users')
+    await Schema.create('users', (t) => {
+      t.id()
+      t.string('name')
+      t.string('email').unique()
+      t.string('password')
+      t.timestamps()
+    })
+    // timestampTz: PostgreSQL returns it with an offset, which the broker must read.
+    await Schema.create('password_reset_tokens', (t) => {
+      t.string('email').primary()
+      t.string('token')
+      t.timestampTz('created_at').nullable()
+    })
+  })
+
+  const broker = (expire = 3_600_000, throttle = 60_000) =>
+    new PasswordBroker({
+      provider: new OrmUserProvider(User, hasher) as never,
+      connection: () => db.manager.connection(),
+      table: 'password_reset_tokens',
+      expire,
+      throttle,
+    })
+
+  it('makes a token that works until it expires, throttled and single use', async () => {
+    const user = await User.create({ name: 'Ada', email: 'ada@example.com', password: 'secret' })
+    const passwords = broker()
+    const token = await passwords.createToken(user)
+    expect(token).toMatch(/^[0-9a-f]{64}$/)
+    expect(await passwords.tokenExists(user, token)).toBe(true)
+    expect(await passwords.tokenExists(user, 'f'.repeat(64))).toBe(false)
+    expect(await passwords.recentlyCreatedToken(user)).toBe(true)
+    expect(await broker(3_600_000, 0).recentlyCreatedToken(user)).toBe(false)
+    expect(await broker(-1).tokenExists(user, token)).toBe(false)
+    await passwords.deleteToken(user)
+    expect(await passwords.tokenExists(user, token)).toBe(false)
   })
 })

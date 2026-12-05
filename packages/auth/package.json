@@ -28,21 +28,28 @@
     "@amphion/cli": "workspace:^",
     "@amphion/core": "workspace:^",
     "@amphion/database": "workspace:^",
+    "@amphion/encryption": "workspace:^",
     "@amphion/hash": "workspace:^",
     "@amphion/http": "workspace:^",
     "@amphion/orm": "workspace:^",
-    "@amphion/session": "workspace:^"
+    "@amphion/session": "workspace:^",
+    "@amphion/validator": "workspace:^",
+    "otpauth": "^9.6.0"
   },
   "peerDependencies": {
+    "@simplewebauthn/server": ">=13",
     "jose": ">=6"
   },
   "peerDependenciesMeta": {
+    "@simplewebauthn/server": {
+      "optional": true
+    },
     "jose": {
       "optional": true
     }
   },
   "devDependencies": {
-    "@amphion/encryption": "workspace:^",
+    "@simplewebauthn/server": "^14.1.0",
     "jose": "^6.1.0"
   },
   "engines": {

@@ -1,8 +1,13 @@
 // Routes for browsers. They run in the `web` middleware group.
+import { fileURLToPath } from 'node:url'
 import { resolve } from '@amphion/core'
 import { Route, url } from '@amphion/http'
 import GreetingController from '#app/Http/Controllers/GreetingController.ts'
+import type User from '#app/Models/User.ts'
 import Greeter from '#app/Services/Greeter.ts'
+import { html } from '#app/Support/html.ts'
+import { page } from '#app/Support/layout.ts'
+import '#routes/auth.ts'
 
 Route.get('/', () => resolve(Greeter).greet()).name('home')
 
@@ -35,6 +40,29 @@ Route.post('/counter/reset', ({ session, response }) => {
   session.forget('counter')
   return response.redirect().route('counter').with('status', 'The counter was reset.')
 }).name('counter.reset')
+
+// The pages behind the login (routes/auth.ts has the login itself).
+Route.get('/dashboard', async (ctx) => {
+  const user = (await ctx.auth.user()) as User
+  return page(ctx, 'Dashboard', html`<p>Hello, ${user.name}. You are logged in.</p>`)
+})
+  .name('dashboard')
+  .middleware(['auth', 'verified'])
+
+// The stylesheet and the scripts of those pages, as files, so the Content Security Policy allows
+// them without 'unsafe-inline'.
+const assets: Record<string, string> = {
+  'app.css': fileURLToPath(new URL('../resources/assets/app.css', import.meta.url)),
+  'passkeys.js': fileURLToPath(new URL('../resources/assets/passkeys.js', import.meta.url)),
+  'webauthn.js': fileURLToPath(
+    new URL('../dist/bundle/index.umd.min.js', import.meta.resolve('@simplewebauthn/browser')),
+  ),
+}
+Route.get('/assets/{file}', ({ params, response }) => {
+  const path = assets[String(params.file)]
+  if (path === undefined) return response.status(404).send('Not Found')
+  return response.header('cache-control', 'public, max-age=3600').file(path)
+}).name('assets')
 
 Route.get('/unsubscribe/{user}', ({ params }) => `User ${params.user} is unsubscribed.`)
   .name('unsubscribe')

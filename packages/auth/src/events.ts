@@ -21,6 +21,12 @@ export interface AuthEvents {
   otherDeviceLogout: { guard: string; user: AuthUser }
   /** Too many login attempts (fired by the login code, with the throttle). */
   lockout: { guard: string; credentials: Credentials }
+  /** A user registered (fired by the registration code). */
+  registered: { user: AuthUser }
+  /** A user verified their email. */
+  verified: { user: AuthUser }
+  /** A user reset their password with a reset link. */
+  passwordReset: { user: AuthUser }
 }
 
 export type AuthEventName = keyof AuthEvents

@@ -6,7 +6,7 @@
 - The **`token`** guard authenticates API clients with [API tokens](./api-tokens), like Laravel Sanctum.
 - The **`jwt`** guard authenticates with signed JSON Web Tokens, when another service must verify them.
 
-The login, registration and password-reset pages arrive later in Phase 5. This page covers the building blocks they use.
+The flows are separate pages: [password reset](./password-reset), [email verification](./email-verification), [two-factor authentication](./two-factor), [passkeys](./passkeys) and [social login](./socialite). The playground's `routes/auth.ts` and `app/Http/Controllers/Auth` put them all together, the way Laravel Breeze does.
 
 ## Configuration
 
@@ -122,6 +122,8 @@ Route.post('/login', async ({ auth, request, response }) => {
 })
 ```
 
+`attemptWhen(credentials, callbacks, remember)` logs in only when every callback agrees, which is how the [two-factor](./two-factor#logging-in-with-a-second-factor) challenge starts.
+
 `attempt()` finds the user by every credential except the password, checks the password, and logs the user in. It returns `false` when they do not match.
 
 On login:
@@ -186,6 +188,31 @@ export async function logoutOthers({ auth, request }: HttpContext) {
 
 It rehashes the user's password. Every session keeps a fingerprint of the password hash, so the user's sessions on other devices no longer match and are logged out, while this one stays. A password change (a reset, for example) logs out other sessions the same way.
 
+## Confirming the password
+
+Before a page that changes how the user logs in (two-factor settings, passkeys, the email), ask for the password again, like Laravel's `password.confirm` middleware:
+
+```ts
+import { Route } from '@amphion/http'
+import { ValidationException } from '@amphion/validator'
+import type User from '#app/Models/User.ts'
+
+Route.get('/confirm-password', () => 'the password form').name('password.confirm').middleware('auth')
+
+Route.post('/confirm-password', async ({ auth, request, response, session }) => {
+  const user = (await auth.user()) as User
+  if (!(await auth.validate({ email: user.email, password: request.input('password') }))) {
+    throw new ValidationException({ password: ['The provided password is incorrect.'] })
+  }
+  session.passwordConfirmed()
+  return response.redirect().intended('/dashboard')
+}).middleware('auth')
+
+Route.get('/user/security', () => 'settings').middleware(['auth', 'password.confirm'])
+```
+
+A confirmation lasts 3 hours (`passwordTimeout` in `config/auth.ts`). Until then, browsers are sent to the `password.confirm` route and come back after it; JSON clients get 423 (`E_PASSWORD_CONFIRMATION_REQUIRED`).
+
 ## Protecting routes
 
 The `auth` middleware lets only logged-in users through:
@@ -228,7 +255,7 @@ Auth.on('login', ({ user, remember }) => {
 })
 ```
 
-Events: `attempting`, `validated`, `failed`, `login`, `authenticated`, `logout`, `otherDeviceLogout` and `lockout`. Credentials in the payloads never include the password.
+Events: `attempting`, `validated`, `failed`, `login`, `authenticated`, `logout`, `otherDeviceLogout`, `lockout`, `registered`, `verified` and `passwordReset`. Credentials in the payloads never include the password.
 
 ::: info Different from Laravel
 These are callbacks on the auth manager, not Laravel events: the event dispatcher arrives in Phase 7. Laravel's `Attempting` and `Failed` events carry the password; Amphion's never do.

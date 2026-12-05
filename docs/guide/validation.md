@@ -71,6 +71,8 @@ Laravel validates a Form Request as soon as the controller is resolved, before t
 | `messages()` | Optional. Custom messages by rule (`required`) or by field and rule (`title.minLength`), for VineJS rules |
 | `attributes()` | Optional. Readable field names for messages: `{ published_at: 'publish date' }` |
 | `data()` | The data to validate. Default: `request.all()` (input and files) |
+| `redirect`, `redirectRoute` | Optional fields. Where a browser goes after a failed validation (a path, or a route name), instead of back |
+| `errorBag` | Optional field. The [error bag](./session#validation-errors-and-old-input) the messages are flashed under, for pages with several forms |
 | `request`, `params`, `ctx` | The current request, its route parameters and its context |
 
 The optional methods are written without `override`. A Form Request is built for each request, so it can also inject request-scoped services.

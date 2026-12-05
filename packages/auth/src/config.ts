@@ -59,11 +59,25 @@ export interface CustomProviderConfig {
 
 export type ProviderConfig = OrmProviderConfig | CustomProviderConfig
 
+/** A password reset broker, like Laravel's `passwords.users`. */
+export interface PasswordBrokerConfig {
+  /** The user provider. Default `users`. */
+  provider?: string
+  /** The table of reset tokens. Default `password_reset_tokens`. */
+  table?: string
+  /** How long a reset link works. Default `'60m'`. */
+  expire?: Duration
+  /** How long a user waits before another link. Default `'60s'`. */
+  throttle?: Duration
+}
+
 /** `config/auth.ts`, like Laravel's `config/auth.php`. */
 export interface AuthConfig {
   defaults?: {
     /** The guard `ctx.auth` and `Auth` use when no guard is named. Default `web`. */
     guard?: string
+    /** The password broker `Password` uses. Default `users`. */
+    passwords?: string
   }
   guards?: Record<string, GuardConfig>
   providers?: Record<string, ProviderConfig>
@@ -72,6 +86,26 @@ export interface AuthConfig {
    * `true`, like Laravel 11's `hashing.rehash_on_login`.
    */
   rehashOnLogin?: boolean
+  /** Password reset brokers. Default: `users`, with Laravel's settings. */
+  passwords?: Record<string, PasswordBrokerConfig>
+  /** How long `password.confirm` trusts a confirmed password. Default `'3h'`. */
+  passwordTimeout?: Duration
+  /** How long an email verification link works. Default `'60m'`. */
+  verificationExpire?: Duration
+  /** Two-factor authentication (TOTP). */
+  twoFactor?: {
+    /** The issuer authenticator apps show. Default: `app.name`. */
+    issuer?: string
+  }
+  /** Passkeys (WebAuthn). */
+  passkeys?: {
+    /** The name authenticators show. Default: `app.name`. */
+    rpName?: string
+    /** The relying party id: your domain. Default: the host of `app.url`. */
+    rpId?: string
+    /** The origins allowed to use passkeys. Default: `app.url`'s origin. */
+    origin?: string | readonly string[]
+  }
 }
 
 /**

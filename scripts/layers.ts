@@ -32,6 +32,7 @@ export const PACKAGE_LAYERS: Record<string, Layer> = {
   session: 'security',
   auth: 'security',
   authorization: 'security',
+  socialite: 'security',
 
   view: 'presentation',
   vite: 'presentation',

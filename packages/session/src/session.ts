@@ -322,6 +322,14 @@ export class Session {
     return token
   }
 
+  /**
+   * Records that the user just confirmed their password, for the `password.confirm` middleware
+   * of `@amphion/auth` (Laravel's `passwordConfirmed()`).
+   */
+  passwordConfirmed(): this {
+    return this.put('auth.password_confirmed_at', Math.floor(Date.now() / 1000))
+  }
+
   /** The URL of the previous full page in this session. */
   previousUrl(): string | undefined {
     const url = this.get<unknown>('_previous.url')

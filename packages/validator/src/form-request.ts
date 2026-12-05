@@ -1,6 +1,7 @@
 import { Exception, type ExceptionOptions } from '@amphion/core'
-import { HttpContext, type Request, type RouteParams } from '@amphion/http'
+import { HttpContext, type Request, type RouteParams, UrlGenerator } from '@amphion/http'
 import { type Validated, type ValidationSchema, validate } from './validate.ts'
+import { ValidationException } from './validation-exception.ts'
 
 /**
  * The action is not allowed (403), like Laravel's `AuthorizationException`: a Form Request's
@@ -20,6 +21,9 @@ interface OptionalHooks {
   authorize?(): boolean | Promise<boolean>
   messages?(): Record<string, string>
   attributes?(): Record<string, string>
+  redirect?: string
+  redirectRoute?: string
+  errorBag?: string
 }
 
 /**
@@ -46,7 +50,9 @@ interface OptionalHooks {
  * `rules()` (422 `E_VALIDATION_ERROR` with every message), and returns the typed output.
  *
  * Optional hooks, written without `override`: `authorize()`, `messages()` and `attributes()`
- * (custom messages and field names, for VineJS rules). `rules()` may return a VineJS schema, a
+ * (custom messages and field names, for VineJS rules). Optional fields, as in Laravel: `redirect`
+ * (a path) or `redirectRoute` (a route name) where a browser goes after a failed validation
+ * instead of back, and `errorBag` (the bag the errors are flashed under). `rules()` may return a VineJS schema, a
  * compiled VineJS validator, or any Standard Schema validator (Zod, Valibot).
  */
 export abstract class FormRequest {
@@ -87,9 +93,22 @@ export abstract class FormRequest {
   async #run(): Promise<unknown> {
     const hooks = this as OptionalHooks
     if (hooks.authorize && !(await hooks.authorize())) throw new AuthorizationException()
-    return validate(this.rules(), this.data(), {
-      messages: hooks.messages?.(),
-      attributes: hooks.attributes?.(),
-    })
+    try {
+      return await validate(this.rules(), this.data(), {
+        messages: hooks.messages?.(),
+        attributes: hooks.attributes?.(),
+      })
+    } catch (error) {
+      if (error instanceof ValidationException) {
+        if (hooks.errorBag !== undefined) error.errorBag = hooks.errorBag
+        if (hooks.redirect !== undefined) error.redirectTo = hooks.redirect
+        else if (hooks.redirectRoute !== undefined) {
+          error.redirectTo = this.ctx.container
+            .make(UrlGenerator)
+            .route(hooks.redirectRoute as never, undefined, { absolute: false })
+        }
+      }
+      throw error
+    }
   }
 }

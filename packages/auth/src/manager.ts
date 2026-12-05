@@ -1,5 +1,5 @@
 import { pathToFileURL } from 'node:url'
-import type { Application } from '@amphion/core'
+import { type Application, parseDuration } from '@amphion/core'
 import { HashManager } from '@amphion/hash'
 import type { HttpContext } from '@amphion/http'
 import type {
@@ -36,6 +36,12 @@ export type UserProviderFactory = (
 /** `config/auth.ts` with the defaults filled in. */
 export interface ResolvedAuthConfig {
   defaultGuard: string
+  defaultPasswords: string
+  passwords: Record<string, { provider: string; table: string; expire: number; throttle: number }>
+  passwordTimeout: number
+  verificationExpire: number
+  twoFactor: { issuer: string | undefined }
+  passkeys: { rpName: string | undefined; rpId: string | undefined; origin: readonly string[] }
   guards: Record<string, GuardConfig>
   providers: Record<string, ProviderConfig>
   rehashOnLogin: boolean
@@ -51,6 +57,31 @@ export function resolveAuthConfig(config: AuthConfig = {}): ResolvedAuthConfig {
     },
     providers: config.providers ?? {},
     rehashOnLogin: config.rehashOnLogin ?? true,
+    defaultPasswords: config.defaults?.passwords ?? 'users',
+    passwords: Object.fromEntries(
+      Object.entries(config.passwords ?? { users: {} }).map(([name, broker]) => [
+        name,
+        {
+          provider: broker.provider ?? 'users',
+          table: broker.table ?? 'password_reset_tokens',
+          expire: parseDuration(broker.expire ?? '60m'),
+          throttle: parseDuration(broker.throttle ?? '60s'),
+        },
+      ]),
+    ),
+    passwordTimeout: parseDuration(config.passwordTimeout ?? '3h'),
+    verificationExpire: parseDuration(config.verificationExpire ?? '60m'),
+    twoFactor: { issuer: config.twoFactor?.issuer },
+    passkeys: {
+      rpName: config.passkeys?.rpName,
+      rpId: config.passkeys?.rpId,
+      origin:
+        config.passkeys?.origin === undefined
+          ? []
+          : typeof config.passkeys.origin === 'string'
+            ? [config.passkeys.origin]
+            : [...config.passkeys.origin],
+    },
   }
 }
 

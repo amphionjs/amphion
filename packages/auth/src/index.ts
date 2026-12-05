@@ -16,6 +16,7 @@ export {
   type JwtGuardConfig,
   type ModelReference,
   type OrmProviderConfig,
+  type PasswordBrokerConfig,
   type ProviderConfig,
   type SessionGuardConfig,
   type TokenGuardConfig,
@@ -32,9 +33,11 @@ export type {
 export {
   AuthenticationException,
   AuthNotAvailableException,
+  EmailNotVerifiedException,
   InvalidAuthConfigException,
   JwtNotInstalledException,
   MissingAbilityException,
+  PasswordConfirmationRequiredException,
   UnsupportedGuardMethodException,
 } from './errors.ts'
 export {
@@ -58,13 +61,45 @@ export {
   Authenticate,
   CheckAbilities,
   CheckForAnyAbility,
+  EnsureEmailIsVerified,
+  PASSWORD_CONFIRMED_AT,
   RedirectIfAuthenticated,
+  RequirePassword,
 } from './middleware.ts'
-export { Authenticatable } from './models/authenticatable.ts'
+export { Authenticatable, emailVerificationHash } from './models/authenticatable.ts'
+export { Passkey } from './models/passkey.ts'
 export {
   hashToken,
   type NewAccessToken,
   PersonalAccessToken,
 } from './models/personal-access-token.ts'
+export { deliverLink, LinkDeliveryException } from './notifications.ts'
+export {
+  loginWithPasskey,
+  PasskeyException,
+  PasskeysNotInstalledException,
+  passkeyAuthenticationOptions,
+  passkeyRegistrationOptions,
+  type RelyingParty,
+  registerPasskey,
+  relyingParty,
+  verifyPasskey,
+} from './passkeys.ts'
+export {
+  type CanResetPassword,
+  Password,
+  PasswordBroker,
+  PasswordStatus,
+  type PasswordStatusValue,
+  passwordBroker,
+  type ResetCredentials,
+} from './passwords.ts'
 export { AuthServiceProvider } from './provider.ts'
 export { OrmUserProvider } from './providers/orm-user-provider.ts'
+export {
+  completeTwoFactorChallenge,
+  startTwoFactorChallenge,
+  type TwoFactorUser,
+  twoFactorChallengedUser,
+} from './two-factor.ts'
+export { verifyEmail } from './verification.ts'

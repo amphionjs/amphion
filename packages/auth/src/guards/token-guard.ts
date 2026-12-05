@@ -35,6 +35,11 @@ export class TokenGuard implements Guard<AuthUser> {
     this.#expiration = expiration === undefined ? undefined : parseDuration(expiration)
   }
 
+  /** The user provider this guard reads users from. */
+  getProvider(): UserProvider<AuthUser> {
+    return this.#provider
+  }
+
   user(): Promise<AuthUser | undefined> {
     this.#pending ??= this.#resolve()
     return this.#pending

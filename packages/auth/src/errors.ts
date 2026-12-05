@@ -22,6 +22,40 @@ export class AuthenticationException extends Exception {
   }
 }
 
+/**
+ * The route needs a verified email (403 "Your email address is not verified."), like Laravel's
+ * `EnsureEmailIsVerified`. Browsers are sent to the `verification.notice` page.
+ */
+export class EmailNotVerifiedException extends Exception {
+  static override status = 403
+  static override code: string | undefined = 'E_EMAIL_NOT_VERIFIED'
+
+  /** Where to send a browser. */
+  readonly redirectTo: string | undefined
+
+  constructor(redirectTo?: string, message = 'Your email address is not verified.') {
+    super(message)
+    this.redirectTo = redirectTo
+  }
+}
+
+/**
+ * The route needs the password confirmed recently (423 "Password confirmation required."), like
+ * Laravel's `RequirePassword`. Browsers are sent to the `password.confirm` page.
+ */
+export class PasswordConfirmationRequiredException extends Exception {
+  static override status = 423
+  static override code: string | undefined = 'E_PASSWORD_CONFIRMATION_REQUIRED'
+
+  /** Where to send a browser. */
+  readonly redirectTo: string | undefined
+
+  constructor(redirectTo?: string, message = 'Password confirmation required.') {
+    super(message)
+    this.redirectTo = redirectTo
+  }
+}
+
 /** The API token lacks an ability the route needs (403), like Sanctum's `MissingAbilityException`. */
 export class MissingAbilityException extends Exception {
   static override status = 403

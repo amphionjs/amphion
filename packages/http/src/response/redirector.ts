@@ -33,7 +33,10 @@ export class Redirector {
 
   /** Redirects to a named route. */
   route<N extends RouteName>(name: N, parameters?: RouteParametersFor<N>, status = 302): Response {
-    return this.#send(this.#ctx.container.make(UrlGenerator).route(name, parameters), status)
+    // The parameters were typed by this method's signature; checking them again against
+    // every route name makes TypeScript give up on apps with many routes.
+    const url = this.#ctx.container.make(UrlGenerator).route(name, parameters as never)
+    return this.#send(url, status)
   }
 
   /**
@@ -76,6 +79,17 @@ export class Redirector {
     const intended = currentSession()?.pull<unknown>('url.intended')
     const target = typeof intended === 'string' ? this.#local(intended) : undefined
     return this.#send(target ?? this.#local(fallback) ?? '/', status)
+  }
+
+  /**
+   * The page `intended()` would go to, without redirecting, like Laravel's `getIntendedUrl()`:
+   * the remembered URL when it is in this app, else `fallback`. For pages that redirect in the
+   * browser (a passkey login answers JSON with the URL).
+   */
+  getIntendedUrl(fallback = '/'): string {
+    const intended = currentSession()?.pull<unknown>('url.intended')
+    const target = typeof intended === 'string' ? this.#local(intended) : undefined
+    return target ?? this.#local(fallback) ?? '/'
   }
 
   /** Remembers a URL for `intended()`. */

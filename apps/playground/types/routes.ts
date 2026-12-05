@@ -6,17 +6,34 @@ declare module '@amphion/http' {
   interface RouteRegistry {
     'api.status': Params<Record<never, never>>
     'api.tokens.store': Params<Record<never, never>>
+    assets: Params<{ file: Value }>
     counter: Params<Record<never, never>>
     'counter.reset': Params<Record<never, never>>
+    dashboard: Params<Record<never, never>>
+    'github.callback': Params<Record<never, never>>
+    'github.redirect': Params<Record<never, never>>
     greet: Params<{ name: Value }>
     hello: Params<Record<never, never>>
     home: Params<Record<never, never>>
+    login: Params<Record<never, never>>
+    logout: Params<Record<never, never>>
+    'password.confirm': Params<Record<never, never>>
+    'password.email': Params<Record<never, never>>
+    'password.request': Params<Record<never, never>>
+    'password.reset': Params<{ token: Value }>
+    'password.store': Params<Record<never, never>>
     'posts.destroy': Params<{ post: Value }>
     'posts.index': Params<Record<never, never>>
     'posts.show': Params<{ post: Value }>
     'posts.store': Params<Record<never, never>>
     'posts.update': Params<{ post: Value }>
+    register: Params<Record<never, never>>
+    security: Params<Record<never, never>>
+    'two-factor.login': Params<Record<never, never>>
     unsubscribe: Params<{ user: Value }>
+    'verification.notice': Params<Record<never, never>>
+    'verification.send': Params<Record<never, never>>
+    'verification.verify': Params<{ id: Value; hash: Value }>
     visits: Params<Record<never, never>>
   }
 }

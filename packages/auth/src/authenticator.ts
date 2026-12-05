@@ -96,6 +96,20 @@ export class Authenticator {
     return this.#stateful('attempt').attempt(credentials, remember)
   }
 
+  /** Logs in with credentials only when every callback agrees (Laravel's `attemptWhen()`). */
+  attemptWhen(
+    credentials: Credentials,
+    callbacks:
+      | ((user: AuthUser) => boolean | Promise<boolean>)
+      | readonly ((user: AuthUser) => boolean | Promise<boolean>)[],
+    remember = false,
+  ): Promise<boolean> {
+    const guard = this.#stateful('attemptWhen') as StatefulGuard<AuthUser> & {
+      attemptWhen(credentials: Credentials, callbacks: unknown, remember: boolean): Promise<boolean>
+    }
+    return guard.attemptWhen(credentials, callbacks, remember)
+  }
+
   /** Authenticates with credentials for this request only. */
   once(credentials: Credentials): Promise<boolean> {
     return this.#stateful('once').once(credentials)

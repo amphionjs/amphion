@@ -1,11 +1,39 @@
+import { createHash } from 'node:crypto'
+import { Application } from '@amphion/core'
+import { UrlGenerator } from '@amphion/http'
 import { Model, type MorphMany, morphMany, toInstant } from '@amphion/orm'
 import type { AuthenticatableContract } from '../contracts.ts'
+import { AuthManager } from '../manager.ts'
+import { deliverLink, linkRoot } from '../notifications.ts'
+import {
+  confirmTwoFactor,
+  disableTwoFactor,
+  enableTwoFactor,
+  hasTwoFactor,
+  recoveryCodesLeft,
+  regenerateRecoveryCodes,
+  twoFactorOtpauthUrl,
+  useRecoveryCode,
+  verifyTwoFactorCode,
+} from '../two-factor.ts'
+import { Passkey } from './passkey.ts'
 import {
   generateTokenSecret,
   hashToken,
   type NewAccessToken,
   PersonalAccessToken,
 } from './personal-access-token.ts'
+
+/** The hash in an email verification link: SHA-256 of the email, so a link fits one address. */
+export function emailVerificationHash(email: string): string {
+  return createHash('sha256').update(email.toLowerCase()).digest('hex')
+}
+
+function urls(): UrlGenerator {
+  const app = Application.getInstance()
+  if (app === undefined) throw new TypeError('Links need a running application.')
+  return app.make(UrlGenerator)
+}
 
 // The token a request authenticated with, per user object. Models are Proxies, so state that is
 // not an attribute lives here instead of in a field.
@@ -59,6 +87,137 @@ export class Authenticatable extends Model implements AuthenticatableContract {
 
   getRememberTokenName(): string {
     return 'remember_token'
+  }
+
+  // Email verification (Laravel's MustVerifyEmail) -------------------------------------------
+
+  /** The address verification links go to. */
+  getEmailForVerification(): string {
+    return String(this.getAttribute('email') ?? '')
+  }
+
+  /** True once the user clicked their verification link (`email_verified_at` is set). */
+  hasVerifiedEmail(): boolean {
+    const verified = this.getAttribute('email_verified_at')
+    return verified !== null && verified !== undefined
+  }
+
+  /** Records that the email is verified. */
+  async markEmailAsVerified(): Promise<boolean> {
+    this.setAttribute('email_verified_at', Temporal.Now.instant())
+    return this.save()
+  }
+
+  /**
+   * Sends the verification link (`emailVerificationUrl()`). Until mail exists, it is written to
+   * stderr when `app.debug` is on (and refused otherwise); override this method to send it.
+   */
+  async sendEmailVerificationNotification(): Promise<void> {
+    deliverLink('Email verification', this.getEmailForVerification(), this.emailVerificationUrl())
+  }
+
+  /**
+   * The verification link: a signed `verification.verify` URL that expires, on `app.url` (never
+   * the request's host). Use it when you send the email yourself.
+   */
+  emailVerificationUrl(): string {
+    const app = Application.getInstance()
+    const expire = app?.make(AuthManager).config.verificationExpire ?? 3_600_000
+    const root = linkRoot()
+    return urls().temporarySignedRoute(
+      'verification.verify' as never,
+      expire,
+      {
+        id: String(this.getAuthIdentifier()),
+        hash: emailVerificationHash(this.getEmailForVerification()),
+      } as never,
+      root === undefined ? {} : { root },
+    )
+  }
+
+  // Password reset (Laravel's CanResetPassword) ----------------------------------------------
+
+  /** The address password reset links go to. */
+  getEmailForPasswordReset(): string {
+    return String(this.getAttribute('email') ?? '')
+  }
+
+  /**
+   * Sends the password reset link (`passwordResetUrl(token)`). Until mail exists, it is written
+   * to stderr when `app.debug` is on (and refused otherwise); override this method to send it.
+   */
+  async sendPasswordResetNotification(token: string): Promise<void> {
+    deliverLink('Password reset', this.getEmailForPasswordReset(), this.passwordResetUrl(token))
+  }
+
+  /**
+   * The reset link: the `password.reset` route with the token and the email, on `app.url`
+   * (never the request's host). Use it when you send the email yourself.
+   */
+  passwordResetUrl(token: string): string {
+    const root = linkRoot()
+    return urls().route(
+      'password.reset' as never,
+      { token, email: this.getEmailForPasswordReset() } as never,
+      root === undefined ? {} : { root },
+    )
+  }
+
+  // Two-factor authentication (Fortify's TwoFactorAuthenticatable) -----------------------------
+
+  /** True once two-factor authentication is enabled and confirmed. */
+  hasEnabledTwoFactorAuthentication(): boolean {
+    return hasTwoFactor(this)
+  }
+
+  /**
+   * Starts two-factor authentication: a new secret and recovery codes. Returns the codes in
+   * plain text (only hashes are stored). It counts after `confirmTwoFactorAuthentication()`.
+   */
+  enableTwoFactorAuthentication(): Promise<string[]> {
+    return enableTwoFactor(this)
+  }
+
+  /** Confirms two-factor authentication with a first code from the app. */
+  confirmTwoFactorAuthentication(code: string): Promise<boolean> {
+    return confirmTwoFactor(this, code)
+  }
+
+  /** Turns two-factor authentication off. */
+  disableTwoFactorAuthentication(): Promise<void> {
+    return disableTwoFactor(this)
+  }
+
+  /** The `otpauth://` URI for authenticator apps. */
+  twoFactorOtpauthUrl(issuer?: string): string {
+    return twoFactorOtpauthUrl(this, issuer)
+  }
+
+  /** True when the code from the app is valid now. A code works once. */
+  verifyTwoFactorCode(code: string): Promise<boolean> {
+    return verifyTwoFactorCode(this, code)
+  }
+
+  /** Uses a recovery code; true when it matched one, which then stops working. */
+  useRecoveryCode(code: string): Promise<boolean> {
+    return useRecoveryCode(this, code)
+  }
+
+  /** Replaces the recovery codes; returns the new ones in plain text, to show once. */
+  regenerateRecoveryCodes(): Promise<string[]> {
+    return regenerateRecoveryCodes(this)
+  }
+
+  /** The number of unused recovery codes. */
+  recoveryCodesLeft(): number {
+    return recoveryCodesLeft(this)
+  }
+
+  // Passkeys ---------------------------------------------------------------------------------
+
+  /** The user's passkeys (the `passkeys` table, owned through `owner_type` and `owner_id`). */
+  passkeys(): MorphMany<Passkey> {
+    return morphMany(this, Passkey, 'owner')
   }
 
   // API tokens (Sanctum's HasApiTokens) --------------------------------------------------------

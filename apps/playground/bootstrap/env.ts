@@ -20,4 +20,8 @@ export default Env.create(new URL('..', import.meta.url), {
   // Sessions (config/session.ts). `database` needs the sessions table: node lyre.ts migrate.
   SESSION_DRIVER: Env.enum(['database', 'cookie', 'memory'] as const).default('database'),
   SESSION_LIFETIME: Env.string().default('120m'),
+
+  // Logging in with GitHub (config/services.ts). Optional: the button shows once both are set.
+  GITHUB_CLIENT_ID: Env.string().optional(),
+  GITHUB_CLIENT_SECRET: Env.string().optional(),
 })

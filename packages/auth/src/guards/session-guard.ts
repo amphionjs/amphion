@@ -76,6 +76,11 @@ export class SessionGuard implements StatefulGuard<AuthUser> {
 
   // Reading the user -------------------------------------------------------------------------
 
+  /** The user provider this guard reads users from. */
+  getProvider(): UserProvider<AuthUser> {
+    return this.#provider
+  }
+
   user(): Promise<AuthUser | undefined> {
     this.#pending ??= this.#resolve()
     return this.#pending
@@ -176,6 +181,34 @@ export class SessionGuard implements StatefulGuard<AuthUser> {
     await this.#manager.emit('attempting', { guard: this.name, credentials: safe, remember })
     const user = await this.#validUser(credentials)
     if (user === undefined) return false
+    if (this.#manager.config.rehashOnLogin) {
+      await this.#provider.rehashPasswordIfRequired(user, credentials)
+    }
+    await this.login(user, remember)
+    return true
+  }
+
+  /**
+   * Logs in with credentials only when every callback agrees, like Laravel's `attemptWhen()`.
+   * A callback that returns false (for example because the user still needs a second factor)
+   * stops the login; `attemptWhen()` then returns false although the credentials were right.
+   * Unlike Laravel, that fires no `failed` event: the password was right, and the callback
+   * decides what happens next (such as the two-factor challenge).
+   */
+  async attemptWhen(
+    credentials: Credentials,
+    callbacks:
+      | ((user: AuthUser) => boolean | Promise<boolean>)
+      | readonly ((user: AuthUser) => boolean | Promise<boolean>)[],
+    remember = false,
+  ): Promise<boolean> {
+    const safe = withoutPasswords(credentials)
+    await this.#manager.emit('attempting', { guard: this.name, credentials: safe, remember })
+    const user = await this.#validUser(credentials)
+    if (user === undefined) return false
+    for (const callback of typeof callbacks === 'function' ? [callbacks] : callbacks) {
+      if (!(await callback(user))) return false
+    }
     if (this.#manager.config.rehashOnLogin) {
       await this.#provider.rehashPasswordIfRequired(user, credentials)
     }

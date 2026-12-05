@@ -28,12 +28,16 @@
     "@amphion/http": "workspace:^",
     "@amphion/orm": "workspace:^",
     "@amphion/session": "workspace:^",
-    "@amphion/validator": "workspace:^"
+    "@amphion/socialite": "workspace:^",
+    "@amphion/validator": "workspace:^",
+    "@simplewebauthn/browser": "^14.0.0",
+    "@simplewebauthn/server": "^14.1.0"
   },
   "engines": {
     "node": ">=24"
   },
   "devDependencies": {
-    "@faker-js/faker": "^10.6.0"
+    "@faker-js/faker": "^10.6.0",
+    "otpauth": "^9.6.0"
   }
 }

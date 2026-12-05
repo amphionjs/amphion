@@ -1,7 +1,13 @@
 import { Application } from '@amphion/core'
 import { type HttpContext, httpSetup, type NextFn, Router, UrlGenerator } from '@amphion/http'
 import { authRedirects, type RedirectTarget } from './augment.ts'
-import { AuthenticationException, MissingAbilityException } from './errors.ts'
+import {
+  AuthenticationException,
+  EmailNotVerifiedException,
+  MissingAbilityException,
+  PasswordConfirmationRequiredException,
+} from './errors.ts'
+import { AuthManager } from './manager.ts'
 import { Authenticatable } from './models/authenticatable.ts'
 
 function target(ctx: HttpContext, configured: RedirectTarget | undefined): string | undefined {
@@ -98,5 +104,48 @@ export class CheckForAnyAbility {
       throw new MissingAbilityException(abilities)
     }
     await next()
+  }
+}
+
+/**
+ * Needs a verified email, like Laravel's `EnsureEmailIsVerified`: `.middleware(['auth',
+ * 'verified'])`. Users whose `email_verified_at` is empty get `E_EMAIL_NOT_VERIFIED` (403);
+ * browsers are sent to the `verification.notice` route (or the route named in the parameter).
+ */
+export class EnsureEmailIsVerified {
+  async handle(
+    ctx: HttpContext,
+    next: NextFn,
+    redirectRoute = 'verification.notice',
+  ): Promise<void> {
+    const user = (await ctx.auth.user()) as { hasVerifiedEmail?: () => boolean } | undefined
+    if (
+      user === undefined ||
+      (typeof user.hasVerifiedEmail === 'function' && !user.hasVerifiedEmail())
+    ) {
+      throw new EmailNotVerifiedException(routeUrl(ctx, redirectRoute))
+    }
+    await next()
+  }
+}
+
+/** The session key of the last password confirmation (Unix seconds), as in Laravel. */
+export const PASSWORD_CONFIRMED_AT = 'auth.password_confirmed_at'
+
+/**
+ * Needs the password confirmed within `passwordTimeout` (default 3 hours), like Laravel's
+ * `RequirePassword`: `.middleware(['auth', 'password.confirm'])`. Otherwise JSON clients get 423
+ * and browsers go to the `password.confirm` page, then back. Record a confirmation with
+ * `ctx.session.passwordConfirmed()`.
+ */
+export class RequirePassword {
+  async handle(ctx: HttpContext, next: NextFn, redirectRoute = 'password.confirm'): Promise<void> {
+    const confirmedAt = Number(ctx.session.get(PASSWORD_CONFIRMED_AT, 0))
+    const timeout = ctx.container.make(AuthManager).config.passwordTimeout
+    if (Number.isFinite(confirmedAt) && Date.now() - confirmedAt * 1000 < timeout) {
+      await next()
+      return
+    }
+    throw new PasswordConfirmationRequiredException(routeUrl(ctx, redirectRoute))
   }
 }

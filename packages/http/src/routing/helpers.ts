@@ -51,7 +51,9 @@ export function route<N extends RouteName>(
   parameters?: RouteParametersFor<N>,
   options?: RouteUrlOptions,
 ): string {
-  return resolveFromApp(UrlGenerator, 'route()').route(name, parameters, options)
+  // The parameters were typed by this method's signature; checking them again against
+  // every route name makes TypeScript give up on apps with many routes.
+  return resolveFromApp(UrlGenerator, 'route()').route(name, parameters as never, options)
 }
 
 /**

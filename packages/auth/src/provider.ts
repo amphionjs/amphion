@@ -3,13 +3,19 @@ import { type ConfigPath, ServiceProvider } from '@amphion/core'
 import { ExceptionHandler, httpSetup, USER_RESOLVER_KEY } from '@amphion/http'
 import { SessionManager, sessionOf } from '@amphion/session'
 import type { AuthConfig } from './config.ts'
-import { AuthenticationException } from './errors.ts'
+import {
+  AuthenticationException,
+  EmailNotVerifiedException,
+  PasswordConfirmationRequiredException,
+} from './errors.ts'
 import { AuthManager } from './manager.ts'
 import {
   Authenticate,
   CheckAbilities,
   CheckForAnyAbility,
+  EnsureEmailIsVerified,
   RedirectIfAuthenticated,
+  RequirePassword,
 } from './middleware.ts'
 
 /**
@@ -36,14 +42,23 @@ export class AuthServiceProvider extends ServiceProvider {
       guest: RedirectIfAuthenticated,
       abilities: CheckAbilities,
       ability: CheckForAnyAbility,
+      verified: EnsureEmailIsVerified,
+      'password.confirm': RequirePassword,
     })
-    // Browsers that need a login go to the login page; JSON clients get the default 401.
+    // Browsers go to the login, verification or confirmation page (and come back after it);
+    // JSON clients get the default error (401, 403 or 423).
     setup.exceptions.push((exceptions) => {
-      exceptions.render(AuthenticationException, (error, ctx) => {
-        if (error.redirectTo === undefined) return undefined
-        if (ctx.container.make(ExceptionHandler).shouldRenderJson(ctx, error)) return undefined
-        return ctx.response.redirect().guest(error.redirectTo)
-      })
+      for (const type of [
+        AuthenticationException,
+        EmailNotVerifiedException,
+        PasswordConfirmationRequiredException,
+      ]) {
+        exceptions.render(type, (error, ctx) => {
+          if (error.redirectTo === undefined) return undefined
+          if (ctx.container.make(ExceptionHandler).shouldRenderJson(ctx, error)) return undefined
+          return ctx.response.redirect().guest(error.redirectTo)
+        })
+      }
     })
   }
 
