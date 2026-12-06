@@ -22,9 +22,9 @@ Pick the packages that changed and the bump type, then write one line for the ch
    Only then does the version become public. To refuse a staged version, use `npm stage reject <stage-id>` (and delete its git tag).
 5. Once every new version is public, a maintainer deprecates all the earlier versions: `node scripts/deprecate-previous.ts`. Until 1.0, only the latest release is supported, so npm warns anyone who installs an older one. The script makes one request per package, and skips packages with nothing left to deprecate, so it can be run again after a failure. `--dry-run` lists what it would deprecate.
 
-### 2FA in the terminal instead of the browser
+### 2FA
 
-npm asks for 2FA on every approval and deprecation, and opens the browser by default. If your npm account uses an authenticator app, pass its current code instead: `npm stage approve <stage-id> --otp=123456`, or `node scripts/deprecate-previous.ts --otp=123456`, which gives the code to every request. When the code expires, npm asks for a new one. An account that uses only a security key or passkey has no code to type, so the browser is the only way.
+npm asks for 2FA in the browser on every approval and deprecation, with a security key or a passkey (the only kinds npm lets you set up since October 2025). A passkey saved on your phone makes each one quick: when you add it on npmjs.com, pick "Use a phone or tablet" in the browser's prompt and scan the QR code.
 
 Never use a granular access token that bypasses 2FA instead: it would undo what staged publishing protects, and npm is taking those powers away from such tokens.
 

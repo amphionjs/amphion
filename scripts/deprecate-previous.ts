@@ -5,12 +5,11 @@
  * versions before it (decided 6 December 2026). Run it after the new versions are approved and
  * public. npm then shows a warning to anyone who installs an older version.
  *
- * Each package is one request to npm, which asks for 2FA. Pass `--otp=123456` (a code from your
- * authenticator app) to answer in the terminal instead of the browser; when the code expires,
- * npm asks for the next one. Packages with nothing left to deprecate are skipped, so a second
+ * Each package is one request to npm, which asks for 2FA in the browser (a security key or a
+ * passkey, also one on a phone). Packages with nothing left to deprecate are skipped, so a second
  * run only does what the first did not.
  *
- * Usage: node scripts/deprecate-previous.ts [--dry-run] [--otp=123456]
+ * Usage: node scripts/deprecate-previous.ts [--dry-run]
  */
 import { spawnSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -28,7 +27,6 @@ interface Packument {
 
 const root = join(import.meta.dirname, '..')
 const dryRun = process.argv.includes('--dry-run')
-const otp = process.argv.find((arg) => arg.startsWith('--otp='))
 
 /** Compares two versions (`1.2.3`, `0.0.0-stage`): negative when `a` is older. */
 function compareVersions(a: string, b: string): number {
@@ -81,8 +79,9 @@ for (const { name, version } of releasedPackages()) {
   const message = `Amphion is alpha: only the latest version is supported until 1.0. Install ${name}@latest`
   console.log(`${name}: deprecating ${pending.join(', ')}`)
   if (dryRun) continue
-  const args = ['deprecate', `${name}@<${version}`, message, ...(otp ? [otp] : [])]
-  const result = spawnSync('npm', args, { stdio: 'inherit' })
+  const result = spawnSync('npm', ['deprecate', `${name}@<${version}`, message], {
+    stdio: 'inherit',
+  })
   if (result.status !== 0) failed++
 }
 
