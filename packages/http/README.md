@@ -4,7 +4,7 @@ HTTP server, router, Request, Response, middleware pipeline and exception handle
 
 Part of [Amphion](https://github.com/amphionjs/amphion), a TypeScript-first Node.js framework with the developer experience of Laravel.
 
-> **Status: alpha (v0.3).** Released since v0.1. v0.3: rate limiting (`RateLimiter`, the `throttle` middleware), `redirect().guest()` / `intended()` / `getIntendedUrl()`, `url().previous()`, a `root` option for URLs, the `Cross-Origin-Resource-Policy` header, and the app's `withMiddleware()` now runs after packages register.
+> **Status: alpha (v0.4).** Released since v0.1. v0.4: Amphion's own development error page replaces Youch, with the source around each frame of your app, the fix hint and causes, the request with secrets redacted, and a "Copy as Markdown" button, under a nonce-only CSP. `youch` is no longer a dependency.
 
 ```ts
 // routes/web.ts

@@ -15,7 +15,7 @@ await ctx.authorize('update', post) // PostPolicy.update(user, post), or 403
 
 Read the guide: [authorization](https://github.com/amphionjs/amphion/blob/master/docs/guide/authorization.md).
 
-> **Status: alpha (v0.3).** First released in v0.3.
+> **Status: alpha (v0.4).** First released in v0.3; unchanged in v0.4.
 
 ## License
 

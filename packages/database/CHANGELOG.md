@@ -1,5 +1,17 @@
 # @amphion/database
 
+## 0.4.0
+
+### Minor Changes
+
+- 5e3f1e3: `DatabaseServiceProvider` registers the presence verifier behind the validator's `unique` and `exists` rules (`DatabasePresenceVerifier`).
+
+### Patch Changes
+
+- Updated dependencies [5e3f1e3]
+  - @amphion/cli@0.4.0
+  - @amphion/core@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

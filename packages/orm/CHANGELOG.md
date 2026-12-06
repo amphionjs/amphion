@@ -1,5 +1,16 @@
 # @amphion/orm
 
+## 0.4.0
+
+### Patch Changes
+
+- Updated dependencies [5e3f1e3]
+- Updated dependencies [5e3f1e3]
+  - @amphion/cli@0.4.0
+  - @amphion/database@0.4.0
+  - @amphion/core@0.4.0
+  - @amphion/encryption@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

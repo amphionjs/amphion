@@ -1,5 +1,16 @@
 # @amphion/cli
 
+## 0.4.0
+
+### Minor Changes
+
+- 5e3f1e3: `make:rule` writes a validation rule class to `app/Rules`, and `make:request` writes rules with the new `v` schemas.
+
+### Patch Changes
+
+- @amphion/core@0.4.0
+  - @amphion/encryption@0.4.0
+
 ## 0.3.0
 
 ### Patch Changes

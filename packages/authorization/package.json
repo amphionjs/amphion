@@ -1,6 +1,6 @@
 {
   "name": "@amphion/authorization",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Gates and policies for authorization, like Laravel's. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": [

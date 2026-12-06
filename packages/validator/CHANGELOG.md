@@ -1,5 +1,17 @@
 # @amphion/validator
 
+## 0.4.0
+
+### Minor Changes
+
+- 5e3f1e3: Amphion's own validator replaces VineJS: Laravel's rules as typed fluent schemas (`v.object({ email: v.string().email().max(255).unique('users') })`), required by default with `nullable()`, `sometimes()`, `default()` and the `required*` / `prohibited*` conditions, Laravel's English messages under the same keys, file rules that read the file's bytes, closure and class rules, `v.macro()`, and Standard Schema both ways. `vine` is no longer exported; use `v`.
+
+### Patch Changes
+
+- Updated dependencies [5e3f1e3]
+  - @amphion/http@0.4.0
+  - @amphion/core@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

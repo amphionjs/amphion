@@ -1,6 +1,6 @@
 {
   "name": "@amphion/validator",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Laravel's validation rules as typed fluent schemas, Form Requests and error bags, with Standard Schema support. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": [

@@ -6,7 +6,7 @@ In Greek myth, Amphion built the walls of Thebes by playing his lyre, and the st
 
 Amphion brings Laravel's ideas to Node.js: a service container, service providers, an Eloquent-style ORM, Artisan-style commands, queues, events, mail and more. It is built for modern Node.js, with TypeScript, ES modules and secure defaults from the start.
 
-> **Status: alpha (v0.3).** Amphion is in early development and is not ready for production. v0.3 covers the container, configuration, HTTP, validation, the `lyre` CLI, the database, the ORM, and security: sessions, CSRF protection, authentication (including two-factor and passkeys), authorization and rate limiting. APIs may still change before 1.0.
+> **Status: alpha (v0.4).** Amphion is in early development and is not ready for production. v0.4 covers the container, configuration, HTTP, the `lyre` CLI, the database, the ORM, security (sessions, CSRF protection, authentication including two-factor and passkeys, authorization and rate limiting), and Amphion's own validator and development error page. APIs may still change before 1.0.
 
 ## Why Amphion?
 
@@ -38,7 +38,7 @@ All official packages live under the `@amphion` scope on npm. The unscoped `amph
 
 ## Quick look
 
-Everything in this section works with v0.3.
+Everything in this section works with v0.4.
 
 ### Routes
 
@@ -240,7 +240,7 @@ Every command accepts `--json`, for scripts and AI agents.
 
 ## Coming next
 
-Amphion's own validator and error page come next (v0.4), then the frontend with Inertia and React (v0.5), events, cache and queues (v0.6), and mail, notifications and storage (v0.7). This is the target design for queued jobs:
+The frontend with Inertia and React comes next (v0.5), then events, cache and queues (v0.6), and mail, notifications and storage (v0.7). This is the target design for queued jobs:
 
 ```ts
 // app/Jobs/SendWelcomeEmail.ts
@@ -296,7 +296,7 @@ my-app/
 | --- | --- | --- |
 | Core | Service container, service providers, typed config and env, request context | Available |
 | HTTP | Router with named routes, groups, resources and model binding, middleware, controllers, cookies, signed URLs, CORS, security headers | Available |
-| Validation | Form Requests, Laravel's rules as typed schemas (own validator from v0.4; VineJS up to v0.3), Standard Schema support | Available |
+| Validation | Form Requests, Laravel's rules as typed schemas (own validator since v0.4), Standard Schema support | Available (v0.4) |
 | CLI | Generators, `tinker`, route list, migrations, seeders | Available |
 | Database | PostgreSQL, MySQL, SQLite; query builder, transactions, migrations, seeders, pagination | Available (v0.2) |
 | ORM | Eloquent-style models, relations, eager loading, casts, scopes, soft deletes, events, factories, API resources | Available (v0.2) |
@@ -314,8 +314,8 @@ my-app/
 | v0.1 | Core kernel, HTTP layer, CLI | Released |
 | v0.2 | Database, migrations and the ORM | Released |
 | v0.3 | Security, sessions and authentication | Released |
-| v0.4 | Amphion's own validator and development error page | Next |
-| v0.5 | Frontend: Inertia and React, Vite, localization | Planned |
+| v0.4 | Amphion's own validator and development error page | Released |
+| v0.5 | Frontend: Inertia and React, Vite, localization | Next |
 | v0.6 | Events, Redis, cache, queues, scheduler, logging | Planned |
 | v0.7 | Mail, notifications, file storage, HTTP client | Planned |
 | v0.8 | Testing toolkit, realtime, developer experience, AI tooling, Docker environment | Planned |

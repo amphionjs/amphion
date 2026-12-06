@@ -23,7 +23,7 @@ const posts = await Post.with('author').latest().paginate()
 
 Read the guide: [Eloquent ORM](https://github.com/amphionjs/amphion/blob/master/docs/guide/eloquent.md).
 
-> **Status: alpha (v0.3).** First released in v0.2. v0.3: the `hashed` cast, `whereKey()` and `syncOriginalAttribute()`.
+> **Status: alpha (v0.4).** First released in v0.2; unchanged in v0.4.
 
 ## License
 

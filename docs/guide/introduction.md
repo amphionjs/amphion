@@ -3,7 +3,7 @@
 Amphion is a TypeScript-first Node.js framework with the developer experience of Laravel: a service container, service providers, an Eloquent-style ORM, Artisan-style commands (the `lyre` CLI), queues, events, mail and more.
 
 ::: warning Alpha
-Amphion is in early development. v0.3 covers the core kernel, the HTTP layer, the `lyre` CLI, the database, the ORM, and security: sessions, authentication and authorization. The APIs in the README that are not built yet (views, queues...) are the target design.
+Amphion is in early development. v0.4 covers the core kernel, the HTTP layer, the `lyre` CLI, the database, the ORM, security (sessions, authentication and authorization), and Amphion's own validator and development error page. The APIs in the README that are not built yet (views, queues...) are the target design.
 :::
 
 ## Requirements
@@ -18,8 +18,8 @@ Amphion is in early development. v0.3 covers the core kernel, the HTTP layer, th
 | v0.1 | Core kernel, HTTP layer, CLI | Released |
 | v0.2 | Database, migrations and the ORM | Released |
 | v0.3 | Security, sessions and authentication | Released |
-| v0.4 | Amphion's own validator and development error page | Next |
-| v0.5 | Frontend: Inertia and React, Vite, localization | Planned |
+| v0.4 | Amphion's own validator and development error page | Released |
+| v0.5 | Frontend: Inertia and React, Vite, localization | Next |
 | v0.6 | Events, Redis, cache, queues, scheduler, logging | Planned |
 | v0.7 | Mail, notifications, file storage, HTTP client | Planned |
 | v0.8 | Testing toolkit, realtime, developer experience, AI tooling, Docker environment | Planned |

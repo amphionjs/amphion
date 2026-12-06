@@ -1,6 +1,6 @@
 {
   "name": "@amphion/socialite",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "OAuth 2.0 and OpenID Connect login (GitHub, Google, any OIDC provider), like Laravel Socialite. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": false,

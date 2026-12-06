@@ -17,7 +17,7 @@ This creates a `my-app` folder with a working app:
 
 It needs Node.js 24 or newer. The app runs its `.ts` files directly, with no build step.
 
-> **Status: alpha (v0.3).** Apps get the container, configuration, HTTP, validation, the `lyre` CLI, the database (SQLite by default), the ORM, and since v0.3 authentication: a `User` that can log in, sessions with CSRF protection, password hashing, gates and policies. Login pages and views come in later releases.
+> **Status: alpha (v0.4).** Apps get the container, configuration, HTTP, validation (Amphion's own validator since v0.4), the `lyre` CLI, the database (SQLite by default), the ORM, and authentication: a `User` that can log in, sessions with CSRF protection, password hashing, gates and policies. Login pages and views come in later releases.
 
 ## License
 

@@ -1,5 +1,11 @@
 # create-amphion
 
+## 0.4.0
+
+### Minor Changes
+
+- New apps use Amphion v0.4: the framework's own validator (`v` schemas with Laravel's rules) and its own development error page.
+
 ## 0.3.0
 
 ### Minor Changes
