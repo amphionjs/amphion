@@ -32,5 +32,6 @@ One sentence, in the past tense, for the changelog.
 2. The Release workflow opens or updates the `chore: version packages` pull request.
 3. A maintainer merges it; the workflow builds, stages the new versions on npm (`scripts/stage-release.ts`) and pushes their git tags.
 4. A maintainer approves each staged version on npmjs.com or with `npm stage approve <stage-id>`.
+5. A maintainer deprecates every earlier version: `node scripts/deprecate-previous.ts` (until 1.0, only the latest release is supported). Never run it yourself: it needs the maintainer's 2FA. You may run it with `--dry-run`.
 
 To preview step 3 locally after a version bump: `node scripts/stage-release.ts --dry-run`. The full process is in `docs/contributing/releasing.md`.

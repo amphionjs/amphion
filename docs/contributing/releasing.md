@@ -20,6 +20,13 @@ Pick the packages that changed and the bump type, then write one line for the ch
    - in a terminal: `npm stage list <package>`, then `npm stage approve <stage-id>`.
 
    Only then does the version become public. To refuse a staged version, use `npm stage reject <stage-id>` (and delete its git tag).
+5. Once every new version is public, a maintainer deprecates all the earlier versions: `node scripts/deprecate-previous.ts`. Until 1.0, only the latest release is supported, so npm warns anyone who installs an older one. The script makes one request per package, and skips packages with nothing left to deprecate, so it can be run again after a failure. `--dry-run` lists what it would deprecate.
+
+### 2FA in the terminal instead of the browser
+
+npm asks for 2FA on every approval and deprecation, and opens the browser by default. If your npm account uses an authenticator app, pass its current code instead: `npm stage approve <stage-id> --otp=123456`, or `node scripts/deprecate-previous.ts --otp=123456`, which gives the code to every request. When the code expires, npm asks for a new one. An account that uses only a security key or passkey has no code to type, so the browser is the only way.
+
+Never use a granular access token that bypasses 2FA instead: it would undo what staged publishing protects, and npm is taking those powers away from such tokens.
 
 Why staged: with direct publishing, anyone who compromises the workflow (a malicious dependency in CI, a merged bad pull request, a hijacked account) could ship a malicious version to every user. With staged publishing, a release always needs a human with 2FA.
 
