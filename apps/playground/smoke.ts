@@ -46,7 +46,10 @@ const visitsCookie =
     .getSetCookie()
     .find((line) => line.startsWith('visits='))
     ?.split(';')[0] ?? ''
-assert.doesNotMatch(visitsCookie, /visits=1/)
+// The value is encrypted, so it is not the plain count. Compare it whole: the ciphertext is
+// random and may itself start with "1" (it did on CI, once in about 64 runs).
+assert.match(visitsCookie, /^visits=.{20,}$/)
+assert.notEqual(visitsCookie, 'visits=1')
 const secondVisit = await fetch(`${base}/visits`, { headers: { cookie: visitsCookie } })
 assert.deepEqual(await secondVisit.json(), { visits: 2 })
 const { link } = (await (await fetch(`${base}/unsubscribe-link/7`)).json()) as { link: string }
