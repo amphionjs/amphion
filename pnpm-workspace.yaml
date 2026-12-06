@@ -6,7 +6,7 @@ packages:
 
 # Shared versions. Reference them with "catalog:" in any package.json.
 catalog:
-  '@biomejs/biome': 2.6.9
+  '@biomejs/biome': 2.6.10
   '@changesets/changelog-git': 1.0.1
   '@changesets/cli': 3.1.0
   '@types/autocannon': 7.12.7
