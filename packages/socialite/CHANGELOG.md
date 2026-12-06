@@ -1,5 +1,14 @@
 # @amphion/socialite
 
+## 0.4.0
+
+### Patch Changes
+
+- Updated dependencies [5e3f1e3]
+  - @amphion/http@0.4.0
+  - @amphion/session@0.4.0
+  - @amphion/core@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

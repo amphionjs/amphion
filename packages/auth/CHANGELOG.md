@@ -1,5 +1,24 @@
 # @amphion/auth
 
+## 0.4.0
+
+### Patch Changes
+
+- 2d20945: The `E_LINK_DELIVERY_NOT_CONFIGURED` hint names the release that brings mail (v0.7) instead of an internal phase number.
+- Updated dependencies [5e3f1e3]
+- Updated dependencies [5e3f1e3]
+- Updated dependencies [5e3f1e3]
+- Updated dependencies [5e3f1e3]
+  - @amphion/cli@0.4.0
+  - @amphion/http@0.4.0
+  - @amphion/validator@0.4.0
+  - @amphion/database@0.4.0
+  - @amphion/orm@0.4.0
+  - @amphion/session@0.4.0
+  - @amphion/core@0.4.0
+  - @amphion/encryption@0.4.0
+  - @amphion/hash@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

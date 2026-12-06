@@ -1,6 +1,6 @@
 {
   "name": "@amphion/cli",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "The lyre command kernel: signatures, prompts, make:* generators and the tinker REPL. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": false,

@@ -1,5 +1,20 @@
 # @amphion/authorization
 
+## 0.4.0
+
+### Patch Changes
+
+- Updated dependencies [2d20945]
+- Updated dependencies [5e3f1e3]
+- Updated dependencies [5e3f1e3]
+- Updated dependencies [5e3f1e3]
+  - @amphion/auth@0.4.0
+  - @amphion/cli@0.4.0
+  - @amphion/http@0.4.0
+  - @amphion/validator@0.4.0
+  - @amphion/orm@0.4.0
+  - @amphion/core@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
