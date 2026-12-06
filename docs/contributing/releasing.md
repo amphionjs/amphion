@@ -45,7 +45,7 @@ Use `pnpm publish`, not `npm publish`. pnpm replaces the `workspace:^` ranges wi
 ## READMEs on npm
 
 npm shows each package's `README.md` from its published tarball, and only a new release can change it. Every version bump therefore updates the README of each bumped package:
-- the status line names the new version and what changed: `> **Status: pre-alpha (v0.2).** ...`;
+- the status line names the new version and what changed: `> **Status: alpha (v0.2).** ...`;
 - the examples match the release.
 
 `tests/repo/packages.test.ts` fails while a released package's status line names an older version. On a version pull request opened by the Release workflow, push the README changes to its branch before merging it.
@@ -62,7 +62,7 @@ A release that adds a package mixes the two paths: new packages are published by
    - If a feature commit already carried a changeset, the Release workflow has opened its own **chore: version packages** pull request. Close it without merging: it cannot include packages that are still private, or the template's ranges.
 2. **Check the existing packages' trusted publishers** just before the release (see above): a configuration that no CI publish validates expires after about two days.
 3. **Publish the new packages by hand** from that commit, after `pnpm build`, with `pnpm publish --access public`. Confirm 2FA promptly: if the confirmation is late, npm stages the version instead; approve it, never publish again.
-4. **Wait until npm serves the new packages.** `npm view @amphion/<name>@<version> version` must print the version. Right after a manual publish, npmjs.com shows the version as "validating" for a few minutes, and `npm view` does not see it yet.
+4. **Wait until npm serves the new packages.** `npm view @amphion/<name>@<version> version` must print the version, for every new package, not only the last one published (v0.3 hit this on the second of five). Right after a manual publish, npmjs.com shows the version as "validating" for a few minutes, and `npm view` does not see it yet.
    - Pushed too early, the Release workflow tries to stage the new package itself. It has no trusted publisher yet, so npm answers `401 Unauthorized`, and the run stops (v0.2 hit this).
    - Re-run the failed job once `npm view` sees the version.
 5. **Push.** No changesets are pending, so the Release workflow stages every version that is not on npm yet. It skips the new packages, which are already published. Approve the staged versions, dependencies first.

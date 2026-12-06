@@ -20,7 +20,7 @@ Route.post('/profile', ({ response }) =>
 
 Read the guide: [sessions](https://github.com/amphionjs/amphion/blob/master/docs/guide/session.md), [CSRF protection](https://github.com/amphionjs/amphion/blob/master/docs/guide/csrf.md).
 
-> **Status: pre-alpha (v0.3).** First released in v0.3.
+> **Status: alpha (v0.3).** First released in v0.3.
 
 ## License
 

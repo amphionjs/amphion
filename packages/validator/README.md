@@ -4,7 +4,7 @@ Form Requests and request validation on [VineJS](https://vinejs.dev), with [Stan
 
 Part of [Amphion](https://github.com/amphionjs/amphion), a TypeScript-first Node.js framework with the developer experience of Laravel.
 
-> **Status: pre-alpha (v0.3).** Released since v0.1. v0.3: failed validation on web routes redirects back with the errors and the input (with `@amphion/session`), and Form Requests take `redirect`, `redirectRoute` and `errorBag`.
+> **Status: alpha (v0.3).** Released since v0.1. v0.3: failed validation on web routes redirects back with the errors and the input (with `@amphion/session`), and Form Requests take `redirect`, `redirectRoute` and `errorBag`.
 
 ```ts
 import { FormRequest, vine } from '@amphion/validator'

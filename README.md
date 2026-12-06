@@ -6,7 +6,7 @@ In Greek myth, Amphion built the walls of Thebes by playing his lyre, and the st
 
 Amphion brings Laravel's ideas to Node.js: a service container, service providers, an Eloquent-style ORM, Artisan-style commands, queues, events, mail and more. It is built for modern Node.js, with TypeScript, ES modules and secure defaults from the start.
 
-> **Status: pre-alpha (v0.3).** Amphion is in early development and is not ready for production. v0.3 covers the container, configuration, HTTP, validation, the `lyre` CLI, the database, the ORM, and security: sessions, CSRF protection, authentication (including two-factor and passkeys), authorization and rate limiting. APIs may still change before 1.0.
+> **Status: alpha (v0.3).** Amphion is in early development and is not ready for production. v0.3 covers the container, configuration, HTTP, validation, the `lyre` CLI, the database, the ORM, and security: sessions, CSRF protection, authentication (including two-factor and passkeys), authorization and rate limiting. APIs may still change before 1.0.
 
 ## Why Amphion?
 
@@ -240,7 +240,7 @@ Every command accepts `--json`, for scripts and AI agents.
 
 ## Coming next
 
-Views and frontend integration come next, then queues, mail and the other services. This is the target design for queued jobs:
+Views and frontend integration come next (v0.4), then events, cache and queues (v0.5), and mail, notifications and storage (v0.6). This is the target design for queued jobs:
 
 ```ts
 // app/Jobs/SendWelcomeEmail.ts
@@ -301,21 +301,27 @@ my-app/
 | Database | PostgreSQL, MySQL, SQLite; query builder, transactions, migrations, seeders, pagination | Available (v0.2) |
 | ORM | Eloquent-style models, relations, eager loading, casts, scopes, soft deletes, events, factories, API resources | Available (v0.2) |
 | Security | Sessions, CSRF, hashing, auth guards, API tokens, password reset, email verification, 2FA, passkeys, social login, gates and policies, rate limiting | Available (v0.3) |
-| Frontend | Edge templates, Vite integration, Inertia adapter for Vue, React and Svelte | Planned |
-| Services | Events, cache, queues, scheduler, mail, notifications, file storage, logging, HTTP client | Planned |
-| Realtime | Broadcasting with a Pusher-compatible WebSocket server (works with Laravel Echo) | Planned |
-| Testing | In-process HTTP testing, database refresh, fakes for mail, queues, events and storage | Planned |
+| Frontend | Edge templates, Vite integration, Inertia adapter for Vue, React and Svelte | Planned (v0.4) |
+| Services | Events, Redis, cache, queues, scheduler, logging | Planned (v0.5) |
+| Messaging and files | Mail, notifications, file storage, HTTP client | Planned (v0.6) |
+| Realtime | Broadcasting with a Pusher-compatible WebSocket server (works with Laravel Echo) | Planned (v0.7) |
+| Testing | In-process HTTP testing, database refresh, fakes for mail, queues, events and storage | Planned (v0.7) |
 
 ## Roadmap
 
-| Milestone | Scope | Status |
+| Release | Scope | Status |
 | --- | --- | --- |
-| v0.1 alpha | Core kernel, HTTP layer, CLI | Released |
-| v0.2 alpha | Database, migrations and the ORM | Released |
-| v0.3 alpha | Security, sessions and authentication | Released |
-| v0.4 alpha | Views and frontend integration | Next |
-| v0.9 public beta | Views, frontend, application services, testing, realtime | Planned |
-| v1.0 | Installer, starter kits, full documentation | Planned |
+| v0.1 | Core kernel, HTTP layer, CLI | Released |
+| v0.2 | Database, migrations and the ORM | Released |
+| v0.3 | Security, sessions and authentication | Released |
+| v0.4 | Views and frontend integration | Next |
+| v0.5 | Events, Redis, cache, queues, scheduler, logging | Planned |
+| v0.6 | Mail, notifications, file storage, HTTP client | Planned |
+| v0.7 | Testing toolkit, realtime, developer experience, AI tooling, Docker environment | Planned |
+| v0.8 public beta | Installer with starter kits, full documentation | Planned |
+| v1.0 | Stable release, after the public beta | Planned |
+
+Releases up to v0.7 are alpha: any of them may change APIs. The public beta is feature-complete for 1.0, and only fixes follow it.
 
 ## Coming from Laravel
 

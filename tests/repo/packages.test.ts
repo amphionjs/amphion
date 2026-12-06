@@ -158,7 +158,7 @@ describe.each(folders)('packages/%s', (folder) => {
 
   it("names its current version in the README's status line, which npm shows", () => {
     // npm shows the README of the published version, and only a release can change it. So a
-    // version bump must update the status line: `> **Status: pre-alpha (v0.2).** ...`.
+    // version bump must update the status line: `> **Status: alpha (v0.2).** ...`.
     if (manifest.private) return
     const readme = readFileSync(join(packagesDir, folder, 'README.md'), 'utf8')
     const [major, minor] = (manifest.version ?? '').split('.')

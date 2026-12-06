@@ -58,8 +58,9 @@ Each package adds the generators for its own classes:
 - `install:api` (the `personal_access_tokens` migration) comes with `@amphion/auth` ([API tokens](./api-tokens#setup));
 - `make:policy` (with `--model`) comes with `@amphion/authorization` ([policies](./authorization#policies)).
 
-`stub:publish` copies their stubs too. Planned, in the phases that build their packages:
-- `make:job`, `make:event`, `make:listener`, `make:mail` and `make:notification` come with the application services.
+`stub:publish` copies their stubs too. Planned, with the packages that need them:
+- `make:event`, `make:listener` and `make:job` in v0.5, with events and queues;
+- `make:mail` and `make:notification` in v0.6, with mail and notifications.
 
 ## Errors
 

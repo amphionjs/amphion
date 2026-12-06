@@ -4,7 +4,7 @@ AI-native tooling: ai:install, versioned agent guidelines and the dev MCP server
 
 Part of [Amphion](https://github.com/amphionjs/amphion), a TypeScript-first Node.js framework with the developer experience of Laravel.
 
-> **Status: scaffold only.** Planned for weeks 49 to 56 (AI-native development).
+> **Status: scaffold only.** Planned for Phase 9 (AI-native development).
 
 ## License
 

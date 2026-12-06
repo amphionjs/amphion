@@ -16,7 +16,7 @@ await DB.transaction(async () => {
 
 Read the guide: [database](https://github.com/amphionjs/amphion/blob/master/docs/guide/database.md), [query builder](https://github.com/amphionjs/amphion/blob/master/docs/guide/queries.md), [migrations](https://github.com/amphionjs/amphion/blob/master/docs/guide/migrations.md).
 
-> **Status: pre-alpha (v0.3).** First released in v0.2. v0.3: the rate limiter's `database` store and `make:rate-limit-table`.
+> **Status: alpha (v0.3).** First released in v0.2. v0.3: the rate limiter's `database` store and `make:rate-limit-table`.
 
 ## License
 

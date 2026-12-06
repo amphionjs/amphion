@@ -15,7 +15,7 @@ await Hash.check('secret-password', hashed) // true
 
 Read the guide: [hashing](https://github.com/amphionjs/amphion/blob/master/docs/guide/hashing.md).
 
-> **Status: pre-alpha (v0.3).** First released in v0.3.
+> **Status: alpha (v0.3).** First released in v0.3.
 
 ## License
 

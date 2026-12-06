@@ -77,4 +77,4 @@ export default defineHttpConfig({
 })
 ```
 
-It needs `@amphion/database`. Each hit is a single upsert, and keys are stored as SHA-256 digests. A Redis store arrives with the cache in Phase 7. A custom store implements `RateLimiterStore` and is passed to `RateLimiter.useStore()`.
+It needs `@amphion/database`. Each hit is a single upsert, and keys are stored as SHA-256 digests. A Redis store arrives with the cache in v0.5. A custom store implements `RateLimiterStore` and is passed to `RateLimiter.useStore()`.

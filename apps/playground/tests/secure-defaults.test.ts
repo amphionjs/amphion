@@ -231,7 +231,7 @@ describe('secure defaults (production)', () => {
       { _token: browser.token, email: 'mallory@example.com' },
       { accept: 'application/json' },
     )
-    // No mail yet (Phase 7): production refuses instead of logging a live token.
+    // No mail yet (Phase 8): production refuses instead of logging a live token.
     expect(response.status).toBe(500)
   })
 })
