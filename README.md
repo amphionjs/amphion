@@ -2,6 +2,8 @@
 
 **A TypeScript-first Node.js framework with the developer experience of Laravel.**
 
+[![Weekly downloads](https://img.shields.io/npm/dw/@amphion/core?label=weekly%20downloads)](https://www.npmjs.com/package/@amphion/core)
+
 In Greek myth, Amphion built the walls of Thebes by playing his lyre, and the stones moved into place by themselves. That is the idea behind this framework: you write expressive code, and the heavy lifting falls into place.
 
 Amphion brings Laravel's ideas to Node.js: a service container, service providers, an Eloquent-style ORM, Artisan-style commands, queues, events, mail and more. It is built for modern Node.js, with TypeScript, ES modules and secure defaults from the start.
