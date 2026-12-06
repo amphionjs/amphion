@@ -1,6 +1,6 @@
 {
   "name": "@amphion/database",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Connection manager, query builder, schema builder, migrations, seeders and transactions. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": false,

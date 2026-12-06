@@ -1,5 +1,21 @@
 # @amphion/http
 
+## 0.3.0
+
+### Minor Changes
+
+- c17a9e0: Responses send `Cross-Origin-Resource-Policy: same-origin` by default (`headers.crossOriginResourcePolicy` changes it), and error pages add `base-uri 'none'`, `form-action 'none'` and `frame-ancestors 'self'` to their Content Security Policy, so other sites cannot frame them.
+- 531c42e: Added `url().previous()`, and `redirect().back()` now falls back to the session's last page when there is no `Referer`. The app's `withMiddleware()` now runs after every provider's `register()` and before any `boot()`, so it can remove middleware a package added.
+- 7f1f3f9: Added rate limiting: `RateLimiter` (named limiters with `Limit`, and `attempt`, `hit`, `tooManyAttempts`, `availableIn`, `clear`), and the `throttle` middleware, which counts atomically before comparing. Added `redirect().guest()`, `intended()` and `setIntendedUrl()`, and `router.substituteBindings()`.
+- 3233928: `route()` and `signedRoute()` take a `root` option (such as `app.url` for links sent by email, instead of the request's `Host`), and the redirector has Laravel's `getIntendedUrl()`.
+
+### Patch Changes
+
+- 3233928: Fixed "union type too complex" errors from `route()`, `redirect().route()` and `temporarySignedRoute()` in apps with many typed routes.
+- @amphion/cli@0.3.0
+  - @amphion/core@0.3.0
+  - @amphion/encryption@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes

@@ -1,0 +1,19 @@
+# @amphion/socialite
+
+## 0.3.0
+
+### Minor Changes
+
+- First release: password hashing (argon2id, bcrypt, scrypt); sessions with CSRF protection; authentication with session, API token and JWT guards, password reset, email verification, password confirmation, two-factor authentication and passkeys; gates and policies; and social login with GitHub, Google and OpenID Connect.
+
+### Patch Changes
+
+- Updated dependencies [c17a9e0]
+- Updated dependencies [3233928]
+- Updated dependencies [531c42e]
+- Updated dependencies [7f1f3f9]
+- Updated dependencies [3233928]
+- Updated dependencies
+  - @amphion/http@0.3.0
+  - @amphion/session@0.3.0
+  - @amphion/core@0.3.0

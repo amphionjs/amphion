@@ -1,6 +1,6 @@
 {
   "name": "create-amphion",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Create a new Amphion app: the Laravel-style framework for Node.js, with routes, the lyre CLI and typed config.",
   "type": "module",
   "bin": {

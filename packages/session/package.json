@@ -1,7 +1,6 @@
 {
   "name": "@amphion/session",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.3.0",
   "description": "Sessions with cookie, database and memory drivers, flash data, old input and CSRF protection. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": [

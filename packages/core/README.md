@@ -2,7 +2,7 @@
 
 The kernel of [Amphion](https://github.com/amphionjs/amphion), a TypeScript-first Node.js framework with the developer experience of Laravel: the service container, the application lifecycle, service providers, typed config and env, the request context (`AsyncLocalStorage`), base exceptions, and the `Str`, `Arr` and `Collection` helpers.
 
-> **Status: pre-alpha (v0.2).** Released since v0.1. v0.2: `container.call()` takes values for listed dependencies, which route model binding uses.
+> **Status: pre-alpha (v0.3).** Released since v0.1; unchanged in v0.3 (the security packages build on it).
 
 ```ts
 // bootstrap/app.ts

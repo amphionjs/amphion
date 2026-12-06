@@ -1,7 +1,6 @@
 {
   "name": "@amphion/auth",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.3.0",
   "description": "Authentication: session, API token and JWT guards, the Authenticatable model, remember me and the auth middleware. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": [

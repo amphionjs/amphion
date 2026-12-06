@@ -4,7 +4,7 @@ The lyre command kernel, the Artisan of Amphion: Laravel-style command signature
 
 Part of [Amphion](https://github.com/amphionjs/amphion), a TypeScript-first Node.js framework with the developer experience of Laravel.
 
-> **Status: pre-alpha (v0.2).** Released since v0.1. v0.2: `confirmToProceed()` for destructive commands, and generators from other packages (`make:model`, `make:migration`...) with their own stubs.
+> **Status: pre-alpha (v0.3).** Released since v0.1; unchanged in v0.3 (new packages add `make:session-table`, `install:api`, `make:policy` and `make:rate-limit-table`).
 
 ```ts
 // lyre.ts

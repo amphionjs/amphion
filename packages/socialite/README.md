@@ -17,7 +17,7 @@ Route.get('/auth/github/callback', async () => {
 
 Read the guide: [social login](https://github.com/amphionjs/amphion/blob/master/docs/guide/socialite.md).
 
-> **Status: pre-alpha.** Built in Phase 5; not released yet.
+> **Status: pre-alpha (v0.3).** First released in v0.3.
 
 ## License
 

@@ -1,5 +1,11 @@
 # create-amphion
 
+## 0.3.0
+
+### Minor Changes
+
+- New apps come with authentication: a `User` model that can log in, sessions, password hashing, gates and policies, Laravel 11's users, password reset and sessions tables, and a seeded test user.
+
 ## 0.2.0
 
 ### Minor Changes

@@ -1,7 +1,6 @@
 {
   "name": "@amphion/hash",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.3.0",
   "description": "Password hashing manager with argon2id (default), bcrypt and scrypt drivers. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": false,

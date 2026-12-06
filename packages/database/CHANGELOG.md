@@ -1,5 +1,16 @@
 # @amphion/database
 
+## 0.3.0
+
+### Minor Changes
+
+- 7f1f3f9: Added the rate limiter's `database` store (`rateLimiter: { store: 'database' }` in config/http.ts) and the `make:rate-limit-table` command.
+
+### Patch Changes
+
+- @amphion/cli@0.3.0
+  - @amphion/core@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes

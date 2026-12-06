@@ -17,7 +17,7 @@ Route.get('/api/user', async ({ auth }) => auth.user()).middleware('auth:api')
 
 Read the guide: [authentication](https://github.com/amphionjs/amphion/blob/master/docs/guide/authentication.md), [API tokens](https://github.com/amphionjs/amphion/blob/master/docs/guide/api-tokens.md), [password reset](https://github.com/amphionjs/amphion/blob/master/docs/guide/password-reset.md), [two-factor authentication](https://github.com/amphionjs/amphion/blob/master/docs/guide/two-factor.md), [passkeys](https://github.com/amphionjs/amphion/blob/master/docs/guide/passkeys.md).
 
-> **Status: pre-alpha.** Built in Phase 5; not released yet.
+> **Status: pre-alpha (v0.3).** First released in v0.3.
 
 ## License
 

@@ -4,7 +4,7 @@ HTTP server, router, Request, Response, middleware pipeline and exception handle
 
 Part of [Amphion](https://github.com/amphionjs/amphion), a TypeScript-first Node.js framework with the developer experience of Laravel.
 
-> **Status: pre-alpha (v0.2).** Released since v0.1. v0.2: implicit route model binding for actions that list the model in `static methods`.
+> **Status: pre-alpha (v0.3).** Released since v0.1. v0.3: rate limiting (`RateLimiter`, the `throttle` middleware), `redirect().guest()` / `intended()` / `getIntendedUrl()`, `url().previous()`, a `root` option for URLs, the `Cross-Origin-Resource-Policy` header, and the app's `withMiddleware()` now runs after packages register.
 
 ```ts
 // routes/web.ts

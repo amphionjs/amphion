@@ -6,7 +6,7 @@ In Greek myth, Amphion built the walls of Thebes by playing his lyre, and the st
 
 Amphion brings Laravel's ideas to Node.js: a service container, service providers, an Eloquent-style ORM, Artisan-style commands, queues, events, mail and more. It is built for modern Node.js, with TypeScript, ES modules and secure defaults from the start.
 
-> **Status: pre-alpha (v0.2).** Amphion is in early development and is not ready for production. v0.2 covers the container, configuration, HTTP, validation, the `lyre` CLI, the database and the ORM. APIs may still change before 1.0.
+> **Status: pre-alpha (v0.3).** Amphion is in early development and is not ready for production. v0.3 covers the container, configuration, HTTP, validation, the `lyre` CLI, the database, the ORM, and security: sessions, CSRF protection, authentication (including two-factor and passkeys), authorization and rate limiting. APIs may still change before 1.0.
 
 ## Why Amphion?
 
@@ -38,7 +38,7 @@ All official packages live under the `@amphion` scope on npm. The unscoped `amph
 
 ## Quick look
 
-Everything in this section works with v0.2.
+Everything in this section works with v0.3.
 
 ### Routes
 
@@ -167,6 +167,40 @@ export default class extends Migration {
 }
 ```
 
+### Authentication and authorization
+
+```ts
+// routes/web.ts
+import { Route } from '@amphion/http'
+
+Route.post('/login', async ({ auth, request, response }) => {
+  const credentials = { email: request.input('email'), password: request.input('password') }
+  if (await auth.attempt(credentials, request.boolean('remember'))) {
+    return response.redirect().intended('/dashboard')
+  }
+  return response.redirect().back().withErrors({ email: 'These credentials do not match our records.' })
+}).middleware('throttle:login')
+
+Route.get('/dashboard', async ({ auth }) => `Hello, ${(await auth.user())?.name}`).middleware(['auth', 'verified'])
+```
+
+```ts
+// app/Policies/PostPolicy.ts: found by name for the Post model
+import type Post from '#app/Models/Post.ts'
+import type User from '#app/Models/User.ts'
+
+export default class PostPolicy {
+  update(user: User, post: Post): boolean {
+    return user.id === post.user_id
+  }
+}
+
+// In a controller: 403 unless the user wrote the post.
+await ctx.authorize('update', post)
+```
+
+Sessions and CSRF protection are on for every web route, passwords are hashed with argon2id, and the same app can issue API tokens (`user.createToken()`), add two-factor authentication or passkeys, and log users in with GitHub or Google.
+
 ### Dependency injection without decorators
 
 ```ts
@@ -206,7 +240,7 @@ Every command accepts `--json`, for scripts and AI agents.
 
 ## Coming next
 
-Sessions and authentication come in the next releases, then views, queues, mail and the other services. This is the target design for queued jobs:
+Views and frontend integration come next, then queues, mail and the other services. This is the target design for queued jobs:
 
 ```ts
 // app/Jobs/SendWelcomeEmail.ts
@@ -266,7 +300,7 @@ my-app/
 | CLI | Generators, `tinker`, route list, migrations, seeders | Available |
 | Database | PostgreSQL, MySQL, SQLite; query builder, transactions, migrations, seeders, pagination | Available (v0.2) |
 | ORM | Eloquent-style models, relations, eager loading, casts, scopes, soft deletes, events, factories, API resources | Available (v0.2) |
-| Security | Sessions, CSRF, hashing, auth guards, API tokens, 2FA, passkeys, gates and policies, rate limiting | Planned |
+| Security | Sessions, CSRF, hashing, auth guards, API tokens, password reset, email verification, 2FA, passkeys, social login, gates and policies, rate limiting | Available (v0.3) |
 | Frontend | Edge templates, Vite integration, Inertia adapter for Vue, React and Svelte | Planned |
 | Services | Events, cache, queues, scheduler, mail, notifications, file storage, logging, HTTP client | Planned |
 | Realtime | Broadcasting with a Pusher-compatible WebSocket server (works with Laravel Echo) | Planned |
@@ -278,7 +312,8 @@ my-app/
 | --- | --- | --- |
 | v0.1 alpha | Core kernel, HTTP layer, CLI | Released |
 | v0.2 alpha | Database, migrations and the ORM | Released |
-| v0.5 beta | Security, sessions and authentication | Next |
+| v0.3 alpha | Security, sessions and authentication | Released |
+| v0.4 alpha | Views and frontend integration | Next |
 | v0.9 public beta | Views, frontend, application services, testing, realtime | Planned |
 | v1.0 | Installer, starter kits, full documentation | Planned |
 
@@ -294,6 +329,11 @@ my-app/
 | `public function show(Post $post)` | `static methods = { show: [Post] }`, then `show(ctx, post)` |
 | `DB::transaction(function () { ... })` | `await DB.transaction(async () => { ... })` |
 | `$request->validated()` | `await request.validated()` |
+| `Auth::user()` | `await auth.user()` |
+| `Auth::attempt($credentials)` | `await auth.attempt(credentials)` |
+| `$this->authorize('update', $post)` | `await ctx.authorize('update', post)` |
+| `Hash::make($password)` | `await Hash.make(password)` |
+| `$user->createToken('cli')` (Sanctum) | `await user.createToken('cli')` |
 | `now()->addDays(3)` (Carbon) | `Temporal.Now.instant().add({ hours: 72 })` |
 | `.env` + `config()` | `.env` + typed `config()` |
 
