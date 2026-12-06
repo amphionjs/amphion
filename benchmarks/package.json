@@ -20,7 +20,7 @@
     "@adonisjs/application": "^9.1.1",
     "@adonisjs/events": "^10.2.0",
     "@adonisjs/fold": "^11.1.1",
-    "@adonisjs/http-server": "^9.4.0",
+    "@adonisjs/http-server": "^9.4.1",
     "@adonisjs/logger": "^7.1.1",
     "@adonisjs/shield": "^9.0.1",
     "@boringnode/encryption": "^1.0.1",
