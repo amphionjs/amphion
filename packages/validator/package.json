@@ -1,7 +1,7 @@
 {
   "name": "@amphion/validator",
   "version": "0.3.0",
-  "description": "Form Request classes and error bags on VineJS, with Standard Schema support. Part of the Amphion framework for Node.js.",
+  "description": "Laravel's validation rules as typed fluent schemas, Form Requests and error bags, with Standard Schema support. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": [
     "./src/request-macro.ts",
@@ -27,7 +27,7 @@
     "@amphion/core": "workspace:^",
     "@amphion/http": "workspace:^",
     "@standard-schema/spec": "^1.1.0",
-    "@vinejs/vine": "^4.4.0"
+    "temporal-polyfill": "^1.0.9"
   },
   "engines": {
     "node": ">=24"

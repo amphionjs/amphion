@@ -5,7 +5,7 @@ import { InvalidAuthConfigException } from './errors.ts'
 export class LinkDeliveryException extends Exception {
   static override code: string | undefined = 'E_LINK_DELIVERY_NOT_CONFIGURED'
   static override help: string | undefined =
-    'Override sendPasswordResetNotification() and sendEmailVerificationNotification() in your User model to send the link (mail arrives in v0.6), or set APP_DEBUG=true in development to see links in the console.'
+    'Override sendPasswordResetNotification() and sendEmailVerificationNotification() in your User model to send the link (mail arrives in v0.7), or set APP_DEBUG=true in development to see links in the console.'
 }
 
 /**

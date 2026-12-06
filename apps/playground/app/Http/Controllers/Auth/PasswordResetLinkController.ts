@@ -1,6 +1,6 @@
 import { Password } from '@amphion/auth'
 import type { HttpContext } from '@amphion/http'
-import { vine } from '@amphion/validator'
+import { v } from '@amphion/validator'
 import { html } from '#app/Support/html.ts'
 import { field, form, page } from '#app/Support/layout.ts'
 
@@ -16,7 +16,7 @@ ${form('/forgot-password', html`${field(ctx, 'email', 'Email', { type: 'email', 
   }
 
   async store(ctx: HttpContext) {
-    const { email } = await ctx.request.validate(vine.object({ email: vine.string().email() }))
+    const { email } = await ctx.request.validate(v.object({ email: v.string().email() }))
     await Password.sendResetLink({ email: email.toLowerCase() })
     // The same answer whatever happened, so the form does not tell who has an account.
     return ctx.response

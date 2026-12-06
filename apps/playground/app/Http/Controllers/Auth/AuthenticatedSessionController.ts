@@ -1,7 +1,7 @@
 import { startTwoFactorChallenge } from '@amphion/auth'
 import { config } from '@amphion/core'
 import type { HttpContext } from '@amphion/http'
-import { ValidationException, vine } from '@amphion/validator'
+import { ValidationException, v } from '@amphion/validator'
 import type User from '#app/Models/User.ts'
 import { html, raw } from '#app/Support/html.ts'
 import { field, form, page } from '#app/Support/layout.ts'
@@ -32,7 +32,7 @@ ${field(ctx, 'password', 'Password', { type: 'password', autocomplete: 'current-
 
   async store(ctx: HttpContext) {
     const { email, password } = await ctx.request.validate(
-      vine.object({ email: vine.string().email(), password: vine.string() }),
+      v.object({ email: v.string().email(), password: v.string() }),
     )
     const remember = ctx.request.boolean('remember')
     let challenged = false

@@ -1,8 +1,8 @@
-import { createHash, randomBytes } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import { STATUS_CODES } from 'node:http'
 import { Application, type ConfigPath } from '@amphion/core'
 import type { HttpContext } from '../context.ts'
-import { redact } from '../support/redact.ts'
+import { renderDebugPage } from './debug-page.ts'
 import { HttpException } from './http-exception.ts'
 
 /**
@@ -41,7 +41,8 @@ interface Matcher<C> {
  * - JSON clients (`request.expectsJson()`, or `shouldRenderJsonWhen()`) get `{ message, code }`;
  *   browsers get an HTML page.
  * - A 500 never shows its message or stack trace unless `app.debug` is on outside production;
- *   it shows the request id instead. In debug mode, browsers get Youch's page with source frames.
+ *   it shows the request id instead. In debug mode, browsers get Amphion's error page with the
+ *   source around each frame of the app's code.
  * - Only 5xx errors are reported, as one log line with the request id, method and path. Error
  *   properties are never printed, so a secret stored on an error cannot reach the log.
  */
@@ -181,35 +182,18 @@ export class ExceptionHandler {
     return debug === true && !this.app.isProduction()
   }
 
-  /** Youch's error page, loaded only when needed, under a CSP that allows only its own code. */
+  /** Amphion's development error page, under a CSP that allows only its own code. */
   async #renderDebugPage(error: unknown, ctx: HttpContext): Promise<void> {
-    const { Youch } = await import('youch')
     const nonce = randomBytes(16).toString('base64')
-    const request = ctx.request
-    const html = await new Youch().toHTML(error, {
-      cspNonce: nonce,
-      request: {
-        url: request.fullUrl(),
-        method: request.method(),
-        headers: redact(request.headers() as Record<string, string | string[] | undefined>),
-      },
-    })
-    // Inline handlers (the copy button) are allowed by their exact hash, nothing else.
-    const handlers = new Set(
-      [...html.matchAll(/\son[a-z]+="([^"]*)"/g)].map(
-        (match) =>
-          `'sha256-${createHash('sha256')
-            .update(match[1] as string)
-            .digest('base64')}'`,
-      ),
+    const html = await renderDebugPage(
+      error,
+      ctx,
+      { environment: this.app.environment, basePath: this.app.basePath },
+      nonce,
     )
-    const scripts = [
-      `'nonce-${nonce}'`,
-      ...(handlers.size > 0 ? ["'unsafe-hashes'", ...handlers] : []),
-    ]
     ctx.response.header(
       'content-security-policy',
-      `default-src 'none'; script-src ${scripts.join(' ')}; style-src 'nonce-${nonce}'; style-src-attr 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; ${NO_FALLBACK_DIRECTIVES}`,
+      `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; ${NO_FALLBACK_DIRECTIVES}`,
     )
     ctx.response.send(html)
   }

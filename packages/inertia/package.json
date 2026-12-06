@@ -2,7 +2,7 @@
   "name": "@amphion/inertia",
   "version": "0.0.0",
   "private": true,
-  "description": "Inertia.js server adapter for Vue, React and Svelte frontends. Part of the Amphion framework for Node.js.",
+  "description": "Inertia.js server adapter with server-side rendering, for React frontends. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": false,
   "exports": {

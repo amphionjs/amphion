@@ -3,6 +3,7 @@ import { type ConfigPath, ServiceProvider } from '@amphion/core'
 import type { DatabaseConfig } from './config.ts'
 import { DatabaseManager } from './manager.ts'
 import { Migrator } from './migrations/migrator.ts'
+import { DatabasePresenceVerifier, PRESENCE_VERIFIER_KEY } from './presence-verifier.ts'
 import { DatabaseRateLimiterStore } from './rate-limiter-store.ts'
 
 /**
@@ -21,7 +22,7 @@ export const DEFAULT_DATABASE_CONFIG: DatabaseConfig = {
 
 /**
  * Registers the database: the `DatabaseManager` behind the `DB` and `Schema` facades, the
- * migrator, and the `migrate`, `db:*` and `make:migration` / `make:seeder` commands. Closes
+ * migrator, the presence verifier of the `unique` and `exists` validation rules, and the `migrate`, `db:*` and `make:migration` / `make:seeder` commands. Closes
  * every connection pool when the app shuts down.
  */
 export class DatabaseServiceProvider extends ServiceProvider {
@@ -61,6 +62,11 @@ export class DatabaseServiceProvider extends ServiceProvider {
     app.instance(
       RATE_LIMITER_STORE_KEY,
       () => new DatabaseRateLimiterStore(app.make(DatabaseManager).connection()),
+    )
+    // The `unique` and `exists` validation rules, for @amphion/validator.
+    app.singleton(
+      PRESENCE_VERIFIER_KEY,
+      () => new DatabasePresenceVerifier(app.make(DatabaseManager)),
     )
   }
 

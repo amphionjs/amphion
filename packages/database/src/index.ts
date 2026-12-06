@@ -51,6 +51,11 @@ export {
   type PaginatorOptions,
   resolveCurrentPage,
 } from './pagination/paginator.ts'
+export {
+  DatabasePresenceVerifier,
+  PRESENCE_VERIFIER_KEY,
+  type PresenceLookup,
+} from './presence-verifier.ts'
 export { DatabaseServiceProvider, DEFAULT_DATABASE_CONFIG } from './provider.ts'
 export {
   type AnyQueryBuilder,

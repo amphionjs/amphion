@@ -293,6 +293,9 @@ importers:
       '@amphion/orm':
         specifier: workspace:^
         version: link:../packages/orm
+      '@amphion/validator':
+        specifier: workspace:^
+        version: link:../packages/validator
     devDependencies:
       '@adonisjs/application':
         specifier: ^9.1.1
@@ -318,6 +321,9 @@ importers:
       '@types/autocannon':
         specifier: 'catalog:'
         version: 7.12.7
+      '@vinejs/vine':
+        specifier: 4.4.0
+        version: 4.4.0
       autocannon:
         specifier: 'catalog:'
         version: 9.0.0
@@ -330,6 +336,9 @@ importers:
       youch:
         specifier: ^4.1.1
         version: 4.1.1
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   docs:
     devDependencies:
@@ -549,9 +558,6 @@ importers:
       secure-json-parse:
         specifier: ^4.1.1
         version: 4.1.1
-      youch:
-        specifier: ^4.1.1
-        version: 4.1.1
     devDependencies:
       '@types/mime-types':
         specifier: ^3.0.1
@@ -713,9 +719,9 @@ importers:
       '@standard-schema/spec':
         specifier: ^1.1.0
         version: 1.1.0
-      '@vinejs/vine':
-        specifier: ^4.4.0
-        version: 4.4.0
+      temporal-polyfill:
+        specifier: ^1.0.9
+        version: 1.0.9
 
   packages/view:
     dependencies:
@@ -1515,10 +1521,6 @@ packages:
 
   '@poppinss/prompts@3.1.6':
     resolution: {integrity: sha512-cKHfkID6b3wl1kbHJJRC/pznQ3KnRVydyk7CE38NfTV3VS45BDYCxeZZ7bfDin71qMzITh18lKnu8iuLxBngHA==}
-
-  '@poppinss/qs@6.15.0':
-    resolution: {integrity: sha512-QzfMhxrRB5EPeGz0l8hTwKZ5dFX6ed0aETGbuD369StCO8Ad3SW4wWBYamOK5IKeM/dfOeKaCwUZPTnGcj+jKg==}
-    engines: {node: '>=0.6'}
 
   '@poppinss/qs@6.16.0':
     resolution: {integrity: sha512-5ZMH84M6vF4SQSaKbxy9rKaUwUEf6yUN4IcT7QT1xbqweH3SqB6m4dX9dzQP6qyedReRm4tM7O+BwB/wU65icA==}
@@ -3708,6 +3710,9 @@ packages:
   youch@4.1.1:
     resolution: {integrity: sha512-mxW3qiSnl+GRxXsaUMzv2Mbada1Y8CDltET9UxejDQe6DBYlSekghl5U5K0ReAikcHDi0G1vKZEmmo/NWAGKLA==}
 
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
+
   zwitch@2.0.4:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
 
@@ -3742,7 +3747,7 @@ snapshots:
       '@poppinss/macroable': 1.1.2
       '@poppinss/middleware': 3.2.7
       '@poppinss/multiparty': 3.0.1
-      '@poppinss/qs': 6.15.0
+      '@poppinss/qs': 6.16.0
       '@poppinss/utils': 7.2.0
       file-type: 22.3.0(supports-color@10.2.2)
       inflation: 2.1.0
@@ -4537,8 +4542,6 @@ snapshots:
       '@poppinss/exception': 1.2.3
       '@poppinss/object-builder': 1.1.0
       enquirer: 2.4.1
-
-  '@poppinss/qs@6.15.0': {}
 
   '@poppinss/qs@6.16.0': {}
 
@@ -6502,5 +6505,7 @@ snapshots:
       '@speed-highlight/core': 1.2.24
       cookie-es: 3.1.1
       youch-core: 0.3.3
+
+  zod@4.6.7: {}
 
   zwitch@2.0.4: {}

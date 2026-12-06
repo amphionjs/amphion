@@ -258,7 +258,7 @@ Auth.on('login', ({ user, remember }) => {
 Events: `attempting`, `validated`, `failed`, `login`, `authenticated`, `logout`, `otherDeviceLogout`, `lockout`, `registered`, `verified` and `passwordReset`. Credentials in the payloads never include the password.
 
 ::: info Different from Laravel
-These are callbacks on the auth manager, not Laravel events: the event dispatcher arrives in v0.5. Laravel's `Attempting` and `Failed` events carry the password; Amphion's never do.
+These are callbacks on the auth manager, not Laravel events: the event dispatcher arrives in v0.6. Laravel's `Attempting` and `Failed` events carry the password; Amphion's never do.
 :::
 
 ## The JWT guard

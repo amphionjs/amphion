@@ -1,6 +1,6 @@
 import { Password } from '@amphion/auth'
 import type { HttpContext } from '@amphion/http'
-import { ValidationException, vine } from '@amphion/validator'
+import { ValidationException, v } from '@amphion/validator'
 import type User from '#app/Models/User.ts'
 import { html } from '#app/Support/html.ts'
 import { field, form, page } from '#app/Support/layout.ts'
@@ -25,10 +25,10 @@ ${field(ctx, 'password_confirmation', 'Confirm password', { type: 'password', au
 
   async store(ctx: HttpContext) {
     const data = await ctx.request.validate(
-      vine.object({
-        token: vine.string(),
-        email: vine.string().email(),
-        password: vine.string().minLength(8).maxLength(255).confirmed(),
+      v.object({
+        token: v.string(),
+        email: v.string().email(),
+        password: v.string().min(8).max(255).confirmed(),
       }),
     )
     const status = await Password.reset(

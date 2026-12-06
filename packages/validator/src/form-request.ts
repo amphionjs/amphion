@@ -36,9 +36,9 @@ interface OptionalHooks {
  *   }
  *
  *   rules() {
- *     return vine.object({
- *       title: vine.string().trim().minLength(3).maxLength(120),
- *       body: vine.string().minLength(10),
+ *     return v.object({
+ *       title: v.string().min(3).max(120),
+ *       body: v.string().min(10),
  *     })
  *   }
  * }
@@ -50,10 +50,10 @@ interface OptionalHooks {
  * `rules()` (422 `E_VALIDATION_ERROR` with every message), and returns the typed output.
  *
  * Optional hooks, written without `override`: `authorize()`, `messages()` and `attributes()`
- * (custom messages and field names, for VineJS rules). Optional fields, as in Laravel: `redirect`
+ * (custom messages by rule or field and rule, such as `'title.min'`, and readable field names). Optional fields, as in Laravel: `redirect`
  * (a path) or `redirectRoute` (a route name) where a browser goes after a failed validation
- * instead of back, and `errorBag` (the bag the errors are flashed under). `rules()` may return a VineJS schema, a
- * compiled VineJS validator, or any Standard Schema validator (Zod, Valibot).
+ * instead of back, and `errorBag` (the bag the errors are flashed under). `rules()` may return an Amphion schema or
+ * any Standard Schema validator (Zod, Valibot).
  */
 export abstract class FormRequest {
   static inject: readonly [typeof HttpContext] = [HttpContext] as const

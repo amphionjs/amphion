@@ -88,20 +88,20 @@ export default class PostsController {
 
 ```ts
 // app/Http/Requests/StorePostRequest.ts
-import { FormRequest, vine } from '@amphion/validator'
+import { FormRequest, v } from '@amphion/validator'
 
 export default class StorePostRequest extends FormRequest {
   rules() {
-    return vine.object({
-      title: vine.string().trim().minLength(3).maxLength(120),
-      body: vine.string().minLength(10),
-      published_at: vine.date().optional(),
+    return v.object({
+      title: v.string().min(3).max(120).unique('posts'),
+      body: v.string().min(10),
+      published_at: v.datetime().nullable(),
     })
   }
 }
 ```
 
-Invalid input gets a 422 response with Laravel's error format.
+Laravel's rules, typed: `await request.validated()` returns `{ title: string; body: string; published_at: Temporal.Instant | null }`. Invalid input gets a 422 response with Laravel's error format and messages.
 
 ### Models
 
@@ -240,7 +240,7 @@ Every command accepts `--json`, for scripts and AI agents.
 
 ## Coming next
 
-Views and frontend integration come next (v0.4), then events, cache and queues (v0.5), and mail, notifications and storage (v0.6). This is the target design for queued jobs:
+Amphion's own validator and error page come next (v0.4), then the frontend with Inertia and React (v0.5), events, cache and queues (v0.6), and mail, notifications and storage (v0.7). This is the target design for queued jobs:
 
 ```ts
 // app/Jobs/SendWelcomeEmail.ts
@@ -296,16 +296,16 @@ my-app/
 | --- | --- | --- |
 | Core | Service container, service providers, typed config and env, request context | Available |
 | HTTP | Router with named routes, groups, resources and model binding, middleware, controllers, cookies, signed URLs, CORS, security headers | Available |
-| Validation | Form Requests powered by VineJS, Standard Schema support | Available |
+| Validation | Form Requests, Laravel's rules as typed schemas (own validator from v0.4; VineJS up to v0.3), Standard Schema support | Available |
 | CLI | Generators, `tinker`, route list, migrations, seeders | Available |
 | Database | PostgreSQL, MySQL, SQLite; query builder, transactions, migrations, seeders, pagination | Available (v0.2) |
 | ORM | Eloquent-style models, relations, eager loading, casts, scopes, soft deletes, events, factories, API resources | Available (v0.2) |
 | Security | Sessions, CSRF, hashing, auth guards, API tokens, password reset, email verification, 2FA, passkeys, social login, gates and policies, rate limiting | Available (v0.3) |
-| Frontend | Edge templates, Vite integration, Inertia adapter for Vue, React and Svelte | Planned (v0.4) |
-| Services | Events, Redis, cache, queues, scheduler, logging | Planned (v0.5) |
-| Messaging and files | Mail, notifications, file storage, HTTP client | Planned (v0.6) |
-| Realtime | Broadcasting with a Pusher-compatible WebSocket server (works with Laravel Echo) | Planned (v0.7) |
-| Testing | In-process HTTP testing, database refresh, fakes for mail, queues, events and storage | Planned (v0.7) |
+| Frontend | React pages through Inertia with server-side rendering, Vite integration, localization | Planned (v0.5) |
+| Services | Events, Redis, cache, queues, scheduler, logging | Planned (v0.6) |
+| Messaging and files | Mail, notifications, file storage, HTTP client | Planned (v0.7) |
+| Realtime | Broadcasting with a Pusher-compatible WebSocket server (works with Laravel Echo) | Planned (v0.8) |
+| Testing | In-process HTTP testing, database refresh, fakes for mail, queues, events and storage | Planned (v0.8) |
 
 ## Roadmap
 
@@ -314,14 +314,15 @@ my-app/
 | v0.1 | Core kernel, HTTP layer, CLI | Released |
 | v0.2 | Database, migrations and the ORM | Released |
 | v0.3 | Security, sessions and authentication | Released |
-| v0.4 | Views and frontend integration | Next |
-| v0.5 | Events, Redis, cache, queues, scheduler, logging | Planned |
-| v0.6 | Mail, notifications, file storage, HTTP client | Planned |
-| v0.7 | Testing toolkit, realtime, developer experience, AI tooling, Docker environment | Planned |
-| v0.8 public beta | Installer with starter kits, full documentation | Planned |
+| v0.4 | Amphion's own validator and development error page | Next |
+| v0.5 | Frontend: Inertia and React, Vite, localization | Planned |
+| v0.6 | Events, Redis, cache, queues, scheduler, logging | Planned |
+| v0.7 | Mail, notifications, file storage, HTTP client | Planned |
+| v0.8 | Testing toolkit, realtime, developer experience, AI tooling, Docker environment | Planned |
+| v0.9 public beta | Installer with starter kits, full documentation | Planned |
 | v1.0 | Stable release, after the public beta | Planned |
 
-Releases up to v0.7 are alpha: any of them may change APIs. The public beta is feature-complete for 1.0, and only fixes follow it.
+Releases up to v0.8 are alpha: any of them may change APIs. The public beta is feature-complete for 1.0, and only fixes follow it.
 
 ## Coming from Laravel
 

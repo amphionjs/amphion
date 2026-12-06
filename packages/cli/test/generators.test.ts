@@ -110,6 +110,7 @@ describe('the other generators', () => {
       'app/Http/Requests/StorePostRequest.ts',
       'extends FormRequest',
     ],
+    ['make:rule Uppercase', 'app/Rules/Uppercase.ts', 'implements ValidationRule'],
     [
       'make:exception PaymentDeclinedException',
       'app/Exceptions/PaymentDeclinedException.ts',

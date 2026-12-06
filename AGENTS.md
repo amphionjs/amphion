@@ -42,6 +42,7 @@ Run the narrowest check first (one package, one test file), then the full suite 
 1. Every package belongs to a layer in `scripts/layers.ts`: kernel → transport → data → security → presentation → services → tooling. A package depends only on packages in its own layer or a lower one, never in a cycle. `tests/repo/packages.test.ts` enforces this.
 2. Internal dependencies use `workspace:^`. Shared dev tool versions live in the `catalog:` in `pnpm-workspace.yaml`.
 3. Inside the repo, packages resolve to their TypeScript source through the `amphion-source` export condition, so tests, type checks and the playground never need a build. Published packages ship compiled `dist/`, which is what Node runs, plus `src/`, so source maps and go to definition reach the TypeScript.
+4. No dependencies from the AdonisJS ecosystem, Amphion's rival: no `@adonisjs/*`, VineJS, Youch, Edge, `@poppinss/*`, Japa or FlyDrive, not even indirectly. Study their source, but build our own or pick another library. Only `benchmarks/` may use them, as the comparison. `tests/repo/packages.test.ts` walks every package's dependency tree to enforce this.
 
 ## Hard rules for TypeScript
 

@@ -1,12 +1,12 @@
-import { FormRequest, vine } from '@amphion/validator'
+import { FormRequest, v } from '@amphion/validator'
 
 /** Validates changes to a post: every field is optional. */
 export default class UpdatePostRequest extends FormRequest {
   rules() {
-    return vine.object({
-      title: vine.string().trim().minLength(3).maxLength(120).optional(),
-      body: vine.string().minLength(10).optional(),
-      published: vine.boolean().optional(),
+    return v.object({
+      title: v.string().trim().min(3).max(120).sometimes(),
+      body: v.string().min(10).sometimes(),
+      published: v.boolean().sometimes(),
     })
   }
 }

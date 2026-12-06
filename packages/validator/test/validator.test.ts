@@ -7,8 +7,8 @@ import {
   AuthorizationException,
   FormRequest,
   ValidationException,
+  v,
   validate,
-  vine,
 } from '../src/index.ts'
 
 const json = (body: unknown, accept = 'application/json'): RequestInit => ({
@@ -34,20 +34,17 @@ function standardNumber(): StandardSchemaV1<unknown, { n: number }> {
 }
 
 describe('validate()', () => {
-  it('returns typed output for VineJS schemas and compiled validators', async () => {
-    const schema = vine.object({ email: vine.string().email(), age: vine.number().optional() })
-    const output = await validate(schema, { email: 'a@b.test', age: '42' })
+  it('returns the typed output of an Amphion schema', async () => {
+    const schema = v.object({ email: v.string().email(), age: v.integer().sometimes() })
+    const output = await validate(schema, { email: 'a@b.test', age: '42', admin: true })
     expect(output).toEqual({ email: 'a@b.test', age: 42 })
-    expectTypeOf(output).toEqualTypeOf<{ email: string; age?: number | undefined }>()
-
-    const compiled = vine.compile(vine.object({ name: vine.string() }))
-    expect(await validate(compiled, { name: 'Ann' })).toEqual({ name: 'Ann' })
+    expectTypeOf(output).toEqualTypeOf<{ email: string; age?: number }>()
   })
 
   it('collects every message by field, with dot paths', async () => {
-    const schema = vine.object({
-      title: vine.string().minLength(3),
-      items: vine.array(vine.object({ name: vine.string() })),
+    const schema = v.object({
+      title: v.string().min(3),
+      items: v.array(v.object({ name: v.string() })),
     })
     const error = await validate(schema, { title: 'x', items: [{ name: 1 }] }).catch(
       (e: unknown) => e,
@@ -57,11 +54,11 @@ describe('validate()', () => {
     expect(exception.status).toBe(422)
     expect(exception.code).toBe('E_VALIDATION_ERROR')
     expect(exception.errors).toEqual({
-      title: ['The title field must have at least 3 characters'],
-      'items.0.name': ['The name field must be a string'],
+      title: ['The title field must be at least 3 characters.'],
+      'items.0.name': ['The items.0.name field must be a string.'],
     })
     expect(exception.message).toBe(
-      'The title field must have at least 3 characters (and 1 more error)',
+      'The title field must be at least 3 characters. (and 1 more error)',
     )
   })
 
@@ -74,20 +71,41 @@ describe('validate()', () => {
     expectTypeOf(await validate(standardNumber(), { n: 2 })).toEqualTypeOf<{ n: number }>()
   })
 
+  it('is a Standard Schema validator itself', async () => {
+    const schema = v.object({ tags: v.array(v.string().max(3)) })
+    const standard = schema['~standard']
+    expect(standard.vendor).toBe('amphion')
+    expect(await standard.validate({ tags: ['a'] })).toEqual({ value: { tags: ['a'] } })
+    expect(await standard.validate({ tags: ['long'] })).toEqual({
+      issues: [
+        {
+          message: 'The tags.0 field must not be greater than 3 characters.',
+          path: ['tags', 0],
+        },
+      ],
+    })
+  })
+
   it('uses custom messages and field names', async () => {
     const error = (await validate(
-      vine.object({ published_at: vine.string() }),
-      {},
+      v.object({ published_at: v.string(), items: v.array(v.object({ qty: v.integer() })) }),
+      { items: [{ qty: 'x' }] },
       {
-        messages: { required: 'Please fill in the {{ field }}.' },
+        messages: {
+          required: 'Please fill in the {attribute}.',
+          'items.*.qty.integer': 'Bad qty.',
+        },
         attributes: { published_at: 'publish date' },
       },
     ).catch((e: unknown) => e)) as ValidationException
-    expect(error.errors).toEqual({ published_at: ['Please fill in the publish date.'] })
+    expect(error.errors).toEqual({
+      published_at: ['Please fill in the publish date.'],
+      'items.0.qty': ['Bad qty.'],
+    })
   })
 
   it('refuses values that are not schemas', async () => {
-    await expect(validate({} as never, {})).rejects.toThrow('neither a VineJS schema')
+    await expect(validate({} as never, {})).rejects.toThrow('neither an Amphion schema')
   })
 })
 
@@ -100,15 +118,15 @@ class StorePostRequest extends FormRequest {
 
   rules() {
     StorePostRequest.ruleCalls++
-    return vine.object({
-      title: vine.string().trim().minLength(3),
-      body: vine.string().minLength(10),
-      draft: vine.boolean().optional(),
+    return v.object({
+      title: v.string().min(3),
+      body: v.string().min(10),
+      draft: v.boolean().nullable().sometimes(),
     })
   }
 
   messages() {
-    return { 'title.minLength': 'The title is too short.' }
+    return { 'title.min': 'The title is too short.' }
   }
 }
 
@@ -117,7 +135,7 @@ class PostsController {
 
   async store({ response }: HttpContext, request: StorePostRequest) {
     const data = await request.validated()
-    expectTypeOf(data).toEqualTypeOf<{ title: string; body: string; draft?: boolean | undefined }>()
+    expectTypeOf(data).toEqualTypeOf<{ title: string; body: string; draft?: boolean | null }>()
     await request.validated() // memoized: rules() runs once per request
     response.status(201).json(data)
   }
@@ -132,7 +150,7 @@ describe('FormRequest', () => {
     Route.post('/posts', [PostsController, 'store'])
     Route.put('/posts/{id}', [PostsController, 'update'])
     Route.post('/inline', async ({ request }) => {
-      const data = await request.validate(vine.object({ email: vine.string().email() }))
+      const data = await request.validate(v.object({ email: v.string().email() }))
       expectTypeOf(data).toEqualTypeOf<{ email: string }>()
       return data
     })
@@ -162,7 +180,7 @@ describe('FormRequest', () => {
       message: 'The title is too short. (and 1 more error)',
       errors: {
         title: ['The title is too short.'],
-        body: ['The body field must be defined'],
+        body: ['The body field is required.'],
       },
     })
   })
@@ -179,7 +197,7 @@ describe('FormRequest', () => {
     expect(html).toContain('422 Unprocessable Entity')
     expect(html).toContain('<li><code>title</code>: The title is too short.</li>')
     // The empty field became null, so it counts as missing, as with Laravel's middleware.
-    expect(html).toContain('<li><code>body</code>: The body field must be defined</li>')
+    expect(html).toContain('<li><code>body</code>: The body field is required.</li>')
   })
 
   it('answers 403 when authorize() returns false', async () => {
@@ -208,7 +226,7 @@ describe('FormRequest', () => {
       body: 'title=Hello&body=A+long+enough+body&draft=',
     })
     expect(await response.json()).toEqual({
-      updated: { title: 'Hello', body: 'A long enough body' },
+      updated: { title: 'Hello', body: 'A long enough body', draft: null },
     })
   })
 
@@ -220,8 +238,8 @@ describe('FormRequest', () => {
     const invalid = await request('/inline', json({ email: 'nope' }))
     expect(invalid.status).toBe(422)
     expect(await invalid.json()).toEqual({
-      message: 'The email field must be a valid email address',
-      errors: { email: ['The email field must be a valid email address'] },
+      message: 'The email field must be a valid email address.',
+      errors: { email: ['The email field must be a valid email address.'] },
     })
   })
 })

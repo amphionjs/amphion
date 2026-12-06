@@ -1,10 +1,6 @@
 import { Request } from '@amphion/http'
-import {
-  type Validated,
-  type ValidationMessages,
-  type ValidationSchema,
-  validate,
-} from './validate.ts'
+import type { ValidationMessages } from './messages.ts'
+import { type Validated, type ValidationSchema, validate } from './validate.ts'
 
 declare module '@amphion/http' {
   interface Request {
@@ -13,7 +9,7 @@ declare module '@amphion/http' {
      * `$request->validate()`. Returns the typed output, or throws a 422 `ValidationException`.
      *
      * ```ts
-     * const data = await request.validate(vine.object({ email: vine.string().email() }))
+     * const data = await request.validate(v.object({ email: v.string().email() }))
      * ```
      */
     validate<S extends ValidationSchema>(

@@ -110,7 +110,7 @@ export default class {{ className }} {
 }
 `
 
-const request = `import { FormRequest, vine } from '@amphion/validator'
+const request = `import { FormRequest, v } from '@amphion/validator'
 
 export default class {{ className }} extends FormRequest {
   /** Whether the user may make this request. */
@@ -120,9 +120,19 @@ export default class {{ className }} extends FormRequest {
 
   /** The validation rules. In a controller, \`await request.validated()\` returns typed data. */
   rules() {
-    return vine.object({
+    return v.object({
       //
     })
+  }
+}
+`
+
+const rule = `import type { ValidationRule } from '@amphion/validator'
+
+export default class {{ className }} implements ValidationRule {
+  /** Calls \`fail()\` with a message when the value is invalid. May be async. */
+  validate(attribute: string, value: unknown, fail: (message: string) => void): void {
+    //
   }
 }
 `
@@ -209,6 +219,7 @@ export const STUBS: Readonly<Record<string, string>> = {
   'controller.invokable': controllerInvokable,
   middleware,
   request,
+  rule,
   exception,
   command,
   provider,

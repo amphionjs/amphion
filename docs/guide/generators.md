@@ -15,6 +15,7 @@ Controller [app/Http/Controllers/PostsController.ts] created successfully.
 | `make:controller Posts` | `app/Http/Controllers/PostsController.ts` | `-r, --resource` (seven actions), `--api` (five actions), `-i, --invokable` (`handle()`) |
 | `make:middleware EnsureTokenIsValid` | `app/Http/Middleware/EnsureTokenIsValid.ts` | |
 | `make:request StorePostRequest` | `app/Http/Requests/StorePostRequest.ts` (a [Form Request](./validation)) | |
+| `make:rule Uppercase` | `app/Rules/Uppercase.ts` (a [validation rule](./validation#custom-rules)) | |
 | `make:exception PaymentDeclined` | `app/Exceptions/PaymentDeclined.ts`, with the code `E_PAYMENT_DECLINED` | |
 | `make:command SendEmails` | `app/Console/Commands/SendEmails.ts`, named `app:send-emails` | `--command=mail:send` |
 | `make:provider RiakServiceProvider` | `app/Providers/RiakServiceProvider.ts`, added to `bootstrap/providers.ts` | |
@@ -59,8 +60,8 @@ Each package adds the generators for its own classes:
 - `make:policy` (with `--model`) comes with `@amphion/authorization` ([policies](./authorization#policies)).
 
 `stub:publish` copies their stubs too. Planned, with the packages that need them:
-- `make:event`, `make:listener` and `make:job` in v0.5, with events and queues;
-- `make:mail` and `make:notification` in v0.6, with mail and notifications.
+- `make:event`, `make:listener` and `make:job` in v0.6, with events and queues;
+- `make:mail` and `make:notification` in v0.7, with mail and notifications.
 
 ## Errors
 

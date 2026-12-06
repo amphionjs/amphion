@@ -6,7 +6,7 @@ Amphion is secure by default: every protection below is on in a new app, and tur
 
 | Default | What it does | Tests |
 | --- | --- | --- |
-| Escaped output | Values put into pages are HTML-escaped (the playground's `html` helper now; Edge views from v0.4) | `secure-defaults.test.ts` "escapes what users typed" |
+| Escaped output | Values put into pages are HTML-escaped (the playground's `html` helper now; React pages through Inertia from v0.5) | `secure-defaults.test.ts` "escapes what users typed" |
 | Hidden secrets | `Authenticatable` hides `password` and `remember_token` from JSON; API tokens hide their hash | `secure-defaults.test.ts`, `packages/auth/test/token-guards.test.ts` |
 | Hashed passwords | argon2id, salted, with Laravel's costs; outdated hashes are replaced at login | `packages/hash/test/hash.test.ts`, `secure-defaults.test.ts` |
 | CSRF protection | Every web route refuses a `POST`, `PUT`, `PATCH` or `DELETE` without the session's token, or marked cross-site by the browser ([CSRF](./csrf)) | `packages/session/test/http.test.ts`, `secure-defaults.test.ts` |

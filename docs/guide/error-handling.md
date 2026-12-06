@@ -11,7 +11,14 @@ When a route or middleware throws, the exception handler turns the error into a 
 
 ### The development error page
 
-With `app.debug` set to `true` outside `production`, a 500 in the browser shows [Youch](https://github.com/poppinss/youch)'s page: the error, its stack with source code around each frame, and the request. JSON clients get the message, the exception name and the stack.
+With `app.debug` set to `true` outside `production`, a 500 in the browser shows Amphion's error page:
+- the error's class, message and code, and the fix hint of Amphion's errors;
+- the stack, with the source code around each frame of your app (framework and Node frames are folded away), and each `cause`;
+- the request: method, URL, route, route parameters, query and headers;
+- the environment, Node and Amphion versions;
+- a **Copy as Markdown** button, to paste the error into an issue or an AI agent.
+
+JSON clients get the message, the exception name and the stack.
 
 ```ts
 // config/app.ts
@@ -25,9 +32,9 @@ export default defineConfig({
 
 `app.debug` is ignored in `production`, so a debug flag left on cannot expose stack traces there.
 
-- **Secrets.** Request headers whose names look secret (`Authorization`, `Cookie`, anything with `key`, `token`, `secret`, `password`, `session` and similar) are shown as `[redacted]` on the page.
-- **CSP.** The page runs under a Content Security Policy with a per-response nonce, so only its own scripts and styles load.
-- **Loading.** Youch loads only when a debug page is rendered.
+- **Secrets.** Headers, query parameters and route parameters whose names look secret (`Authorization`, `Cookie`, anything with `key`, `token`, `secret`, `password`, `session` and similar) are shown as `[redacted]` on the page and in the Markdown.
+- **CSP.** The page runs under a Content Security Policy with a per-response nonce, so only its own script and styles load. It has no inline event handlers.
+- **No dependency.** The page is Amphion's own code.
 
 ## Reporting
 

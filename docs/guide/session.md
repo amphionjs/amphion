@@ -56,7 +56,7 @@ The session cookie holds only the session id, encrypted with the app key, so it 
 - **`cookie`**: the data is encrypted into a second cookie, so nothing is stored on the server. It must stay under about 4 KB (`E_SESSION_TOO_LARGE` otherwise). The data carries its own expiry, `lifetime` after the last request, but until then the server cannot end a session: someone who kept a copy of the cookie can replay it, even after a logout. Use it only for small, low-risk data.
 - **`memory`**: in the process's memory, for tests. Sessions are lost on restart and not shared between processes.
 
-Redis arrives with the cache in v0.5. Add your own driver with `SessionManager.extend(name, (ctx, manager) => handler)`, where the handler implements `SessionHandler`.
+Redis arrives with the cache in v0.6. Add your own driver with `SessionManager.extend(name, (ctx, manager) => handler)`, where the handler implements `SessionHandler`.
 
 ## Using the session
 

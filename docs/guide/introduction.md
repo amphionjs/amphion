@@ -18,11 +18,12 @@ Amphion is in early development. v0.3 covers the core kernel, the HTTP layer, th
 | v0.1 | Core kernel, HTTP layer, CLI | Released |
 | v0.2 | Database, migrations and the ORM | Released |
 | v0.3 | Security, sessions and authentication | Released |
-| v0.4 | Views and frontend integration | Next |
-| v0.5 | Events, Redis, cache, queues, scheduler, logging | Planned |
-| v0.6 | Mail, notifications, file storage, HTTP client | Planned |
-| v0.7 | Testing toolkit, realtime, developer experience, AI tooling, Docker environment | Planned |
-| v0.8 public beta | Installer with starter kits, full documentation | Planned |
+| v0.4 | Amphion's own validator and development error page | Next |
+| v0.5 | Frontend: Inertia and React, Vite, localization | Planned |
+| v0.6 | Events, Redis, cache, queues, scheduler, logging | Planned |
+| v0.7 | Mail, notifications, file storage, HTTP client | Planned |
+| v0.8 | Testing toolkit, realtime, developer experience, AI tooling, Docker environment | Planned |
+| v0.9 public beta | Installer with starter kits, full documentation | Planned |
 | v1.0 | Stable release, after the public beta | Planned |
 
-Releases up to v0.7 are alpha: any of them may change APIs. The public beta is feature-complete for 1.0, and only fixes follow it.
+Releases up to v0.8 are alpha: any of them may change APIs. The public beta is feature-complete for 1.0, and only fixes follow it.

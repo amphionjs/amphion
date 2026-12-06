@@ -1,12 +1,12 @@
-import { FormRequest, vine } from '@amphion/validator'
+import { FormRequest, v } from '@amphion/validator'
 
 /** Validates a new post. */
 export default class StorePostRequest extends FormRequest {
   rules() {
-    return vine.object({
-      title: vine.string().trim().minLength(3).maxLength(120),
-      body: vine.string().minLength(10),
-      published: vine.boolean().optional(),
+    return v.object({
+      title: v.string().trim().min(3).max(120),
+      body: v.string().min(10),
+      published: v.boolean().sometimes(),
     })
   }
 }

@@ -1,5 +1,5 @@
 import type { HttpContext } from '@amphion/http'
-import { ValidationException, vine } from '@amphion/validator'
+import { ValidationException, v } from '@amphion/validator'
 import User from '#app/Models/User.ts'
 
 /**
@@ -10,10 +10,10 @@ import User from '#app/Models/User.ts'
 export default class TokensController {
   async store({ auth, request, response }: HttpContext) {
     const { email, password, device_name } = await request.validate(
-      vine.object({
-        email: vine.string().email(),
-        password: vine.string(),
-        device_name: vine.string().maxLength(255),
+      v.object({
+        email: v.string().email(),
+        password: v.string(),
+        device_name: v.string().max(255),
       }),
     )
     if (!(await auth.guard('web').validate({ email, password }))) {

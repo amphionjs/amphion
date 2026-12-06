@@ -34,10 +34,10 @@ export default class extends Migration {
 ```ts
 import { Password } from '@amphion/auth'
 import { Route } from '@amphion/http'
-import { vine } from '@amphion/validator'
+import { v } from '@amphion/validator'
 
 Route.post('/forgot-password', async ({ request, response }) => {
-  const { email } = await request.validate(vine.object({ email: vine.string().email() }))
+  const { email } = await request.validate(v.object({ email: v.string().email() }))
   await Password.sendResetLink({ email: email.toLowerCase() })
   return response.redirect().back().with('status', 'If that email has an account, we have sent it a password reset link.')
 }).middleware('throttle:6,1')
@@ -56,7 +56,7 @@ Laravel's starter kits tell the visitor when an email has no account. The exampl
 
 The link goes through `user.sendPasswordResetNotification(token)`. It points to the `password.reset` route with the token and the email, `/reset-password/{token}?email=...`, on **`app.url`**. Set `APP_URL`: a link built from the request would use the `Host` header the client sent, so an attacker could have a victim's token sent to their own domain. In production, Amphion refuses to build the link without `app.url`.
 
-::: warning Until mail arrives (v0.6)
+::: warning Until mail arrives (v0.7)
 With `APP_DEBUG=true`, outside production, the default `sendPasswordResetNotification()` writes the link to stderr, so you can open it during development (like Laravel's `log` mailer). Otherwise it throws `E_LINK_DELIVERY_NOT_CONFIGURED`, because a link carries a secret token that must not end up in logs. Override the method in your User model to send the link your way, with `passwordResetUrl()`:
 
 <!-- fragment -->
@@ -72,17 +72,17 @@ async sendPasswordResetNotification(token: string) {
 ```ts
 import { Password } from '@amphion/auth'
 import { Route } from '@amphion/http'
-import { ValidationException, vine } from '@amphion/validator'
+import { ValidationException, v } from '@amphion/validator'
 import type User from '#app/Models/User.ts'
 
 Route.get('/reset-password/{token}', () => 'the form: token, email, password, password_confirmation').name('password.reset')
 
 Route.post('/reset-password', async ({ request, response }) => {
   const data = await request.validate(
-    vine.object({
-      token: vine.string(),
-      email: vine.string().email(),
-      password: vine.string().minLength(8).confirmed(),
+    v.object({
+      token: v.string(),
+      email: v.string().email(),
+      password: v.string().min(8).confirmed(),
     }),
   )
   const status = await Password.reset(

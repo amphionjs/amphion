@@ -2,7 +2,7 @@
   "name": "@amphion/view",
   "version": "0.0.0",
   "private": true,
-  "description": "View manager with Edge templates, view composers and shared data. Part of the Amphion framework for Node.js.",
+  "description": "Reserved for Amphion's own view engine, with view composers and shared data. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": false,
   "exports": {

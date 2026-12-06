@@ -1,5 +1,5 @@
 import type { HttpContext } from '@amphion/http'
-import { ValidationException, vine } from '@amphion/validator'
+import { ValidationException, v } from '@amphion/validator'
 import type User from '#app/Models/User.ts'
 import { html } from '#app/Support/html.ts'
 import { field, form, page } from '#app/Support/layout.ts'
@@ -16,7 +16,7 @@ ${form('/confirm-password', html`${field(ctx, 'password', 'Password', { type: 'p
   }
 
   async store(ctx: HttpContext) {
-    const { password } = await ctx.request.validate(vine.object({ password: vine.string() }))
+    const { password } = await ctx.request.validate(v.object({ password: v.string() }))
     const user = (await ctx.auth.user()) as User
     if (!(await ctx.auth.validate({ email: user.email, password }))) {
       throw new ValidationException({ password: ['The provided password is incorrect.'] })

@@ -56,13 +56,13 @@ A mobile app usually trades the user's email and password for a token, as in San
 
 ```ts
 import { Route } from '@amphion/http'
-import { ValidationException, vine } from '@amphion/validator'
+import { ValidationException, v } from '@amphion/validator'
 import '@amphion/auth'
 import User from '#app/Models/User.ts'
 
 Route.post('/tokens', async ({ auth, request }) => {
   const { email, password, device_name } = await request.validate(
-    vine.object({ email: vine.string().email(), password: vine.string(), device_name: vine.string() }),
+    v.object({ email: v.string().email(), password: v.string(), device_name: v.string() }),
   )
   if (!(await auth.guard('web').validate({ email, password }))) {
     throw new ValidationException({ email: ['The provided credentials are incorrect.'] })

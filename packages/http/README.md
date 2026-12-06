@@ -24,7 +24,7 @@ See the guide: [routing](https://github.com/amphionjs/amphion/blob/master/docs/g
 
 ## Dependencies
 
-Parsers are bought, not written: [find-my-way](https://github.com/delvedor/find-my-way) (route matching), [qs](https://github.com/ljharb/qs) (nested fields), [@fastify/busboy](https://github.com/fastify/busboy) (multipart), [secure-json-parse](https://github.com/fastify/secure-json-parse) (JSON without prototype poisoning), [negotiator](https://github.com/jshttp/negotiator) (content negotiation), [mime-types](https://github.com/jshttp/mime-types) and [cookie](https://github.com/jshttp/cookie). [Youch](https://github.com/poppinss/youch) draws the development error page and is loaded only when one is shown.
+Parsers are bought, not written: [find-my-way](https://github.com/delvedor/find-my-way) (route matching), [qs](https://github.com/ljharb/qs) (nested fields), [@fastify/busboy](https://github.com/fastify/busboy) (multipart), [secure-json-parse](https://github.com/fastify/secure-json-parse) (JSON without prototype poisoning), [negotiator](https://github.com/jshttp/negotiator) (content negotiation), [mime-types](https://github.com/jshttp/mime-types) and [cookie](https://github.com/jshttp/cookie). The development error page is Amphion's own.
 
 ## License
 

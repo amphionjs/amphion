@@ -136,7 +136,7 @@ describe('withExceptions()', () => {
 })
 
 describe('error pages', () => {
-  it('shows Youch with app.debug outside production, under a nonce CSP and without secrets', async () => {
+  it("shows Amphion's error page with app.debug outside production, under a nonce CSP and without secrets", async () => {
     const { request } = await serve({
       environment: 'local',
       config: { app: { debug: true } },
@@ -149,7 +149,7 @@ describe('error pages', () => {
     // appear in it whatever the redaction does.
     const token = ['top', 'secret', 'token'].join('-')
     const cookie = ['secret', 'cookie'].join('-')
-    const response = await request('/fail', {
+    const response = await request(`/fail?api_token=${token}&page=2`, {
       headers: { authorization: `Bearer ${token}`, cookie: `session=${cookie}` },
     })
     const html = await response.text()
@@ -166,6 +166,14 @@ describe('error pages', () => {
     const tags = [...html.matchAll(/<(script|style)\b[^>]*>/g)].map((match) => match[0])
     expect(tags.length).toBeGreaterThan(0)
     for (const tag of tags) expect(tag).toContain(`nonce="${nonce}"`)
+    expect(csp).not.toContain('unsafe')
+    expect(html).not.toMatch(/\son[a-z]+=/)
+    // The source around the throw, from this test file, with the line marked.
+    expect(html).toContain('exceptions.test.ts')
+    expect(html).toContain('<span class="hit">')
+    expect(html).toContain('throw new TypeError(&#39;&lt;b&gt;details&lt;/b&gt;&#39;)')
+    expect(html).toContain('Copy as Markdown')
+    expect(html).toContain('page=2')
 
     const debugJson = (await (await request('/fail', json)).json()) as Record<string, unknown>
     expect(debugJson).toMatchObject({ message: '<b>details</b>', exception: 'TypeError' })

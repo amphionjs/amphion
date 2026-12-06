@@ -2,8 +2,8 @@
  * Repository conventions. These checks keep every package in packages/ consistent and enforce
  * the layer rule: a package depends only on packages in its own layer or a lower one.
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
+import { dirname, join, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { layerRank, PACKAGE_LAYERS } from '../../scripts/layers.ts'
 
@@ -191,5 +191,84 @@ describe('release order', () => {
       .filter((file) => file.endsWith('.md') && file !== 'README.md')
       .filter((file) => /^["']?@amphion\//m.test(readFileSync(join(changesetDir, file), 'utf8')))
     expect(pending, `unreleased dependencies: ${blocked.join(', ')}`).toEqual([])
+  })
+})
+
+/**
+ * AdonisJS is Amphion's rival, so no package may depend on a library from its ecosystem, even
+ * indirectly (decided 6 December 2026; plan §9a). `benchmarks/` may still use them, as the
+ * comparison. Extend the list when its authors publish under a new name.
+ */
+const RIVAL =
+  /^(@adonisjs\/|@vinejs\/|@poppinss\/|@japa\/|@julr\/|@boringnode\/|@tuyau\/|@bentocache\/|edge\.js$|edge-(error|lexer|parser|supercharged|stacks)$|youch(-|$)|flydrive$|bentocache$|tuyau$)/
+
+/** Where Node would find package `name` from `from`, or undefined. */
+function findPackage(from: string, name: string): string | undefined {
+  let dir = from
+  for (;;) {
+    if (!dir.endsWith(`${sep}node_modules`)) {
+      const candidate = join(dir, 'node_modules', name)
+      if (existsSync(join(candidate, 'package.json'))) return realpathSync(candidate)
+    }
+    const parent = dirname(dir)
+    if (parent === dir) return undefined
+    dir = parent
+  }
+}
+
+/** Every package `dir` needs at run time (dependencies, optional and peer), with the path to it. */
+function runtimeTree(
+  dir: string,
+  seen = new Map<string, string>(),
+  trail = '',
+): Map<string, string> {
+  const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as Manifest
+  const deps = {
+    ...manifest.dependencies,
+    ...manifest.optionalDependencies,
+    ...manifest.peerDependencies,
+  }
+  for (const name of Object.keys(deps)) {
+    const path = `${trail}${trail ? ' > ' : ''}${name}`
+    const found = findPackage(dir, name)
+    if (found === undefined || seen.has(found)) continue
+    seen.set(found, path)
+    runtimeTree(found, seen, path)
+  }
+  return seen
+}
+
+describe('no rival dependencies', () => {
+  it('keeps the AdonisJS ecosystem out of every package and the app template', () => {
+    const offending: string[] = []
+    for (const folder of folders) {
+      for (const path of runtimeTree(join(packagesDir, folder)).values()) {
+        if (path.split(' > ').some((name) => RIVAL.test(name))) offending.push(`${folder}: ${path}`)
+      }
+    }
+    const template = join(packagesDir, 'create-amphion', 'template', 'package.json')
+    const templateDeps = JSON.parse(readFileSync(template, 'utf8')) as Manifest
+    for (const name of Object.keys({
+      ...templateDeps.dependencies,
+      ...templateDeps.devDependencies,
+    })) {
+      if (RIVAL.test(name)) offending.push(`create-amphion template: ${name}`)
+    }
+    expect(offending).toEqual([])
+  })
+
+  it('recognises the rival packages', () => {
+    for (const name of [
+      '@vinejs/vine',
+      'youch',
+      'youch-core',
+      '@poppinss/utils',
+      'edge.js',
+      '@adonisjs/core',
+    ]) {
+      expect(RIVAL.test(name), name).toBe(true)
+    }
+    for (const name of ['edge-runtime', 'vite', 'zod', 'knex'])
+      expect(RIVAL.test(name), name).toBe(false)
   })
 })

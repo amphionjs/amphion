@@ -1,6 +1,6 @@
 import { EncryptionServiceProvider, generateKey } from '@amphion/encryption'
 import type { Router } from '@amphion/http'
-import { FormRequest, vine } from '@amphion/validator'
+import { FormRequest, v } from '@amphion/validator'
 import { describe, expect, it } from 'vitest'
 import { serve } from '../../http/test/helpers.ts'
 import {
@@ -23,7 +23,7 @@ class SubscribeRequest extends FormRequest {
   redirect = '/newsletter'
   errorBag = 'newsletter'
   rules() {
-    return vine.object({ email: vine.string().email() })
+    return v.object({ email: v.string().email() })
   }
 }
 
@@ -54,9 +54,9 @@ function routes(router: Router): void {
   router.get('/newsletter', ({ session }) => ({ errors: session.errors('newsletter').messages() }))
   router.post('/register', async ({ request }) => {
     await request.validate(
-      vine.object({
-        email: vine.string().email(),
-        password: vine.string().minLength(8),
+      v.object({
+        email: v.string().email(),
+        password: v.string().min(8),
       }),
     )
     return { ok: true }

@@ -179,10 +179,10 @@ describe('posts API', () => {
     })
     expect(response.status).toBe(422)
     expect(await response.json()).toEqual({
-      message: 'The title field must have at least 3 characters (and 1 more error)',
+      message: 'The title field must be at least 3 characters. (and 1 more error)',
       errors: {
-        title: ['The title field must have at least 3 characters'],
-        body: ['The body field must be defined'],
+        title: ['The title field must be at least 3 characters.'],
+        body: ['The body field is required.'],
       },
     })
   })

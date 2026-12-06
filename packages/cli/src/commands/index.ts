@@ -14,6 +14,7 @@ export const builtInCommands: readonly CommandEntry[] = [
   () => import('./make-middleware.ts'),
   () => import('./make-provider.ts'),
   () => import('./make-request.ts'),
+  () => import('./make-rule.ts'),
   () => import('./make-test.ts'),
   () => import('./serve.ts'),
   () => import('./stub-publish.ts'),
