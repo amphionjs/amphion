@@ -27,7 +27,7 @@
     "@amphion/cli": "workspace:^",
     "@amphion/core": "workspace:^",
     "@amphion/encryption": "workspace:^",
-    "@fastify/busboy": "^3.2.6",
+    "@fastify/busboy": "^3.2.7",
     "cookie": "^2.0.2",
     "find-my-way": "^9.10.2",
     "mime-types": "^3.0.2",
