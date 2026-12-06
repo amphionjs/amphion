@@ -10,6 +10,10 @@ import { dialects, useDatabase } from './dialects.ts'
 
 const fixtureApp = join(import.meta.dirname, 'fixtures', 'app')
 
+// The migration lock is per server, not per test schema, so these tests wait while other files
+// migrate (PostgreSQL retries every 250 ms). A slow CI runner took longer than the default 5 s.
+const locked = { timeout: 30_000 }
+
 describe.each(dialects())('migrations on $name', (dialect) => {
   const db = useDatabase(dialect, { basePath: fixtureApp })
 
@@ -18,7 +22,7 @@ describe.each(dialects())('migrations on $name', (dialect) => {
     return { ...result, json: () => JSON.parse(result.output) as Record<string, unknown> }
   }
 
-  it('runs, reports, rolls back and refreshes migrations', async () => {
+  it('runs, reports, rolls back and refreshes migrations', locked, async () => {
     await lyre('db:wipe')
     const status = await lyre('migrate:status --json')
     expect(status.json()).toEqual({
@@ -77,7 +81,7 @@ describe.each(dialects())('migrations on $name', (dialect) => {
     expect(await Schema.hasTable('migrations')).toBe(true)
   })
 
-  it('lets two migrate runs at once take turns (the migration lock)', async () => {
+  it('lets two migrate runs at once take turns (the migration lock)', locked, async () => {
     await lyre('db:wipe')
     const migrator = db.app.make(Migrator)
     // Two migrators stand for two deploys: only the database lock keeps them apart (SQLite,
