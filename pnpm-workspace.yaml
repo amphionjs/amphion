@@ -13,7 +13,7 @@ catalog:
   '@types/node': ^24.19.4
   autocannon: 9.0.0
   mitata: 1.0.34
-  turbo: 2.11.13
+  turbo: 2.11.17
   typescript: 7.0.2
   vite: 8.4.4
   vitepress: 1.6.4
