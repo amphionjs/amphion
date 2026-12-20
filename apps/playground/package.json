@@ -11,10 +11,11 @@
     "#routes/*": "./routes/*"
   },
   "scripts": {
-    "dev": "node --watch --conditions=amphion-source server.ts",
+    "dev": "node --conditions=amphion-source lyre.ts serve",
     "start": "node server.ts",
+    "build": "NODE_OPTIONS=--conditions=amphion-source vite build --configLoader native && NODE_OPTIONS=--conditions=amphion-source vite build --ssr --configLoader native",
     "smoke": "node --conditions=amphion-source smoke.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p resources/js",
     "lyre": "node --conditions=amphion-source lyre.ts"
   },
   "dependencies": {
@@ -26,18 +27,28 @@
     "@amphion/encryption": "workspace:^",
     "@amphion/hash": "workspace:^",
     "@amphion/http": "workspace:^",
+    "@amphion/inertia": "workspace:^",
     "@amphion/orm": "workspace:^",
     "@amphion/session": "workspace:^",
     "@amphion/socialite": "workspace:^",
+    "@amphion/translation": "workspace:^",
     "@amphion/validator": "workspace:^",
+    "@amphion/vite": "workspace:^",
+    "@inertiajs/react": "^3.12.0",
     "@simplewebauthn/browser": "^14.0.0",
-    "@simplewebauthn/server": "^14.1.0"
+    "@simplewebauthn/server": "^14.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "engines": {
     "node": ">=24"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
-    "otpauth": "^9.6.0"
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "otpauth": "^9.6.0",
+    "vite": "catalog:"
   }
 }

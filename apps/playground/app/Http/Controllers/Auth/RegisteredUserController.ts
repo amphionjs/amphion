@@ -1,26 +1,13 @@
 import { AuthManager } from '@amphion/auth'
 import type { HttpContext } from '@amphion/http'
+import { inertia } from '@amphion/inertia'
 import { v } from '@amphion/validator'
 import User from '#app/Models/User.ts'
-import { html } from '#app/Support/html.ts'
-import { field, form, page } from '#app/Support/layout.ts'
 
 /** Registration, like Laravel Breeze's RegisteredUserController. */
 export default class RegisteredUserController {
-  async create(ctx: HttpContext) {
-    return page(
-      ctx,
-      'Register',
-      form(
-        '/register',
-        html`${field(ctx, 'name', 'Name', { autocomplete: 'name' })}
-${field(ctx, 'email', 'Email', { type: 'email', autocomplete: 'username' })}
-${field(ctx, 'password', 'Password', { type: 'password', autocomplete: 'new-password' })}
-${field(ctx, 'password_confirmation', 'Confirm password', { type: 'password', autocomplete: 'new-password' })}
-<button>Register</button>
-<p class="muted">Already registered? <a href="/login">Log in</a></p>`,
-      ),
-    )
+  create() {
+    return inertia('Auth/Register')
   }
 
   async store(ctx: HttpContext) {

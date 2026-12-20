@@ -1,0 +1,7 @@
+{
+  "required": "{attribute} muss ausgefüllt werden.",
+  "min": { "string": "{attribute} muss mindestens {min} Zeichen lang sein." },
+  "in": "Der gewählte Wert für {attribute} ist ungültig.",
+  "custom": { "email": { "email": "Bitte gib eine gültige E-Mail-Adresse ein." } },
+  "attributes": { "email": "E-Mail-Adresse", "items.*.name": "Artikelname" }
+}

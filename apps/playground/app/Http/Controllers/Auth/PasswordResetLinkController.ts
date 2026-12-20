@@ -1,18 +1,13 @@
 import { Password } from '@amphion/auth'
 import type { HttpContext } from '@amphion/http'
+import { inertia } from '@amphion/inertia'
+import { __ } from '@amphion/translation'
 import { v } from '@amphion/validator'
-import { html } from '#app/Support/html.ts'
-import { field, form, page } from '#app/Support/layout.ts'
 
 /** Asking for a password reset link, like Laravel Breeze's PasswordResetLinkController. */
 export default class PasswordResetLinkController {
-  async create(ctx: HttpContext) {
-    return page(
-      ctx,
-      'Forgot your password?',
-      html`<p>Tell us your email and we will send you a link to choose a new password.</p>
-${form('/forgot-password', html`${field(ctx, 'email', 'Email', { type: 'email', autocomplete: 'username' })}<button>Email the link</button>`)}`,
-    )
+  create() {
+    return inertia('Auth/ForgotPassword')
   }
 
   async store(ctx: HttpContext) {
@@ -22,6 +17,6 @@ ${form('/forgot-password', html`${field(ctx, 'email', 'Email', { type: 'email', 
     return ctx.response
       .redirect()
       .back()
-      .with('status', 'If that email has an account, we have sent it a password reset link.')
+      .with('status', __('If that email has an account, we have sent it a password reset link.'))
   }
 }

@@ -21,6 +21,9 @@ export default Env.create(new URL('..', import.meta.url), {
   SESSION_DRIVER: Env.enum(['database', 'cookie', 'memory'] as const).default('database'),
   SESSION_LIFETIME: Env.string().default('120m'),
 
+  // Rendering pages on the server (config/inertia.ts), from the SSR build when there is one.
+  INERTIA_SSR: Env.boolean().default(true),
+
   // Logging in with GitHub (config/services.ts). Optional: the button shows once both are set.
   GITHUB_CLIENT_ID: Env.string().optional(),
   GITHUB_CLIENT_SECRET: Env.string().optional(),

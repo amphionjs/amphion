@@ -1,0 +1,13 @@
+{
+  "The given data was invalid.": "Die angegebenen Daten sind ungültig.",
+  "(and {count} more error)": "(und {count} weiterer Fehler)",
+  "(and {count} more errors)": "(und {count} weitere Fehler)",
+  "Your email is verified.": "Deine E-Mail-Adresse ist bestätigt.",
+  "A new verification link has been sent.": "Ein neuer Bestätigungslink wurde verschickt.",
+  "If that email has an account, we have sent it a password reset link.": "Wenn es zu dieser E-Mail-Adresse ein Konto gibt, haben wir einen Link zum Zurücksetzen des Passworts geschickt.",
+  "The provided two factor authentication code was invalid.": "Der angegebene Zwei-Faktor-Code ist ungültig.",
+  "Two-factor authentication is on.": "Die Zwei-Faktor-Authentifizierung ist eingeschaltet.",
+  "Two-factor authentication is off.": "Die Zwei-Faktor-Authentifizierung ist ausgeschaltet.",
+  "The passkey was removed.": "Der Passkey wurde entfernt.",
+  "The counter was reset.": "Der Zähler wurde zurückgesetzt."
+}

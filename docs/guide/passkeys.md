@@ -105,4 +105,4 @@ By default the name is `app.name`, and the id and origin come from `app.url`. Wi
 Laravel has no first-party passkeys. Amphion follows the usual WebAuthn shape: discoverable credentials, `attestation: 'none'`, and user verification required.
 :::
 
-The playground's login and security pages show the full flow, including the browser script (`resources/assets/passkeys.js`).
+The playground's login and security pages show the full flow, including the browser code (`resources/js/passkeys.ts`).

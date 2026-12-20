@@ -1,0 +1,55 @@
+{
+  "accepted": "{attribute} muss akzeptiert werden.",
+  "after": "{attribute} muss ein Datum nach {date} sein.",
+  "alpha": "{attribute} darf nur Buchstaben enthalten.",
+  "alpha_dash": "{attribute} darf nur Buchstaben, Ziffern, Binde- und Unterstriche enthalten.",
+  "alpha_num": "{attribute} darf nur Buchstaben und Ziffern enthalten.",
+  "array": "{attribute} muss eine Liste sein.",
+  "before": "{attribute} muss ein Datum vor {date} sein.",
+  "between": {
+    "array": "{attribute} muss zwischen {min} und {max} Elemente haben.",
+    "file": "{attribute} muss zwischen {min} und {max} Kilobyte groß sein.",
+    "numeric": "{attribute} muss zwischen {min} und {max} liegen.",
+    "string": "{attribute} muss zwischen {min} und {max} Zeichen lang sein."
+  },
+  "boolean": "{attribute} muss wahr oder falsch sein.",
+  "confirmed": "Die Bestätigung von {attribute} stimmt nicht überein.",
+  "date": "{attribute} muss ein gültiges Datum sein.",
+  "email": "{attribute} muss eine gültige E-Mail-Adresse sein.",
+  "exists": "Der gewählte Wert für {attribute} ist ungültig.",
+  "file": "{attribute} muss eine Datei sein.",
+  "in": "Der gewählte Wert für {attribute} ist ungültig.",
+  "integer": "{attribute} muss eine ganze Zahl sein.",
+  "max": {
+    "array": "{attribute} darf höchstens {max} Elemente haben.",
+    "file": "{attribute} darf höchstens {max} Kilobyte groß sein.",
+    "numeric": "{attribute} darf höchstens {max} sein.",
+    "string": "{attribute} darf höchstens {max} Zeichen lang sein."
+  },
+  "min": {
+    "array": "{attribute} muss mindestens {min} Elemente haben.",
+    "file": "{attribute} muss mindestens {min} Kilobyte groß sein.",
+    "numeric": "{attribute} muss mindestens {min} sein.",
+    "string": "{attribute} muss mindestens {min} Zeichen lang sein."
+  },
+  "numeric": "{attribute} muss eine Zahl sein.",
+  "regex": "Das Format von {attribute} ist ungültig.",
+  "required": "{attribute} muss ausgefüllt werden.",
+  "same": "{attribute} und {other} müssen übereinstimmen.",
+  "string": "{attribute} muss ein Text sein.",
+  "unique": "{attribute} ist bereits vergeben.",
+  "url": "{attribute} muss eine gültige URL sein.",
+  "uuid": "{attribute} muss eine gültige UUID sein.",
+  "custom": {},
+  "attributes": {
+    "name": "Name",
+    "email": "E-Mail-Adresse",
+    "password": "Passwort",
+    "password_confirmation": "Passwortbestätigung",
+    "code": "Code",
+    "recovery_code": "Wiederherstellungscode",
+    "token": "Token",
+    "title": "Titel",
+    "body": "Text"
+  }
+}

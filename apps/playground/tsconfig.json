@@ -10,6 +10,7 @@
     "isolatedDeclarations": false
   },
   "include": ["**/*.ts"],
-  // Scratch apps made by tests/lyre.test.ts type-check on their own.
-  "exclude": ["node_modules", ".lyre-tmp"]
+  // Scratch apps made by tests/lyre.test.ts type-check on their own; the browser code in
+  // resources/js has its own tsconfig (bundled by Vite, so bundler resolution and the DOM).
+  "exclude": ["node_modules", ".lyre-tmp", "public", "bootstrap/ssr", "resources/js"]
 }

@@ -9,6 +9,7 @@ import { spawn } from 'node:child_process'
 import { ConfigRepository, config } from '@amphion/core'
 import { Encrypter, generateKey, MessageVerifier } from '@amphion/encryption'
 import { route } from '@amphion/http'
+import { Vite } from '@amphion/vite'
 import Greeter from '#app/Services/Greeter.ts'
 import app from '#bootstrap/app.ts'
 import { createPlaygroundServer } from './server.ts'
@@ -21,6 +22,9 @@ process.env.SESSION_DRIVER ??= 'cookie'
 
 // 1. Boot, serve the routes, shut down.
 const server = await createPlaygroundServer()
+// CI runs this without a Vite build: pages are served without their scripts (the greeting is
+// still in the page's props). tests/frontend.test.ts builds and checks the real pages.
+app.make(Vite).withoutVite()
 const { port } = await server.listen(0, '127.0.0.1')
 const base = `http://127.0.0.1:${port}`
 

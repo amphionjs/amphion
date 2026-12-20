@@ -5,6 +5,7 @@ import type { Application } from '@amphion/core'
 import { DB, Migrator } from '@amphion/database'
 import { generateKey } from '@amphion/encryption'
 import { HttpServer } from '@amphion/http'
+import { Vite } from '@amphion/vite'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 let app: Application
@@ -16,6 +17,7 @@ const saved = {
   DB_CONNECTION: process.env.DB_CONNECTION,
   DB_DATABASE: process.env.DB_DATABASE,
   SESSION_DRIVER: process.env.SESSION_DRIVER,
+  INERTIA_SSR: process.env.INERTIA_SSR,
 }
 
 beforeAll(async () => {
@@ -26,8 +28,12 @@ beforeAll(async () => {
   process.env.DB_CONNECTION = 'sqlite'
   process.env.DB_DATABASE = ':memory:'
   process.env.SESSION_DRIVER = 'database'
+  // Pages render in the browser and without their scripts, so no Vite build is needed here
+  // (tests/frontend.test.ts builds and checks them).
+  process.env.INERTIA_SSR = 'false'
   app = (await import('#bootstrap/app.ts')).default
   await app.boot()
+  app.make(Vite).withoutVite()
   await app.make(Migrator).run()
   const { default: User } = await import('#app/Models/User.ts')
   await User.forceCreate({
@@ -48,7 +54,10 @@ afterAll(async () => {
   }
 })
 
-/** A browser: cookies, no automatic redirects, the CSRF token from the last page. */
+/**
+ * A browser: cookies, no automatic redirects, and the CSRF token from the XSRF-TOKEN cookie. A
+ * `_token` field is sent as the X-XSRF-TOKEN header, as Inertia's client sends it.
+ */
 class Browser {
   readonly cookies = new Map<string, string>()
   readonly setCookies: string[] = []
@@ -64,19 +73,20 @@ class Browser {
       const index = pair.indexOf('=')
       this.cookies.set(pair.slice(0, index), pair.slice(index + 1))
     }
-    const type = response.headers.get('content-type') ?? ''
-    if (type.includes('text/html')) {
-      const page = await response.clone().text()
-      this.token = /name="csrf-token" content="([^"]+)"/.exec(page)?.[1] ?? this.token
-    }
+    this.token = decodeURIComponent(this.cookies.get('XSRF-TOKEN') ?? '')
     return response
   }
 
   async post(path: string, fields: Record<string, string>, headers: Record<string, string> = {}) {
+    const { _token: token, ...rest } = fields
     return this.request(path, {
       method: 'POST',
-      headers: { 'content-type': 'application/x-www-form-urlencoded', ...headers },
-      body: new URLSearchParams(fields).toString(),
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        ...(token === undefined ? {} : { 'x-xsrf-token': token }),
+        ...headers,
+      },
+      body: new URLSearchParams(rest).toString(),
     })
   }
 }
@@ -97,8 +107,10 @@ describe('secure defaults (production)', () => {
   it('escapes what users typed in pages', async () => {
     const browser = await loggedIn()
     const page = await (await browser.request('/dashboard')).text()
+    // The name is a prop in the page's JSON, with < escaped so it cannot end the script element;
+    // React escapes it again when it renders.
     expect(page).not.toContain('<script>alert')
-    expect(page).toContain('&lt;script&gt;alert(&quot;pwned&quot;)&lt;/script&gt;')
+    expect(page).toContain('\\u003cscript>alert(\\"pwned\\")\\u003c/script>')
   })
 
   it('never shows password hashes or remember tokens in JSON', async () => {

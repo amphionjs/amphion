@@ -1,0 +1,6 @@
+{
+  "hello": "Hallo, {name}!",
+  "apples": "{count, plural, =0 {Keine Äpfel} one {# Apfel} other {# Äpfel}}",
+  "price": "Preis: {amount, number, ::currency/EUR}",
+  "nested": { "deep": { "key": "Tief" } }
+}

@@ -1,6 +1,7 @@
 import { STATUS_CODES } from 'node:http'
 import { Exception } from '@amphion/core'
 import { ExceptionHandler, type HttpContext } from '@amphion/http'
+import { currentTranslator } from './messages.ts'
 
 /** Error messages by field, with dot paths for nested fields: `{ 'items.0.name': ['...'] }`. */
 export type ErrorBag = Record<string, string[]>
@@ -62,13 +63,22 @@ export class ValidationException extends Exception {
   }
 }
 
-/** Laravel's message: the first error, then "(and N more errors)". */
+/**
+ * Laravel's message: the first error, then "(and N more errors)". Both English phrases are keys
+ * of the app's `lang/<locale>.json` when `@amphion/translation` is installed.
+ */
 function summary(errors: ErrorBag): string {
+  const translator = currentTranslator()
   const messages = Object.values(errors).flat()
-  const first = messages[0] ?? 'The given data was invalid.'
+  const first =
+    messages[0] ??
+    translator?.translate('The given data was invalid.', {}) ??
+    'The given data was invalid.'
   const more = messages.length - 1
   if (more <= 0) return first
-  return `${first} (and ${more} more error${more === 1 ? '' : 's'})`
+  const key = more === 1 ? '(and {count} more error)' : '(and {count} more errors)'
+  const tail = translator?.translate(key, { count: more }) ?? key.replace('{count}', String(more))
+  return `${first} ${tail}`
 }
 
 function escapeHtml(text: string): string {

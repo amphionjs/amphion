@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { STATUS_CODES } from 'node:http'
 import { Application, type ConfigPath } from '@amphion/core'
 import type { HttpContext } from '../context.ts'
+import { respondWith } from '../response/responsable.ts'
 import { renderDebugPage } from './debug-page.ts'
 import { HttpException } from './http-exception.ts'
 
@@ -127,14 +128,14 @@ export class ExceptionHandler {
     const own = (error as { render?: unknown } | null)?.render
     if (typeof own === 'function') {
       const result: unknown = await own.call(error, ctx)
-      if (result !== undefined && result !== response) response.send(result)
+      if (result !== response) await respondWith(ctx, result)
       return
     }
     for (const { type, callback } of this.#renderables) {
       if (type !== undefined && !(error instanceof type)) continue
       const result = await callback(error, ctx)
       if (result === undefined) continue
-      if (result !== response) response.send(result)
+      if (result !== response) await respondWith(ctx, result)
       return
     }
 

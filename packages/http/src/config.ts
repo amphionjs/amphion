@@ -62,6 +62,12 @@ export interface HttpConfig {
   cookies?: CookieDefaults
   /** Security headers added to every response. `false` leaves one out. */
   headers?: SecurityHeadersConfig
+  /**
+   * The folder `ServeStaticFiles` serves, relative to the app's root (default `public`), and the
+   * URL folders whose files are cached for a year (default `['/build/']`, Vite's hashed output).
+   * `false` serves no files (a web server or CDN in front does it).
+   */
+  static?: { root?: string; immutable?: readonly string[] } | false
   /** Where `RateLimiter` and the `throttle` middleware count attempts. */
   rateLimiter?: {
     /**
@@ -159,6 +165,7 @@ export interface ResolvedHttpConfig {
     sameSite: 'lax' | 'strict' | 'none'
   }
   headers: Required<SecurityHeadersConfig>
+  static: { root: string; immutable: readonly string[] } | false
   rateLimiter: { store: string }
 }
 
@@ -218,6 +225,13 @@ export function resolveHttpConfig(config: HttpConfig = {}): ResolvedHttpConfig {
       sameSite: config.cookies?.sameSite ?? 'lax',
     },
     headers: { ...SECURITY_HEADERS, ...config.headers },
+    static:
+      config.static === false
+        ? false
+        : {
+            root: config.static?.root ?? 'public',
+            immutable: config.static?.immutable ?? ['/build/'],
+          },
     rateLimiter: { store: config.rateLimiter?.store ?? 'memory' },
   }
 }

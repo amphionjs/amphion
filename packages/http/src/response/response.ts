@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import type { ServerResponse } from 'node:http'
@@ -12,6 +13,7 @@ import type { HttpContext } from '../context.ts'
 import { CookieTooLargeException } from '../exceptions/errors.ts'
 import { NotFoundHttpException } from '../exceptions/http-exception.ts'
 import { cookiePurpose, encrypterFrom } from '../support/encryption.ts'
+import { SafeHtml } from '../support/html.ts'
 import { Redirector } from './redirector.ts'
 
 type Body =
@@ -66,6 +68,7 @@ export class Response {
   #body: Body = NONE
   readonly #config: ResolvedHttpConfig
   readonly #cookies = new Map<string, string>()
+  #nonce: string | undefined
 
   constructor(raw: ServerResponse, ctx: HttpContext, config: ResolvedHttpConfig) {
     this.raw = raw
@@ -131,17 +134,35 @@ export class Response {
     return Object.fromEntries(this.#headers)
   }
 
+  // Content Security Policy ------------------------------------------------------------------
+
+  /**
+   * This response's CSP nonce: 128 random bits, made on first use. `SecurityHeaders` adds it to
+   * the policy's `script-src` and `style-src`, so a `<script nonce="…">` printed with it runs
+   * while injected scripts do not. Each response gets a new one.
+   */
+  cspNonce(): string {
+    this.#nonce ??= randomBytes(16).toString('base64')
+    return this.#nonce
+  }
+
+  /** The nonce if {@link cspNonce} was called, without making one. */
+  usedCspNonce(): string | undefined {
+    return this.#nonce
+  }
+
   // Bodies -----------------------------------------------------------------------------------
 
   /**
-   * Sets the body. A string is sent as HTML, a Buffer as binary, a stream is piped, and anything
-   * else as JSON.
+   * Sets the body. A string or `SafeHtml` is sent as HTML, a Buffer as binary, a stream is piped,
+   * and anything else as JSON.
    */
   send(body: unknown, status?: number): this {
     if (status !== undefined) this.#status = status
     if (typeof body === 'string') this.#body = { kind: 'text', value: body }
     else if (body instanceof Uint8Array) this.#body = { kind: 'buffer', value: body }
     else if (body instanceof Readable) this.#body = { kind: 'stream', value: body }
+    else if (body instanceof SafeHtml) this.#body = { kind: 'text', value: body.value }
     else if (body === undefined) this.#body = NONE
     else this.#body = { kind: 'json', value: body }
     return this

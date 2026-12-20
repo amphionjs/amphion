@@ -76,6 +76,8 @@ mkdirSync(output, { recursive: true })
 chmodSync(output, 0o777)
 copyFileSync(join(work, 'rules.tsv'), join(output, 'rules.tsv'))
 
+// The production pages: Vite's build (public/build) and the SSR bundle (bootstrap/ssr).
+run('pnpm', ['--filter', 'playground', 'build'])
 run(process.execPath, ['--conditions=amphion-source', 'lyre.ts', 'migrate', '--force'], playground)
 const server = spawn(process.execPath, ['--conditions=amphion-source', 'server.ts'], {
   cwd: playground,

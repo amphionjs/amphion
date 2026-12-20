@@ -261,7 +261,7 @@ await validate(v.object({ published_at: v.date() }), {}, {
 })
 ```
 
-Placeholders use braces: `{attribute}`, and the rule's values (`{min}`, `{max}`, `{other}`, `{values}`). Translated messages come with localization in v0.5.
+Placeholders use braces: `{attribute}`, and the rule's values (`{min}`, `{max}`, `{other}`, `{values}`). Messages are translated with `@amphion/translation` ([Localization](./localization.md#validation-and-other-messages)).
 
 ## Validation errors
 

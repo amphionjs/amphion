@@ -6,7 +6,6 @@ declare module '@amphion/http' {
   interface RouteRegistry {
     'api.status': Params<Record<never, never>>
     'api.tokens.store': Params<Record<never, never>>
-    assets: Params<{ file: Value }>
     counter: Params<Record<never, never>>
     'counter.reset': Params<Record<never, never>>
     dashboard: Params<Record<never, never>>
@@ -15,6 +14,7 @@ declare module '@amphion/http' {
     greet: Params<{ name: Value }>
     hello: Params<Record<never, never>>
     home: Params<Record<never, never>>
+    locale: Params<Record<never, never>>
     login: Params<Record<never, never>>
     logout: Params<Record<never, never>>
     'password.confirm': Params<Record<never, never>>

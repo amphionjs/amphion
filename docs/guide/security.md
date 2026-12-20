@@ -6,7 +6,9 @@ Amphion is secure by default: every protection below is on in a new app, and tur
 
 | Default | What it does | Tests |
 | --- | --- | --- |
-| Escaped output | Values put into pages are HTML-escaped (the playground's `html` helper now; React pages through Inertia from v0.5) | `secure-defaults.test.ts` "escapes what users typed" |
+| Escaped output | React escapes what pages render; the page object in the HTML escapes `<`, so no value ends its script element; `html` escapes what root views print | `secure-defaults.test.ts` "escapes what users typed", `packages/inertia/test/inertia.test.ts`, `packages/http/test/csp-nonce.test.ts` |
+| No inline scripts without a nonce | The default CSP has no `unsafe-inline`; scripts the app prints carry a new nonce per response ([nonces](./security-headers.md#nonces)) | `packages/http/test/csp-nonce.test.ts`, `apps/playground/tests/frontend.test.ts`, `auth.test.ts` |
+| Static files stay in `public/` | No dotfiles, `..`, encoded slashes or symlinks out of the folder ([Vite](./vite.md#files-in-public)) | `packages/http/test/static-files.test.ts` |
 | Hidden secrets | `Authenticatable` hides `password` and `remember_token` from JSON; API tokens hide their hash | `secure-defaults.test.ts`, `packages/auth/test/token-guards.test.ts` |
 | Hashed passwords | argon2id, salted, with Laravel's costs; outdated hashes are replaced at login | `packages/hash/test/hash.test.ts`, `secure-defaults.test.ts` |
 | CSRF protection | Every web route refuses a `POST`, `PUT`, `PATCH` or `DELETE` without the session's token, or marked cross-site by the browser ([CSRF](./csrf)) | `packages/session/test/http.test.ts`, `secure-defaults.test.ts` |

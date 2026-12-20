@@ -70,7 +70,15 @@ export class HttpServer {
   close(): Promise<void> {
     if (!this.server.listening) return Promise.resolve()
     this.#closing ??= new Promise<void>((resolve, reject) => {
-      this.server.close((error) => (error ? reject(error) : resolve()))
+      // A response that is still being written when close() starts keeps its keep-alive
+      // connection; check again until every connection has gone, or Node waits for the client
+      // to hang up (seconds later).
+      const sweep = setInterval(() => this.server.closeIdleConnections(), 25)
+      this.server.close((error) => {
+        clearInterval(sweep)
+        if (error) reject(error)
+        else resolve()
+      })
       this.server.closeIdleConnections()
     })
     return this.#closing

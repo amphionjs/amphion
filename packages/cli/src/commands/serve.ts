@@ -1,16 +1,22 @@
-import { spawn } from 'node:child_process'
+import { type ChildProcess, spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
 import { Command } from '../command.ts'
 
 /**
  * Runs `server.ts` in a child process with Node's built-in `--watch`, so the server restarts when
  * a file changes. Flags such as `--conditions` given to `node lyre.ts` are passed on. Before it
  * starts, it regenerates the route types (`route:types`) when the HTTP package provides them.
+ *
+ * When the app has a `vite.config.ts`, it starts Vite's dev server beside it (Laravel runs
+ * `npm run dev` in a second terminal), and stops both together.
  */
 export default class ServeCommand extends Command {
   static signature = `serve
     {--port= : The port to listen on (sets PORT for the server)}
-    {--no-reload : Do not restart the server when files change}`
+    {--no-reload : Do not restart the server when files change}
+    {--no-vite : Do not start the Vite dev server}`
   static description = 'Serve the application on the development server'
 
   async handle(): Promise<number> {
@@ -35,6 +41,7 @@ export default class ServeCommand extends Command {
         : 'Starting the server. Press Ctrl+C to stop.',
     )
 
+    const vite = this.option('no-vite') === true ? undefined : this.#startVite()
     const child = spawn(process.execPath, args, {
       cwd: this.app.basePath,
       stdio: 'inherit',
@@ -53,6 +60,34 @@ export default class ServeCommand extends Command {
     } finally {
       process.off('SIGINT', ignore)
       process.off('SIGTERM', forward)
+      if (vite !== undefined && vite.exitCode === null) vite.kill('SIGTERM')
     }
+  }
+
+  /** Starts `vite` from the app's dependencies when it has a Vite config. */
+  #startVite(): ChildProcess | undefined {
+    const config = ['vite.config.ts', 'vite.config.js', 'vite.config.mjs'].find((file) =>
+      existsSync(this.app.makePath(file)),
+    )
+    if (config === undefined) return undefined
+    let bin: string
+    try {
+      const manifest = createRequire(this.app.makePath('package.json')).resolve('vite/package.json')
+      bin = join(dirname(manifest), 'bin', 'vite.js')
+    } catch {
+      this.warn(`${config} found, but vite is not installed: run your package manager's install.`)
+      return undefined
+    }
+    // Node loads the config (`--configLoader native`, as Node runs the app's TypeScript), so
+    // --conditions and other flags reach its imports too. Vite's default loader bundles the
+    // config instead, and with it linked packages from their dist/, whatever the conditions say.
+    const flags = process.execArgv.filter((arg) => !arg.startsWith('--watch'))
+    const child = spawn(process.execPath, [...flags, bin, '--configLoader', 'native'], {
+      cwd: this.app.basePath,
+      stdio: 'inherit',
+      env: process.env,
+    })
+    child.on('error', (error) => this.warn(`Vite did not start: ${error.message}`))
+    return child
   }
 }

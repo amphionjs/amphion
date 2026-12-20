@@ -51,6 +51,7 @@ export {
   InvalidAppStateException,
   InvalidDurationException,
   InvalidEnvException,
+  InvalidLocaleException,
   NoContainerException,
   NoRequestScopeException,
   ScopedInSingletonException,

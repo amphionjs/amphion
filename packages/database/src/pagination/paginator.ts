@@ -1,4 +1,4 @@
-import { RequestContext } from '@amphion/core'
+import { Application, RequestContext } from '@amphion/core'
 
 /** What the paginators need from the current HTTP request (duck-typed, so http stays optional). */
 interface RequestLike {
@@ -205,13 +205,17 @@ export class LengthAwarePaginator<T> extends AbstractPaginator<T> {
       if (end < last) pages.push(last)
     }
     return [
-      { url: this.previousPageUrl(), label: '&laquo; Previous', active: false },
+      {
+        url: this.previousPageUrl(),
+        label: label('pagination.previous', '&laquo; Previous'),
+        active: false,
+      },
       ...pages.map((page) =>
         page === '...'
           ? { url: null, label: '...', active: false }
           : { url: this.url(page), label: String(page), active: page === this.currentPage },
       ),
-      { url: this.nextPageUrl(), label: 'Next &raquo;', active: false },
+      { url: this.nextPageUrl(), label: label('pagination.next', 'Next &raquo;'), active: false },
     ]
   }
 
@@ -274,4 +278,17 @@ export function currentQueryValue(name: string): string | null {
 /** @internal The current request's URL, for cursor links. */
 export function currentPath(): string {
   return currentRequest()?.url() ?? '/'
+}
+
+/** Where `@amphion/translation` puts its translator, found without depending on it. */
+const TRANSLATOR_KEY = Symbol.for('amphion.translation.translator')
+
+/** A link label in the current locale (`lang/<locale>/pagination.json`), else Laravel's English. */
+function label(key: string, english: string): string {
+  const app = Application.getInstance()
+  if (!app?.bound(TRANSLATOR_KEY)) return english
+  const translator = app.make(TRANSLATOR_KEY) as {
+    translate(key: string, params: Record<string, unknown>): string | undefined
+  }
+  return translator.translate(key, {}) ?? english
 }

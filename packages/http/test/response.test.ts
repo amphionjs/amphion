@@ -8,6 +8,7 @@ import {
   abortIf,
   abortUnless,
   contentDisposition,
+  type HttpContext,
   HttpException,
   Route,
 } from '../src/index.ts'
@@ -202,5 +203,22 @@ describe('abort', () => {
     const error = new HttpException(418)
     expect(error.status).toBe(418)
     expect(error.message).toBe("I'm a Teapot")
+  })
+})
+
+describe('Responsable', () => {
+  it('lets a returned object write its own response, or return one to send', async () => {
+    const page = { toResponse: ({ response }: HttpContext) => response.status(201).send('made') }
+    const value = { toResponse: () => ({ toResponse: () => ({ ok: true }) }) }
+    const { request } = await serve({
+      routes: () => {
+        Route.get('/page', () => page)
+        Route.get('/value', () => value)
+      },
+    })
+    const made = await request('/page')
+    expect(made.status).toBe(201)
+    expect(await made.text()).toBe('made')
+    expect(await (await request('/value')).json()).toEqual({ ok: true })
   })
 })

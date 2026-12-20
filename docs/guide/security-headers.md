@@ -16,7 +16,7 @@ Every response gets these headers, including error pages and 404s:
 | `Cross-Origin-Resource-Policy` | `same-origin`: other sites cannot embed responses without CORS (`cross-origin` for public assets) |
 | `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`, only on HTTPS requests in production |
 
-The default CSP allows scripts, styles, images and connections only from your own origin, and no inline scripts. Pages that load assets from a CDN or a Vite dev server need a wider policy.
+The default CSP allows scripts, styles, images and connections only from your own origin, and no inline scripts. Pages that load assets from a CDN need a wider policy; Vite's dev server is allowed by `@amphion/vite` while it runs ([Vite](./vite.md)).
 
 Change or remove headers in `config/http.ts`. `false` leaves a header out:
 
@@ -40,6 +40,18 @@ Route.get('/embed', ({ response }) => {
   return 'embeddable'
 })
 ```
+
+### Nonces
+
+An inline script runs under the default policy when it carries the response's nonce: `response.cspNonce()` (or the `cspNonce()` helper) makes 128 random bits on first use, and `SecurityHeaders` then adds `'nonce-…'` to `script-src` and `style-src`. A directive the policy leaves out is created from the one it falls back to (`default-src`, or `script-src` for `script-src-elem`), so the nonce adds to what was allowed. A directive that allows `'unsafe-inline'` (without nonces or hashes) is left alone, since browsers ignore `'unsafe-inline'` next to a nonce. Each response gets a new nonce; a response that used none gets the policy unchanged.
+
+```ts
+import { cspNonce, html, Route } from '@amphion/http'
+
+Route.get('/chart', () => html`<script nonce="${cspNonce()}">drawChart()</script>`)
+```
+
+Inertia's root view and the Vite tags use it already. Packages add sources to the policy of each response with `app.make(SecurityHeaders).contribute((ctx) => ({ 'connect-src': ['wss://realtime.example'] }))`.
 
 HSTS needs `request.secure()` to be true. Behind a proxy that terminates TLS, that means [`trustProxy`](./requests#client-address-and-proxies) must be set.
 

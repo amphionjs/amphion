@@ -20,6 +20,7 @@ import { promisify } from 'node:util'
 import type { Application } from '@amphion/core'
 import { parseKey } from '@amphion/encryption'
 import { HttpServer, type RouteDescription } from '@amphion/http'
+import { Vite } from '@amphion/vite'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const run = promisify(execFile)
@@ -62,6 +63,13 @@ describe('create-amphion', () => {
       'storage/logs/.gitkeep',
       'vitest.config.ts',
       'app/Models/User.ts',
+      'app/Http/Middleware/HandleInertiaRequests.ts',
+      'resources/views/app.ts',
+      'resources/js/app.tsx',
+      'resources/js/ssr.tsx',
+      'resources/js/pages/Welcome.tsx',
+      'vite.config.ts',
+      'public/robots.txt',
       'database/migrations/0001_01_01_000000_create_users_table.ts',
     ]) {
       expect(existsSync(join(app, file)), file).toBe(true)
@@ -158,12 +166,18 @@ Route.get('/installer-me', async ({ auth, session }) => ({
     const application = (await import(pathToFileURL(join(app, 'bootstrap/app.ts')).href))
       .default as Application
     await application.boot()
+    // No `npm run build` here: pages are served without their scripts.
+    application.make(Vite).withoutVite()
     const { port } = await application.make(HttpServer).listen(0, '127.0.0.1')
     const base = `http://127.0.0.1:${port}`
     try {
       const response = await fetch(`${base}/`)
       expect(response.status).toBe(200)
-      expect(await response.text()).toContain('Welcome to Amphion')
+      const page = await response.text()
+      expect(page).toContain('"component":"Welcome"')
+      expect(page).toContain('"appName":"Amphion"')
+      expect(response.headers.get('content-security-policy')).toContain("default-src 'self'")
+      expect((await fetch(`${base}/robots.txt`)).status).toBe(200)
 
       // The seeded user (test@example.com / "password"), through the session and CSRF.
       const cookies = new Map<string, string>()
@@ -195,12 +209,14 @@ Route.get('/installer-me', async ({ auth, session }) => ({
     }
   })
 
-  it('type-checks', async () => {
+  it('type-checks, the server and the pages', async () => {
     const tsc = join(repo, 'node_modules', '.bin', 'tsc')
-    const result = await run(tsc, ['--noEmit', '-p', join(app, 'tsconfig.json')]).catch(
-      (error: { stdout: string }) => error,
-    )
-    expect(result.stdout).toBe('')
+    for (const project of ['tsconfig.json', 'resources/js/tsconfig.json']) {
+      const result = await run(tsc, ['--noEmit', '-p', join(app, project)]).catch(
+        (error: { stdout: string }) => error,
+      )
+      expect(result.stdout, project).toBe('')
+    }
   })
 }, 60_000)
 

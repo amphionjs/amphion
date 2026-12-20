@@ -25,6 +25,7 @@ export const PACKAGE_LAYERS: Record<string, Layer> = {
   http: 'transport',
   validator: 'transport',
   cli: 'transport',
+  translation: 'transport',
 
   database: 'data',
   orm: 'data',
@@ -34,7 +35,6 @@ export const PACKAGE_LAYERS: Record<string, Layer> = {
   authorization: 'security',
   socialite: 'security',
 
-  view: 'presentation',
   vite: 'presentation',
   inertia: 'presentation',
 

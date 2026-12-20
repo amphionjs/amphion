@@ -38,6 +38,14 @@ export default defineConfig({
         ],
       },
       {
+        text: 'Frontend',
+        items: [
+          { text: 'Inertia and React', link: '/guide/frontend' },
+          { text: 'Vite', link: '/guide/vite' },
+          { text: 'Localization', link: '/guide/localization' },
+        ],
+      },
+      {
         text: 'The console',
         items: [
           { text: 'The lyre console', link: '/guide/console' },

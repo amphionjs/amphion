@@ -1,0 +1,100 @@
+{
+  "app": "Amphion Playground",
+  "footer": "Eine Spielwiese für das Amphion-Framework: Inertia, React und Vite.",
+  "nav": {
+    "dashboard": "Übersicht",
+    "security": "Sicherheit",
+    "login": "Anmelden",
+    "register": "Registrieren",
+    "logout": "Abmelden",
+    "language": "Sprache"
+  },
+  "home": {
+    "title": "Start",
+    "register": "Registrieren",
+    "login": "Anmelden",
+    "forgot": "Passwort vergessen?",
+    "dashboard": "Übersicht",
+    "security": "Sicherheit",
+    "counter": "Ein Zähler in der Session",
+    "visits": "Ein verschlüsseltes Cookie",
+    "api": "Die API",
+    "posts": "Beiträge (JSON)"
+  },
+  "dashboard": { "title": "Übersicht", "greeting": "Hallo, {name}. Du bist angemeldet." },
+  "register": {
+    "title": "Registrieren",
+    "name": "Name",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "confirm": "Passwort bestätigen",
+    "submit": "Registrieren",
+    "already": "Schon registriert?",
+    "login": "Anmelden"
+  },
+  "login": {
+    "title": "Anmelden",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "remember": "Angemeldet bleiben",
+    "submit": "Anmelden",
+    "forgot": "Passwort vergessen?",
+    "register": "Registrieren",
+    "or": "oder",
+    "passkey": "Mit einem Passkey anmelden",
+    "github": "Mit GitHub anmelden"
+  },
+  "forgot": {
+    "title": "Passwort vergessen?",
+    "intro": "Gib deine E-Mail-Adresse ein, und wir schicken dir einen Link, mit dem du ein neues Passwort wählen kannst.",
+    "email": "E-Mail",
+    "submit": "Link senden"
+  },
+  "reset": {
+    "title": "Neues Passwort wählen",
+    "email": "E-Mail",
+    "password": "Neues Passwort",
+    "confirm": "Passwort bestätigen",
+    "submit": "Passwort zurücksetzen"
+  },
+  "verify": {
+    "title": "E-Mail-Adresse bestätigen",
+    "intro": "Wir haben einen Link an {email} geschickt. Klicke darauf, um die Registrierung abzuschließen.",
+    "resend": "Link erneut senden"
+  },
+  "confirm": {
+    "title": "Passwort bestätigen",
+    "intro": "Diese Seite ändert, wie du dich anmeldest. Bitte bestätige zuerst dein Passwort.",
+    "password": "Passwort",
+    "submit": "Bestätigen"
+  },
+  "twoFactor": {
+    "title": "Zwei-Faktor-Authentifizierung",
+    "intro": "Gib den Code aus deiner Authenticator-App ein.",
+    "code": "Code",
+    "submit": "Anmelden",
+    "lost": "Gerät verloren? Nutze einen deiner Wiederherstellungscodes.",
+    "recovery": "Wiederherstellungscode"
+  },
+  "security": {
+    "title": "Sicherheit",
+    "twoFactor": "Zwei-Faktor-Authentifizierung",
+    "on": "An. {count, plural, one {# Wiederherstellungscode} other {# Wiederherstellungscodes}} übrig.",
+    "off": "Aus. Schalte sie ein, um bei jeder Anmeldung einen Code von deinem Telefon abzufragen.",
+    "pending": "Füge diesen Schlüssel deiner Authenticator-App hinzu und gib dann den angezeigten Code ein.",
+    "storeCodes": "Bewahre diese Wiederherstellungscodes sicher auf. Jeder funktioniert einmal, und sie werden nicht noch einmal angezeigt.",
+    "code": "Code",
+    "confirm": "Bestätigen",
+    "turnOn": "Einschalten",
+    "turnOff": "Ausschalten",
+    "newCodes": "Neue Wiederherstellungscodes",
+    "passkeys": "Passkeys",
+    "noPasskeys": "Noch keine Passkeys.",
+    "name": "Name",
+    "defaultName": "Mein Passkey",
+    "add": "Passkey hinzufügen",
+    "remove": "Entfernen",
+    "added": "hinzugefügt",
+    "lastUsed": "zuletzt benutzt"
+  }
+}

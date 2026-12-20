@@ -27,6 +27,23 @@ const MESSAGES: Record<PasswordStatusValue, string> = {
   'passwords.throttled': 'Please wait before retrying.',
 }
 
+/** Where `@amphion/translation` puts its translator, found without depending on it. */
+const TRANSLATOR_KEY = Symbol.for('amphion.translation.translator')
+
+/**
+ * The message for a status in the current locale: the app's `lang/<locale>/passwords.json` when
+ * `@amphion/translation` is installed, else Laravel's English.
+ */
+function statusMessage(status: PasswordStatusValue): string {
+  const app = Application.getInstance()
+  const translator = app?.bound(TRANSLATOR_KEY)
+    ? (app.make(TRANSLATOR_KEY) as {
+        translate(key: string, params: Record<string, unknown>): string | undefined
+      })
+    : undefined
+  return translator?.translate(status, {}) ?? MESSAGES[status]
+}
+
 /** What the broker needs from a user. `Authenticatable` has it. */
 export interface CanResetPassword {
   getEmailForPasswordReset(): string
@@ -170,9 +187,9 @@ export class PasswordBroker {
       .delete()
   }
 
-  /** Laravel's English message for a status. */
+  /** The message for a status, translated when `@amphion/translation` is installed. */
   message(status: PasswordStatusValue): string {
-    return MESSAGES[status]
+    return statusMessage(status)
   }
 
   #query() {
@@ -248,5 +265,5 @@ export const Password: typeof PasswordStatus & {
   createToken: (user) => passwordBroker().createToken(user),
   tokenExists: (user, token) => passwordBroker().tokenExists(user, token),
   deleteToken: (user) => passwordBroker().deleteToken(user),
-  message: (status) => MESSAGES[status],
+  message: (status) => statusMessage(status),
 }

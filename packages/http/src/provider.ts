@@ -1,3 +1,4 @@
+import { isAbsolute } from 'node:path'
 import type { CommandEntry } from '@amphion/cli'
 import {
   type ConfigPath,
@@ -13,6 +14,7 @@ import { HttpContext } from './context.ts'
 import { ExceptionHandler, Exceptions } from './exceptions/handler.ts'
 import { type CorsConfig, HandleCors } from './middleware/builtin/handle-cors.ts'
 import { SecurityHeaders } from './middleware/builtin/security-headers.ts'
+import { ServeStaticFiles } from './middleware/builtin/serve-static-files.ts'
 import { RateLimiterService } from './rate-limiting/rate-limiter.ts'
 import { Request } from './request/request.ts'
 import { Response } from './response/response.ts'
@@ -66,6 +68,12 @@ export class HttpServiceProvider extends ServiceProvider {
       SecurityHeaders,
       () => new SecurityHeaders(app.make(HttpConfigToken).headers, app.isProduction()),
     )
+    app.singleton(ServeStaticFiles, () => {
+      const config = app.make(HttpConfigToken).static
+      if (config === false) return new ServeStaticFiles(undefined)
+      const root = isAbsolute(config.root) ? config.root : app.makePath(config.root)
+      return new ServeStaticFiles(root, config.immutable)
+    })
     if (!app.bound(ExceptionHandler)) app.singleton(ExceptionHandler)
     // Applies withExceptions() to whichever handler the app binds, the default or its own.
     app.resolving(ExceptionHandler, (handler) => {

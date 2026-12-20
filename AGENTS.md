@@ -32,8 +32,9 @@ Run from the repository root:
 - `pnpm docs:dev`: run the docs site locally
 - `pnpm docs:check`: type-check the code examples in `docs/` (every ```` ```ts ```` block with an `import`; put `<!-- fragment -->` before a deliberately incomplete one)
 - `pnpm --filter playground lyre <command>`: run a lyre command in the playground, such as `route:list` or `make:controller Posts --resource`. Add `--json` for output you can parse.
+- `pnpm --filter playground dev`: the playground with Vite's dev server (`lyre serve`); `pnpm --filter playground build`: its production pages (`public/build` and the SSR bundle `bootstrap/ssr`, both gitignored)
 
-In the playground, generate classes with `lyre make:*` (`make:model Post -mf`, `make:migration`...) instead of writing the boilerplate by hand, and run `lyre route:types` after changing its routes (a test fails while `types/routes.ts` is out of date). Its database is SQLite: `pnpm --filter playground lyre migrate`, then `db:seed`.
+In the playground, generate classes with `lyre make:*` (`make:model Post -mf`, `make:migration`...) instead of writing the boilerplate by hand, and run `lyre route:types` after changing its routes (a test fails while `types/routes.ts` is out of date). Its database is SQLite: `pnpm --filter playground lyre migrate`, then `db:seed`. Its pages are React components in `resources/js/pages` (Inertia), with their strings in `lang/en` and `lang/de`.
 
 Run the narrowest check first (one package, one test file), then the full suite before you finish.
 
@@ -68,6 +69,7 @@ Run the narrowest check first (one package, one test file), then the full suite 
 6. Never store request data in a singleton. Per-request state goes through the request context (`AsyncLocalStorage`).
 7. ORM model attributes are declared with `declare` (`declare email: string`), so class fields never shadow the ORM's accessors. Models are Proxies, so the `Model` base class itself has no `#private` members.
 8. Public APIs have explicit types (`isolatedDeclarations` is on).
+9. Server code never imports `.tsx`: Node strips types but cannot run JSX. React pages live in `resources/js` and go through Vite; they may import *types* from server code (`InferPageProps<typeof UsersController, 'index'>`), never values. `resources/js` has its own tsconfig (bundler resolution, the DOM).
 
 ## Laravel is the reference
 

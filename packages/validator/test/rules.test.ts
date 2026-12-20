@@ -432,6 +432,26 @@ describe('the translator hook', () => {
     })
     expect(seen).toContain('validation.custom.email.required')
   })
+
+  it('translates the exception summary, "(and N more errors)" included', async () => {
+    const app = Application.configure({ basePath: process.cwd() }).create()
+    const german: Record<string, string> = {
+      'validation.required': '{attribute} fehlt.',
+      '(and {count} more errors)': '(und {count} weitere Fehler)',
+      '(and {count} more error)': '(und {count} weiterer Fehler)',
+    }
+    app.instance(TRANSLATOR_KEY, {
+      translate: (key: string, params: Record<string, unknown>) =>
+        german[key]?.replace(/\{(\w+)\}/g, (_match, name: string) => String(params[name])),
+    })
+    const schema = v.object({ a: v.string(), b: v.string(), c: v.string() })
+    const many = await validate(schema, {}).catch((error: unknown) => error)
+    expect((many as ValidationException).message).toBe('a fehlt. (und 2 weitere Fehler)')
+    const two = await validate(v.object({ a: v.string(), b: v.string() }), {}).catch(
+      (error: unknown) => error,
+    )
+    expect((two as ValidationException).message).toBe('a fehlt. (und 1 weiterer Fehler)')
+  })
 })
 
 describe('found by the review', () => {

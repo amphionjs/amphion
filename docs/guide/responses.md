@@ -6,15 +6,28 @@ What a handler returns becomes the response:
 
 | Return value | Response |
 | --- | --- |
-| a string | HTML (`text/html; charset=utf-8`) |
+| a string, or `SafeHtml` from `html` | HTML (`text/html; charset=utf-8`) |
 | an object, array, number or boolean | JSON |
 | a Buffer | binary (`application/octet-stream`) |
 | `undefined`, `null` or the response itself | the response as built with `ctx.response` |
+| an object with `toResponse(ctx)` (a `Responsable`, such as `inertia()`) | what `toResponse` writes, or returns |
 
 ```ts
 Route.get('/', () => 'Hello')
 Route.get('/user', () => ({ name: 'Ann' }))
 ```
+
+## HTML
+
+`html` is a tagged template that escapes every value put into it, like Blade's `{{ }}`. Lists are joined, `null`, `undefined` and `false` print nothing, and markup made by `html` (or marked with `raw()`, never for user input) is put in as it is:
+
+```ts
+import { html, Route } from '@amphion/http'
+
+Route.get('/hello/{name}', ({ params }) => html`<h1>Hello, ${params.name}</h1>`)
+```
+
+Escaping protects text and quoted attribute values. It cannot make a value safe inside `<script>`, an unquoted attribute or a URL attribute such as `href` (`javascript:` stays a script). Pages are usually React components through [Inertia](./frontend.md); `html` is for root views and small responses.
 
 ## The response object
 

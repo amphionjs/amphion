@@ -57,7 +57,12 @@ export {
   defineCorsConfig,
   HandleCors,
 } from './middleware/builtin/handle-cors.ts'
-export { SecurityHeaders } from './middleware/builtin/security-headers.ts'
+export {
+  type CspContributor,
+  type CspSources,
+  SecurityHeaders,
+} from './middleware/builtin/security-headers.ts'
+export { ServeStaticFiles } from './middleware/builtin/serve-static-files.ts'
 export {
   MissingRateLimiterException,
   ThrottleRequests,
@@ -92,6 +97,7 @@ export type { UploadedFiles } from './request/body-parser.ts'
 export { Request } from './request/request.ts'
 export { UploadedFile } from './request/uploaded-file.ts'
 export { Redirector } from './response/redirector.ts'
+export { isResponsable, type Responsable, respondWith } from './response/responsable.ts'
 export {
   type CookieOptions,
   contentDisposition,
@@ -141,4 +147,6 @@ export {
 } from './routing/url-generator.ts'
 export { HttpKernel } from './server/kernel.ts'
 export { HttpServer } from './server/server.ts'
+export { cspNonce } from './support/csp.ts'
+export { escapeHtml, html, raw, SafeHtml } from './support/html.ts'
 export type { TrustProxy } from './support/proxy.ts'

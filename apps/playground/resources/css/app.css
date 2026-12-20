@@ -1,0 +1,578 @@
+/*
+ * The playground's pages. Bundled by Vite into public/build, so the Content Security Policy
+ * needs no inline styles: no style="" attributes in the pages either, only these classes.
+ */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --surface-2: #f2f0ea;
+  --fg: #1c1b22;
+  --muted: #62616f;
+  --border: #e4e1d8;
+  --accent: #4a44d4;
+  --accent-hover: #3b35bd;
+  --accent-soft: #ebeafc;
+  --accent-fg: #ffffff;
+  --gold: #c38b2b;
+  --danger: #b93a32;
+  --danger-soft: #fcebe9;
+  --success: #1b7444;
+  --success-soft: #e5f4eb;
+  --ring: color-mix(in oklab, var(--accent) 40%, transparent);
+  --radius: 14px;
+  --shadow: 0 1px 2px rgb(24 20 50 / 0.04), 0 10px 30px -14px rgb(24 20 50 / 0.16);
+  --font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111117;
+    --surface: #191921;
+    --surface-2: #22222c;
+    --fg: #ececf2;
+    --muted: #9d9cad;
+    --border: #2c2c38;
+    --accent: #8f8aff;
+    --accent-hover: #a7a3ff;
+    --accent-soft: #24234a;
+    --accent-fg: #100f22;
+    --gold: #e0ac4f;
+    --danger: #ff8a80;
+    --danger-soft: #3b1e1d;
+    --success: #5fd394;
+    --success-soft: #14301f;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px -14px rgb(0 0 0 / 0.6);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font: 16px/1.6 var(--font);
+  color: var(--fg);
+  background:
+    radial-gradient(70rem 28rem at 50% -12rem, var(--accent-soft), transparent 70%),
+    var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  display: contents;
+}
+
+h1,
+h2 {
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.75rem;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  font-weight: 700;
+}
+
+h2 {
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in oklab, var(--accent) 40%, transparent);
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Header ------------------------------------------------------------------------------------ */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  background: color-mix(in oklab, var(--bg) 78%, transparent);
+  backdrop-filter: saturate(1.4) blur(12px);
+}
+
+.site-header .inner {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0.7rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand .mark {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+}
+
+.site-header nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.site-header nav a,
+.site-header nav button {
+  font: inherit;
+  font-size: 0.925rem;
+  font-weight: 500;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.4rem 0.8rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+
+.site-header nav a:hover,
+.site-header nav button:hover {
+  color: var(--fg);
+  background: var(--surface-2);
+}
+
+.site-header nav a[aria-current='page'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.site-header select {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.3rem 0.6rem;
+  margin-left: 0.4rem;
+  cursor: pointer;
+}
+
+/* Page -------------------------------------------------------------------------------------- */
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3.5rem) 1.25rem 3rem;
+}
+
+main.narrow {
+  max-width: 28rem;
+}
+
+.page-header {
+  margin-bottom: 1.75rem;
+}
+
+.lead {
+  font-size: 1.125rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.card + .card {
+  margin-top: 1.25rem;
+}
+
+.card > :last-child,
+.card section > :last-child,
+.card form > :last-child {
+  margin-bottom: 0;
+}
+
+/* A second way in (passkeys, recovery codes), below the main form. */
+.card section {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--border);
+}
+
+.status {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.8rem 1rem;
+  margin-bottom: 1.25rem;
+  color: var(--success);
+  background: var(--success-soft);
+  border: 1px solid color-mix(in oklab, var(--success) 25%, transparent);
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.status::before {
+  content: '✓';
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.links {
+  font-size: 0.925rem;
+  text-align: center;
+  margin-top: 1.25rem;
+}
+
+.site-footer {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+  padding: 1.5rem 1.25rem 2rem;
+}
+
+/* Forms ------------------------------------------------------------------------------------- */
+
+label {
+  display: block;
+  margin: 0 0 1.1rem;
+  font-size: 0.925rem;
+  font-weight: 550;
+}
+
+input[type='text'],
+input[type='email'],
+input[type='password'] {
+  display: block;
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  font-weight: 400;
+  font-size: 1rem;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+input:hover {
+  border-color: color-mix(in oklab, var(--fg) 25%, var(--border));
+}
+
+input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--ring);
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 450;
+}
+
+input[type='checkbox'] {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.error {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--danger);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* Buttons: primary by default; .secondary, .danger and .block change that. */
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 0.7rem 1.15rem;
+  color: var(--accent-fg);
+  background: var(--accent);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    transform 0.05s;
+}
+
+button:hover {
+  background: var(--accent-hover);
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+button.secondary {
+  color: var(--fg);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+button.secondary:hover {
+  background: var(--surface-2);
+}
+
+button.danger {
+  color: var(--danger);
+  background: transparent;
+  border-color: color-mix(in oklab, var(--danger) 35%, transparent);
+}
+
+button.danger:hover {
+  background: var(--danger-soft);
+}
+
+button.small {
+  font-size: 0.85rem;
+  padding: 0.4rem 0.75rem;
+}
+
+button.block,
+.card form > button[type='submit'] {
+  width: 100%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* Home: every page, as tiles ---------------------------------------------------------------- */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  height: 100%;
+  padding: 1rem 1.1rem;
+  color: var(--fg);
+  text-decoration: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition:
+    border-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.tile:hover {
+  border-color: color-mix(in oklab, var(--accent) 45%, var(--border));
+  transform: translateY(-2px);
+}
+
+.tile .label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.tile .label::after {
+  content: '→';
+  color: var(--muted);
+  transition:
+    transform 0.15s,
+    color 0.15s;
+}
+
+.tile:hover .label::after {
+  color: var(--accent);
+  transform: translateX(3px);
+}
+
+.tile code {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.tile.api code {
+  color: var(--gold);
+}
+
+/* Security: lists and codes ----------------------------------------------------------------- */
+
+.list {
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.list .meta {
+  display: block;
+  font-size: 0.85rem;
+}
+
+.codes {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  margin: 0 0 1.25rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+@media (max-width: 34rem) {
+  .site-header .inner {
+    padding: 0.6rem 1rem;
+  }
+
+  .brand .name {
+    display: none;
+  }
+
+  .site-header nav {
+    gap: 0;
+    flex-wrap: nowrap;
+  }
+
+  .site-header nav a,
+  .site-header nav button {
+    font-size: 0.875rem;
+    padding: 0.35rem 0.55rem;
+  }
+
+  .site-header select {
+    margin-left: 0.25rem;
+    padding: 0.25rem 0.4rem;
+  }
+
+  .list li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

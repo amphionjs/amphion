@@ -34,6 +34,7 @@
   "devDependencies": {
     "@amphion/core": "workspace:^",
     "@amphion/encryption": "workspace:^",
-    "@amphion/http": "workspace:^"
+    "@amphion/http": "workspace:^",
+    "@amphion/vite": "workspace:^"
   }
 }

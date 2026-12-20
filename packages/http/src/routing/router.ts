@@ -16,7 +16,7 @@ import type {
 } from '../middleware/middleware.ts'
 import { type ErrorRenderer, runPipeline } from '../middleware/pipeline.ts'
 import { isForm } from '../request/body-parser.ts'
-import { Response } from '../response/response.ts'
+import { respondWith } from '../response/responsable.ts'
 import { isClass } from '../support/is-class.ts'
 import { FindMyWayMatcher, type Matcher, VERBS } from './matcher.ts'
 import { PendingResource, type ResourceOptions } from './resource.ts'
@@ -388,9 +388,7 @@ export class Router {
         this.#boundModels(ctx, route),
       )
     }
-    if (result !== undefined && result !== null && !(result instanceof Response)) {
-      ctx.response.send(result)
-    }
+    await respondWith(ctx, result)
   }
 
   /**

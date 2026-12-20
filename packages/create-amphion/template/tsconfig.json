@@ -15,5 +15,6 @@
     "skipLibCheck": true
   },
   "include": ["**/*.ts"],
-  "exclude": ["node_modules"]
+  // resources/js is browser code with its own tsconfig (Vite bundles it).
+  "exclude": ["node_modules", "resources/js", "public", "bootstrap/ssr"]
 }

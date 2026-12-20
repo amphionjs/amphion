@@ -6,8 +6,11 @@ import { DatabaseServiceProvider } from '@amphion/database'
 import { EncryptionServiceProvider } from '@amphion/encryption'
 import { HashServiceProvider } from '@amphion/hash'
 import { HttpServiceProvider } from '@amphion/http'
+import { InertiaServiceProvider } from '@amphion/inertia'
 import { OrmServiceProvider } from '@amphion/orm'
 import { SessionServiceProvider } from '@amphion/session'
+import { TranslationServiceProvider } from '@amphion/translation'
+import { ViteServiceProvider } from '@amphion/vite'
 import AppServiceProvider from '#app/Providers/AppServiceProvider.ts'
 
 export default [
@@ -19,5 +22,8 @@ export default [
   SessionServiceProvider,
   AuthServiceProvider,
   AuthorizationServiceProvider,
+  TranslationServiceProvider,
+  ViteServiceProvider,
+  InertiaServiceProvider,
   AppServiceProvider,
 ] satisfies ProviderEntry[]

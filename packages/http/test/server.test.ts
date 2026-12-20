@@ -201,6 +201,30 @@ describe('server', () => {
     expect(app.make(HttpServer).listening).toBe(false)
   })
 
+  it('closes the keep-alive connection of a request that finishes during shutdown', async () => {
+    // Before the fix, Node closed only the connections idle when close() began; this one stayed
+    // open until fetch() gave up on it, about 3 seconds later.
+    let release: () => void = () => {}
+    const { app, request } = await serve({
+      routes: () =>
+        Route.get('/slow', async () => {
+          await new Promise<void>((resolve) => {
+            release = resolve
+          })
+          return 'finished'
+        }),
+    })
+    const pending = request('/slow')
+    await vi.waitFor(() => expect(release).not.toBe(undefined))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    const started = Date.now()
+    const terminating = app.terminate()
+    release()
+    expect(await (await pending).text()).toBe('finished')
+    await terminating
+    expect(Date.now() - started).toBeLessThan(1000)
+  })
+
   it('builds the encrypter at boot, so a missing APP_KEY fails before listening', async () => {
     await expect(
       serve({ providers: [EncryptionServiceProvider], routes: () => Route.get('/', () => '') }),

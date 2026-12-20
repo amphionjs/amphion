@@ -401,6 +401,35 @@ export class Request {
     return this.#negotiate().mediaType([...wrap(types)])
   }
 
+  /**
+   * The languages the client accepts (`Accept-Language`), best first, with `-` turned into `_`
+   * as Laravel does: `['de_DE', 'de', 'en']`.
+   */
+  getLanguages(): string[] {
+    const header = this.raw.headers['accept-language']
+    if (!header) return []
+    return new Negotiator({ headers: { 'accept-language': header } })
+      .languages()
+      .filter((language) => language !== '*')
+      .map((language) => language.replace(/-/g, '_'))
+  }
+
+  /**
+   * The language the client prefers among `locales`, like Laravel's `getPreferredLanguage()`: a
+   * region matches its language (`de-AT` picks `de`), the first of `locales` when none matches,
+   * and the client's first language when `locales` is not given.
+   */
+  getPreferredLanguage(locales?: readonly string[]): string | undefined {
+    if (locales === undefined || locales.length === 0) return this.getLanguages()[0]
+    const header = this.raw.headers['accept-language']
+    if (!header) return locales[0]
+    const negotiator = new Negotiator({ headers: { 'accept-language': header } })
+    const available = locales.map((locale) => locale.replace(/_/g, '-'))
+    const best = negotiator.language(available)
+    if (best === undefined) return locales[0]
+    return locales[available.indexOf(best)] ?? locales[0]
+  }
+
   /** True when the client accepts JSON. */
   acceptsJson(): boolean {
     return this.accepts('application/json')

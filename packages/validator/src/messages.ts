@@ -101,8 +101,8 @@ export const VALIDATION_MESSAGES: Readonly<Record<string, string>> = {
 }
 
 /**
- * The translator's container key. `@amphion/translation` (Phase 7) binds it; until then, and in
- * apps without it, the English messages above are used.
+ * The translator's container key. `@amphion/translation` binds it; in apps without it, the
+ * English messages above are used.
  */
 export const TRANSLATOR_KEY: unique symbol = Symbol.for('amphion.translation.translator')
 
@@ -180,7 +180,8 @@ export class MessageResolver {
   }
 }
 
-function currentTranslator(): ValidationTranslator | undefined {
+/** The app's translator, when `@amphion/translation` is installed. */
+export function currentTranslator(): ValidationTranslator | undefined {
   const app = Application.getInstance()
   if (!app?.bound(TRANSLATOR_KEY)) return undefined
   return app.make(TRANSLATOR_KEY) as ValidationTranslator

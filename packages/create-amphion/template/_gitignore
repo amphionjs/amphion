@@ -7,3 +7,6 @@ storage/logs/*
 storage/framework/*
 !storage/framework/.gitkeep
 database/*.sqlite*
+public/build/
+public/hot
+bootstrap/ssr/

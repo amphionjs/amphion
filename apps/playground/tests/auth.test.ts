@@ -1,11 +1,14 @@
 // Phase 5 exit criterion: the playground has full login, two-factor authentication and password
-// reset. This drives the real app (bootstrap/app.ts) through its pages like a browser: forms with
-// the CSRF token, cookies, redirects. Links that would be emailed are read from stderr.
+// reset. This drives the real app (bootstrap/app.ts) through its Inertia pages like a browser:
+// forms with the CSRF token, cookies, redirects, and the props each page receives. Links that
+// would be emailed are read from stderr. Phase 7 added the German pages.
+/* biome-ignore-all lint/suspicious/noExplicitAny: page props are read from JSON */
 
 import type { Application } from '@amphion/core'
 import { Migrator } from '@amphion/database'
 import { generateKey } from '@amphion/encryption'
 import { HttpServer } from '@amphion/http'
+import { Vite } from '@amphion/vite'
 import { URI } from 'otpauth'
 import { afterAll, beforeAll, describe, expect, it, type MockInstance, vi } from 'vitest'
 import { SoftAuthenticator } from '../../../packages/auth/test/soft-authenticator.ts'
@@ -20,6 +23,7 @@ const saved = {
   DB_CONNECTION: process.env.DB_CONNECTION,
   DB_DATABASE: process.env.DB_DATABASE,
   SESSION_DRIVER: process.env.SESSION_DRIVER,
+  INERTIA_SSR: process.env.INERTIA_SSR,
 }
 
 beforeAll(async () => {
@@ -30,12 +34,18 @@ beforeAll(async () => {
   process.env.DB_CONNECTION = 'sqlite'
   process.env.DB_DATABASE = ':memory:'
   process.env.SESSION_DRIVER = 'database'
+  // The pages render in the browser, without their scripts: no Vite build needed here.
+  process.env.INERTIA_SSR = 'false'
   logged = vi.spyOn(console, 'error').mockImplementation(() => {})
   app = (await import('#bootstrap/app.ts')).default
   await app.boot()
+  app.make(Vite).withoutVite()
   await app.make(Migrator).run()
   const { port } = await app.make(HttpServer).listen(0, '127.0.0.1')
   base = `http://127.0.0.1:${port}`
+  // Emailed links and passkeys use app.url: the address this server listens on, whatever the
+  // developer's .env says (APP_URL=http://localhost:3000 made every signed link invalid).
+  app.config.set('app.url', base)
 })
 
 afterAll(async () => {
@@ -57,45 +67,75 @@ function lastLink(purpose: string): URL {
   return new URL(line.split(': ').at(-1) ?? '')
 }
 
-/** A browser: cookies, no automatic redirects, and the CSRF token read from the last page. */
+/** The page object of a response: from the JSON of an Inertia visit, or the HTML of a first one. */
+async function pageOf(
+  response: Response,
+): Promise<{ component: string; props: Record<string, any> }> {
+  const text = await response.clone().text()
+  if (response.headers.get('x-inertia') === 'true') return JSON.parse(text)
+  const json = /<script data-page="app" type="application\/json">(.*?)<\/script>/s.exec(text)?.[1]
+  if (json === undefined) throw new Error(`No Inertia page in the response (${response.status}).`)
+  return JSON.parse(json)
+}
+
+/**
+ * A browser running Inertia's client: cookies, no automatic redirects, pages loaded as first
+ * visits (HTML), forms sent as Inertia sends them (JSON, with the X-XSRF-TOKEN header copied from
+ * the XSRF-TOKEN cookie).
+ */
 class Browser {
   readonly cookies = new Map<string, string>()
-  token = ''
+  readonly headers: Record<string, string>
 
-  async get(path: string): Promise<Response> {
-    const response = await this.#fetch(path, {})
-    if ((response.headers.get('content-type') ?? '').includes('text/html')) {
-      const page = await response.clone().text()
-      this.token = /name="csrf-token" content="([^"]+)"/.exec(page)?.[1] ?? this.token
-    }
-    return response
+  constructor(headers: Record<string, string> = {}) {
+    this.headers = headers
   }
 
-  /** Loads the page with the form first (for its token), then submits it. */
-  async submit(page: string, action: string, fields: Record<string, string>): Promise<Response> {
+  get token(): string {
+    return decodeURIComponent(this.cookies.get('XSRF-TOKEN') ?? '')
+  }
+
+  get(path: string): Promise<Response> {
+    return this.#fetch(path, { headers: { accept: 'text/html' } })
+  }
+
+  /** The props of a page. */
+  async props(path: string): Promise<Record<string, any>> {
+    return (await pageOf(await this.get(path))).props
+  }
+
+  /** Loads the page with the form first (for its cookies), then submits it. */
+  async submit(page: string, action: string, fields: Record<string, unknown>): Promise<Response> {
     await this.get(page)
     return this.#fetch(action, {
       method: 'POST',
-      headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ _token: this.token, ...fields }).toString(),
+      headers: {
+        'x-inertia': 'true',
+        'x-requested-with': 'XMLHttpRequest',
+        accept: 'text/html, application/xhtml+xml',
+        'content-type': 'application/json',
+        'x-xsrf-token': this.token,
+        referer: base + page,
+      },
+      body: JSON.stringify(fields),
     })
   }
 
-  /** A JSON POST, as the passkey script sends it. */
+  /** A JSON POST, as resources/js/passkeys.ts sends it. */
   async json(path: string, body: unknown = {}): Promise<Response> {
     return this.#fetch(path, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
         accept: 'application/json',
-        'x-csrf-token': this.token,
+        'x-xsrf-token': this.token,
       },
       body: JSON.stringify(body),
     })
   }
 
   async #fetch(path: string, init: RequestInit): Promise<Response> {
-    const headers = new Headers(init.headers)
+    const headers = new Headers({ ...this.headers, ...(init.headers as Record<string, string>) })
     headers.set('cookie', [...this.cookies].map(([name, value]) => `${name}=${value}`).join('; '))
     const response = await fetch(base + path, { ...init, headers, redirect: 'manual' })
     for (const line of response.headers.getSetCookie()) {
@@ -135,21 +175,25 @@ describe('the playground auth pages', () => {
     expect(location(await browser.get('/dashboard'))).toBe('/email/verify')
     const link = lastLink('Email verification')
     expect(location(await browser.get(link.pathname + link.search))).toBe('/dashboard')
-    const dashboard = await browser.get('/dashboard')
-    expect(await dashboard.text()).toContain('Hello, Ada. You are logged in.')
+    const dashboard = await pageOf(await browser.get('/dashboard'))
+    expect(dashboard.component).toBe('Dashboard')
+    expect(dashboard.props.greeting).toBe('Hello, Ada. You are logged in.')
+    expect(dashboard.props.auth).toEqual({ user: { name: 'Ada', email: 'ada@example.com' } })
   })
 
-  it('logs out and back in, and refuses a wrong password with the email kept', async () => {
+  it('logs out and back in, and refuses a wrong password', async () => {
     const browser = await register('grace@example.com')
     // Logging in gave the session a new CSRF token: take it from a page, as a browser would.
     await browser.submit('/email/verify', '/logout', {})
     expect(location(await browser.get('/dashboard'))).toBe('/login')
     const wrong = await logIn(browser, 'grace@example.com', 'nope')
     expect(location(wrong)).toBe('/login')
-    const form = await (await browser.get('/login')).text()
-    expect(form).toContain('These credentials do not match our records.')
-    expect(form).toContain('value="grace@example.com"')
-    expect(form).not.toContain('value="nope"')
+    const form = await browser.get('/login')
+    expect((await pageOf(form)).props.errors).toEqual({
+      email: 'These credentials do not match our records.',
+    })
+    // The form keeps what was typed in the browser; the server never echoes a password back.
+    expect(await form.text()).not.toContain('nope')
     expect(location(await logIn(browser, 'grace@example.com'))).toBe('/dashboard')
   })
 
@@ -160,8 +204,8 @@ describe('the playground auth pages', () => {
       email: 'alan@example.com',
     })
     expect(location(sent)).toBe('/forgot-password')
-    expect(await (await visitor.get('/forgot-password')).text()).toContain(
-      'If that email has an account',
+    expect((await visitor.props('/forgot-password')).flash.status).toBe(
+      'If that email has an account, we have sent it a password reset link.',
     )
     const link = lastLink('Password reset')
     const token = link.pathname.split('/').at(-1) ?? ''
@@ -172,7 +216,7 @@ describe('the playground auth pages', () => {
       password_confirmation: 'brand-new-password',
     })
     expect(location(reset)).toBe('/login')
-    expect(await (await visitor.get('/login')).text()).toContain('Your password has been reset.')
+    expect((await visitor.props('/login')).flash.status).toBe('Your password has been reset.')
     expect(location(await logIn(visitor, 'alan@example.com', 'secret-password'))).toBe('/login')
     expect(location(await logIn(visitor, 'alan@example.com', 'brand-new-password'))).toBe(
       '/dashboard',
@@ -191,17 +235,18 @@ describe('the playground auth pages', () => {
     })
     expect(location(confirmed)).toBe('/user/security')
 
-    const enabled = await (await browser.submit('/user/security', '/user/two-factor', {})).text()
-    const otpauth = /otpauth:\/\/[^<\s]+/.exec(enabled.replaceAll('&amp;', '&'))?.[0] ?? ''
+    const enabled = (await pageOf(await browser.submit('/user/security', '/user/two-factor', {})))
+      .props
+    const otpauth = String(enabled.twoFactor.otpauthUrl)
     expect(otpauth).toMatch(/^otpauth:\/\/totp\//)
     const totp = URI.parse(otpauth)
-    const recovery = /([a-z0-9]{10}-[a-z0-9]{10})/.exec(enabled)?.[1] ?? ''
-    expect(recovery).not.toBe('')
+    const recovery = String(enabled.recoveryCodes[0])
+    expect(recovery).toMatch(/^[a-z0-9]{10}-[a-z0-9]{10}$/)
     const on = await browser.submit('/user/security', '/user/two-factor/confirm', {
       code: totp.generate(),
     })
     expect(location(on)).toBe('/user/security')
-    expect(await (await browser.get('/user/security')).text()).toContain(
+    expect((await browser.props('/user/security')).twoFactor.status).toBe(
       'On. 8 recovery codes left.',
     )
 
@@ -250,7 +295,7 @@ describe('the playground auth pages', () => {
       response: key.register(options, base, rpId),
     })
     expect(await added.json()).toEqual({ ok: true })
-    expect(await (await browser.get('/user/security')).text()).toContain('Laptop')
+    expect((await browser.props('/user/security')).passkeys).toMatchObject([{ name: 'Laptop' }])
 
     const visitor = new Browser()
     await visitor.get('/login')
@@ -261,16 +306,56 @@ describe('the playground auth pages', () => {
       response: key.authenticate(loginOptions, base, rpId),
     })
     expect(await loggedIn.json()).toEqual({ redirect: '/dashboard' })
-    expect(await (await visitor.get('/dashboard')).text()).toContain('You are logged in.')
+    expect((await visitor.props('/dashboard')).greeting).toBe('Hello, Ada. You are logged in.')
   })
 
-  it('serves its pages with the default security headers and no inline script', async () => {
+  it('serves its pages under the default policy: no inline script without the nonce', async () => {
     const response = await new Browser().get('/login')
-    expect(response.headers.get('content-security-policy')).toContain("default-src 'self'")
+    const policy = String(response.headers.get('content-security-policy'))
+    expect(policy).toContain("default-src 'self'")
+    expect(policy).not.toContain('unsafe-inline')
     const page = await response.text()
-    expect(page).not.toMatch(/<script>(?!<\/script>)/)
-    expect(page).toContain('<script src="/assets/passkeys.js" defer></script>')
-    expect((await new Browser().get('/assets/webauthn.js')).status).toBe(200)
-    expect((await new Browser().get('/assets/../.env')).status).toBe(404)
+    const nonce = /'nonce-([^']+)'/.exec(policy)?.[1]
+    for (const [tag] of page.matchAll(/<script\b[^>]*>/g)) {
+      // The page object is data (type="application/json"), never run; any other script needs the nonce.
+      if (!tag.includes('type="application/json"')) expect(tag).toContain(`nonce="${nonce}"`)
+    }
+    expect((await new Browser().get('/robots.txt')).status).toBe(200)
+    expect((await new Browser().get('/.env')).status).toBe(404)
+  })
+
+  it('speaks German to browsers that ask for it, and switches language on request', async () => {
+    const browser = new Browser({ 'accept-language': 'de-DE,de;q=0.9,en;q=0.5' })
+    const login = await browser.get('/login')
+    const props = (await pageOf(login)).props
+    expect(await login.text()).toContain('<html lang="de">')
+    expect(props.locale).toBe('de')
+    expect(props.t.login.title).toBe('Anmelden')
+
+    // Validation messages and field names come from lang/de/validation.json. (The reset form,
+    // because the register form's rate limit is used up by the tests above.)
+    const failed = await browser.submit('/reset-password/x', '/reset-password', {
+      email: 'nope',
+      password: 'short',
+      password_confirmation: 'short',
+    })
+    expect(failed.status).toBe(302)
+    expect((await browser.props('/reset-password/x')).errors).toEqual({
+      token: 'Token muss ausgefüllt werden.',
+      email: 'E-Mail-Adresse muss eine gültige E-Mail-Adresse sein.',
+      password: 'Passwort muss mindestens 8 Zeichen lang sein.',
+    })
+    await browser.submit('/login', '/login', { email: 'nobody@example.com', password: 'nope' })
+    expect((await browser.props('/login')).errors.email).toBe(
+      'Diese Zugangsdaten stimmen nicht mit unseren Daten überein.',
+    )
+
+    // The switcher wins over the browser's language, for this visitor only.
+    await browser.submit('/login', '/locale', { locale: 'en' })
+    expect((await browser.props('/login')).t.login.title).toBe('Log in')
+    expect((await new Browser({ 'accept-language': 'de' }).props('/login')).locale).toBe('de')
+    const refused = await browser.submit('/login', '/locale', { locale: '../../etc' })
+    expect(refused.status).toBe(302)
+    expect((await browser.props('/login')).locale).toBe('en')
   })
 })

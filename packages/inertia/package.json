@@ -2,7 +2,7 @@
   "name": "@amphion/inertia",
   "version": "0.0.0",
   "private": true,
-  "description": "Inertia.js server adapter with server-side rendering, for React frontends. Part of the Amphion framework for Node.js.",
+  "description": "The Inertia.js v3 server adapter: React pages with typed props, partial reloads, deferred and merged props, and server-side rendering in the same process. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -22,7 +22,15 @@
     "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
-    "@amphion/http": "workspace:^"
+    "@amphion/cli": "workspace:^",
+    "@amphion/core": "workspace:^",
+    "@amphion/http": "workspace:^",
+    "@amphion/session": "workspace:^",
+    "@amphion/vite": "workspace:^"
+  },
+  "devDependencies": {
+    "@amphion/encryption": "workspace:^",
+    "@amphion/validator": "workspace:^"
   },
   "engines": {
     "node": ">=24"

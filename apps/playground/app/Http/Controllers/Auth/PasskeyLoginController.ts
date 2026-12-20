@@ -1,7 +1,7 @@
 import { loginWithPasskey, passkeyAuthenticationOptions } from '@amphion/auth'
 import type { HttpContext } from '@amphion/http'
 
-/** Logging in with a passkey (the button on the login page; see resources/assets/passkeys.js). */
+/** Logging in with a passkey (the button on the login page; see resources/js/passkeys.ts). */
 export default class PasskeyLoginController {
   options(ctx: HttpContext) {
     return passkeyAuthenticationOptions(ctx)

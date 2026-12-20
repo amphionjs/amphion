@@ -61,3 +61,10 @@ export class InvalidDurationException extends Exception {
 export class InvalidAppStateException extends Exception {
   static override code: string | undefined = 'E_INVALID_APP_STATE'
 }
+
+/** A locale name that is not a language tag (it becomes part of a file path, so it is checked). */
+export class InvalidLocaleException extends Exception {
+  static override code: string | undefined = 'E_INVALID_LOCALE'
+  static override help: string | undefined =
+    'Use a language tag such as en, de or pt-BR (letters, digits, - and _ only).'
+}

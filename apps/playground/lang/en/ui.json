@@ -1,0 +1,100 @@
+{
+  "app": "Amphion Playground",
+  "footer": "A playground for the Amphion framework: Inertia, React and Vite.",
+  "nav": {
+    "dashboard": "Dashboard",
+    "security": "Security",
+    "login": "Log in",
+    "register": "Register",
+    "logout": "Log out",
+    "language": "Language"
+  },
+  "home": {
+    "title": "Home",
+    "register": "Register",
+    "login": "Log in",
+    "forgot": "Forgot your password?",
+    "dashboard": "Dashboard",
+    "security": "Security",
+    "counter": "A session counter",
+    "visits": "An encrypted cookie",
+    "api": "The API",
+    "posts": "Posts (JSON)"
+  },
+  "dashboard": { "title": "Dashboard", "greeting": "Hello, {name}. You are logged in." },
+  "register": {
+    "title": "Register",
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "confirm": "Confirm password",
+    "submit": "Register",
+    "already": "Already registered?",
+    "login": "Log in"
+  },
+  "login": {
+    "title": "Log in",
+    "email": "Email",
+    "password": "Password",
+    "remember": "Remember me",
+    "submit": "Log in",
+    "forgot": "Forgot your password?",
+    "register": "Register",
+    "or": "or",
+    "passkey": "Log in with a passkey",
+    "github": "Log in with GitHub"
+  },
+  "forgot": {
+    "title": "Forgot your password?",
+    "intro": "Tell us your email and we will send you a link to choose a new password.",
+    "email": "Email",
+    "submit": "Email the link"
+  },
+  "reset": {
+    "title": "Choose a new password",
+    "email": "Email",
+    "password": "New password",
+    "confirm": "Confirm password",
+    "submit": "Reset password"
+  },
+  "verify": {
+    "title": "Verify your email",
+    "intro": "We sent a link to {email}. Click it to finish signing up.",
+    "resend": "Send the link again"
+  },
+  "confirm": {
+    "title": "Confirm your password",
+    "intro": "This page changes how you log in. Please confirm your password first.",
+    "password": "Password",
+    "submit": "Confirm"
+  },
+  "twoFactor": {
+    "title": "Two-factor authentication",
+    "intro": "Enter the code from your authenticator app.",
+    "code": "Code",
+    "submit": "Log in",
+    "lost": "Lost your device? Use one of your recovery codes.",
+    "recovery": "Recovery code"
+  },
+  "security": {
+    "title": "Security",
+    "twoFactor": "Two-factor authentication",
+    "on": "On. {count, plural, one {# recovery code} other {# recovery codes}} left.",
+    "off": "Off. Turn it on to ask for a code from your phone at each login.",
+    "pending": "Add this key to your authenticator app, then enter the code it shows.",
+    "storeCodes": "Store these recovery codes somewhere safe. Each one works once, and they are not shown again.",
+    "code": "Code",
+    "confirm": "Confirm",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "newCodes": "New recovery codes",
+    "passkeys": "Passkeys",
+    "noPasskeys": "No passkeys yet.",
+    "name": "Name",
+    "defaultName": "My passkey",
+    "add": "Add a passkey",
+    "remove": "Remove",
+    "added": "added",
+    "lastUsed": "last used"
+  }
+}

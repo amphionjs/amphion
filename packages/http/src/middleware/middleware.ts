@@ -3,6 +3,7 @@ import { MiddlewareNotFoundException } from '../exceptions/errors.ts'
 import { isClass } from '../support/is-class.ts'
 import { HandleCors } from './builtin/handle-cors.ts'
 import { SecurityHeaders } from './builtin/security-headers.ts'
+import { ServeStaticFiles } from './builtin/serve-static-files.ts'
 import { ThrottleRequests } from './builtin/throttle-requests.ts'
 import { ValidateSignature } from './builtin/validate-signature.ts'
 
@@ -62,12 +63,12 @@ export function isMiddlewareClass(entry: unknown): entry is MiddlewareClass {
  * routes from `routes/web.ts` and `routes/api.ts`. Aliases name a middleware so routes can use
  * it with parameters: `.middleware('admin')`.
  *
- * Out of the box, the global middleware is `HandleCors` and `SecurityHeaders` (security is on
- * by default; remove one explicitly to turn it off), and `signed` is an alias of
- * `ValidateSignature`.
+ * Out of the box, the global middleware is `HandleCors`, `SecurityHeaders` (security is on
+ * by default; remove one explicitly to turn it off) and `ServeStaticFiles` (the files in
+ * `public/`), and `signed` is an alias of `ValidateSignature`.
  */
 export class MiddlewareConfig {
-  #global: MiddlewareEntry[] = [HandleCors, SecurityHeaders]
+  #global: MiddlewareEntry[] = [HandleCors, SecurityHeaders, ServeStaticFiles]
   readonly #groups = new Map<string, MiddlewareEntry[]>([
     ['web', []],
     ['api', []],

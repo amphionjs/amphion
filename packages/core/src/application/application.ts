@@ -3,7 +3,8 @@ import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { type ConfigPath, ConfigRepository } from '../config/config.ts'
 import { Container } from '../container/container.ts'
-import { InvalidAppStateException } from '../exceptions/errors.ts'
+import { RequestContext } from '../context/request-context.ts'
+import { InvalidAppStateException, InvalidLocaleException } from '../exceptions/errors.ts'
 import type {
   DeferredProvider,
   ProviderClass,
@@ -13,6 +14,12 @@ import type {
 } from '../providers/service-provider.ts'
 import { dataGet } from '../support/data.ts'
 import { addMacro } from '../support/macroable.ts'
+
+/** Where a request's own locale is kept in its {@link RequestContext} store. */
+const LOCALE_KEY: unique symbol = Symbol('amphion.locale')
+
+/** A language tag: `en`, `de`, `pt-BR`, `zh_Hant_TW`. Never a path. */
+const LOCALE_PATTERN = /^[A-Za-z]{2,8}(?:[-_][A-Za-z0-9]{1,8})*$/
 
 /** The application's lifecycle, in order. */
 export type AppState = 'created' | 'registered' | 'booted' | 'ready' | 'terminating' | 'terminated'
@@ -152,6 +159,8 @@ export class Application extends Container {
   readonly #terminating: AppHook[] = []
   #environment: string
   #runningInConsole = false
+  #locale: string | undefined
+  #fallbackLocale: string | undefined
   #state: AppState = 'created'
   #bootPromise: Promise<void> | undefined
   #terminatePromise: Promise<void> | undefined
@@ -258,6 +267,57 @@ export class Application extends Container {
   setRunningInConsole(running = true): this {
     this.#runningInConsole = running
     return this
+  }
+
+  // Locale -----------------------------------------------------------------------------------
+
+  /**
+   * The current locale: the one this request chose with {@link setLocale}, else the app's
+   * (`app.locale` in config, default `en`).
+   */
+  getLocale(): string {
+    const scoped = RequestContext.get()?.data.get(LOCALE_KEY)
+    if (typeof scoped === 'string') return scoped
+    return this.#locale ?? this.#configString('app.locale') ?? 'en'
+  }
+
+  /**
+   * Sets the locale. Inside a request it changes only that request, so one user's choice never
+   * leaks to another (Laravel's `App::setLocale()` is global, which is safe only in PHP's
+   * one-request-per-process model). Outside a request it changes the app's default.
+   */
+  setLocale(locale: string): this {
+    if (!LOCALE_PATTERN.test(locale)) {
+      throw new InvalidLocaleException(`"${locale.slice(0, 40)}" is not a valid locale.`)
+    }
+    const store = RequestContext.get()
+    if (store === undefined) this.#locale = locale
+    else store.data.set(LOCALE_KEY, locale)
+    return this
+  }
+
+  /** True when the current locale is the given one. */
+  isLocale(locale: string): boolean {
+    return this.getLocale() === locale
+  }
+
+  /** The locale used for a missing translation (`app.fallbackLocale` in config, default `en`). */
+  getFallbackLocale(): string {
+    return this.#fallbackLocale ?? this.#configString('app.fallbackLocale') ?? 'en'
+  }
+
+  /** Sets the fallback locale for the whole app. */
+  setFallbackLocale(locale: string): this {
+    if (!LOCALE_PATTERN.test(locale)) {
+      throw new InvalidLocaleException(`"${locale.slice(0, 40)}" is not a valid locale.`)
+    }
+    this.#fallbackLocale = locale
+    return this
+  }
+
+  #configString(path: string): string | undefined {
+    const value = this.config.get(path as ConfigPath)
+    return typeof value === 'string' && LOCALE_PATTERN.test(value) ? value : undefined
   }
 
   /** Where the app is in its lifecycle. */

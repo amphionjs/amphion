@@ -29,6 +29,12 @@ interface Manifest {
   optionalDependencies?: Record<string, string>
 }
 
+/** Folders of data, not code, that a package ships beside dist/ and src/, and why. */
+const DATA_FOLDERS: Record<string, string[]> = {
+  // The English messages, read at runtime and copied by `lyre lang:publish`.
+  translation: ['lang'],
+}
+
 const folders = readdirSync(packagesDir, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
@@ -132,7 +138,7 @@ describe.each(folders)('packages/%s', (folder) => {
 
   it('ships compiled output from dist/ and its TypeScript source from src/', () => {
     // src/ makes the source maps work: go to definition and stack traces reach the real code.
-    expect(manifest.files).toEqual(['dist', 'src'])
+    expect(manifest.files).toEqual(['dist', 'src', ...(DATA_FOLDERS[folder] ?? [])])
     expect(manifest.scripts?.build).toBe('tsc -p tsconfig.build.json')
     expect(manifest.scripts?.typecheck).toBe('tsc --noEmit')
     expect(existsSync(join(packagesDir, folder, 'src', 'index.ts'))).toBe(true)

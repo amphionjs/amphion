@@ -2,7 +2,7 @@
   "name": "@amphion/vite",
   "version": "0.0.0",
   "private": true,
-  "description": "Vite integration: dev server hot file, production manifest and the @vite tag. Part of the Amphion framework for Node.js.",
+  "description": "Vite for Amphion apps: script and style tags from the dev server or the build manifest, asset URLs, and the Vite plugin. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -10,6 +10,11 @@
       "amphion-source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./plugin": {
+      "amphion-source": "./src/plugin.ts",
+      "types": "./dist/plugin.d.ts",
+      "default": "./dist/plugin.js"
     }
   },
   "files": [
@@ -22,7 +27,19 @@
     "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
+    "@amphion/core": "workspace:^",
     "@amphion/http": "workspace:^"
+  },
+  "peerDependencies": {
+    "vite": "^8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "vite": "catalog:"
   },
   "engines": {
     "node": ">=24"
@@ -48,6 +65,10 @@
       ".": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
+      },
+      "./plugin": {
+        "types": "./dist/plugin.d.ts",
+        "default": "./dist/plugin.js"
       }
     }
   }
