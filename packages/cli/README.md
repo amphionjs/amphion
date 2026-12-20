@@ -4,7 +4,7 @@ The lyre command kernel, the Artisan of Amphion: Laravel-style command signature
 
 Part of [Amphion](https://github.com/amphionjs/amphion), a TypeScript-first Node.js framework with the developer experience of Laravel.
 
-> **Status: alpha (v0.4).** Released since v0.1. v0.4: `make:rule`, and `make:request` writes rules with the new `v` schemas.
+> **Status: alpha (v0.5).** Released since v0.1. v0.5: `lyre serve` starts Vite's dev server next to the app when it has a `vite.config.ts` (`--no-vite` to skip it).
 
 ```ts
 // lyre.ts

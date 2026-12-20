@@ -1,5 +1,17 @@
 # @amphion/cli
 
+## 0.5.0
+
+### Minor Changes
+
+- ada61ab: `lyre serve` starts Vite's dev server next to the app when it has a `vite.config.ts` (`--no-vite` to skip it), and stops both together. Node loads the Vite config (`--configLoader native`), so flags such as `--conditions` reach its imports.
+
+### Patch Changes
+
+- Updated dependencies [ada61ab]
+  - @amphion/core@0.5.0
+  - @amphion/encryption@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes

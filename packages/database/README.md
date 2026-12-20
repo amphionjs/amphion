@@ -16,7 +16,7 @@ await DB.transaction(async () => {
 
 Read the guide: [database](https://github.com/amphionjs/amphion/blob/master/docs/guide/database.md), [query builder](https://github.com/amphionjs/amphion/blob/master/docs/guide/queries.md), [migrations](https://github.com/amphionjs/amphion/blob/master/docs/guide/migrations.md).
 
-> **Status: alpha (v0.4).** First released in v0.2. v0.4: the presence verifier behind the validator's `unique` and `exists` rules (`DatabasePresenceVerifier`).
+> **Status: alpha (v0.5).** First released in v0.2. v0.5: with `@amphion/translation` installed, the pagination links' labels are translated.
 
 ## License
 

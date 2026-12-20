@@ -1,5 +1,11 @@
 # @amphion/core
 
+## 0.5.0
+
+### Minor Changes
+
+- ada61ab: `app.getLocale()`, `setLocale()`, `isLocale()` and `getFallbackLocale()`, from `app.locale` and `app.fallbackLocale` in `config/app.ts`. Inside a request, `setLocale()` changes only that request. A locale that is not a language tag throws `E_INVALID_LOCALE`.
+
 ## 0.4.0
 
 No changes in this release.

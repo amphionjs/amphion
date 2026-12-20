@@ -45,7 +45,7 @@ export default Application.configure({ basePath: new URL('..', import.meta.url) 
 
 ### Global middleware
 
-Global middleware runs on every request, before routing, so it also runs for requests that end in a 404.
+Global middleware runs on every request, before routing, so it also runs for requests that end in a 404. `@amphion/http` starts the list with `HandleCors`, `SecurityHeaders` ([CORS and security headers](./security-headers)) and `ServeStaticFiles` (the files in `public/`, see [Vite](./vite#files-in-public)).
 
 ```ts
 middleware.append(LogRequests) // runs last of the global middleware

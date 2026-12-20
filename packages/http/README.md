@@ -4,7 +4,7 @@ HTTP server, router, Request, Response, middleware pipeline and exception handle
 
 Part of [Amphion](https://github.com/amphionjs/amphion), a TypeScript-first Node.js framework with the developer experience of Laravel.
 
-> **Status: alpha (v0.4).** Released since v0.1. v0.4: Amphion's own development error page replaces Youch, with the source around each frame of your app, the fix hint and causes, the request with secrets redacted, and a "Copy as Markdown" button, under a nonce-only CSP. `youch` is no longer a dependency.
+> **Status: alpha (v0.5).** Released since v0.1. v0.5: static files from `public/` (`ServeStaticFiles`, with ETags and immutable caching under `/build/`), a CSP nonce per response that `SecurityHeaders` adds to the policy, the escaping `html` template, `Responsable` return values, `request.getPreferredLanguage()`, and a faster shutdown with keep-alive connections.
 
 ```ts
 // routes/web.ts

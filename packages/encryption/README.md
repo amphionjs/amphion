@@ -4,7 +4,7 @@ AES-256-GCM encrypter and signed values (HMAC message verifier) with key rotatio
 
 Part of [Amphion](https://github.com/amphionjs/amphion), a TypeScript-first Node.js framework with the developer experience of Laravel.
 
-> **Status: alpha (v0.4).** Released since v0.1; unchanged in v0.4.
+> **Status: alpha (v0.5).** Released since v0.1; unchanged in v0.5.
 
 ```ts
 import { Encrypter, MessageVerifier } from '@amphion/encryption'

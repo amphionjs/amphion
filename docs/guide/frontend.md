@@ -157,4 +157,13 @@ export default {
 
 Pages work under the default policy, which allows no inline script: the page object is a JSON script (data, never run), and the scripts the root view prints carry the response's nonce (see [CORS and security headers](./security-headers.md#nonces)). Set `nonce` in `createInertiaApp()` from the `<meta property="csp-nonce">` tag so Inertia's progress bar can add its style. Avoid inline `style={…}` attributes in server-rendered markup: the policy blocks them until the page hydrates.
 
+## Errors
+
+| Code | Meaning |
+| --- | --- |
+| `E_INERTIA_ROOT_VIEW` | The root view `resources/views/<name>.ts` does not exist, or its default export is not a function |
+| `E_INERTIA_SSR` | Server-side rendering failed (the bundle, its `render` export, or the SSR server). It is reported, and the page renders in the browser |
+| `E_NO_REQUEST_SCOPE` | The `Inertia` facade was used outside a request |
+| `E_VITE_MANIFEST_MISSING` | No build and no dev server ([Vite](./vite.md)) |
+
 Next: [Vite](./vite.md) and [Localization](./localization.md).

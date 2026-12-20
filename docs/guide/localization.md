@@ -80,3 +80,11 @@ When `TranslationServiceProvider` is registered, the framework's own messages fo
 ## In React pages
 
 Pages get their strings as props, translated on the server: share a group from `HandleInertiaRequests` (`t: Lang.group('ui')`), or pass a formatted message (`greeting: __('ui.greeting', { name })`). Translating inside components, with a `useTrans()` hook, is planned.
+
+## Errors
+
+| Code | Meaning |
+| --- | --- |
+| `E_INVALID_LOCALE` | A locale that is not a language tag |
+| `E_INVALID_TRANSLATION_FILE` | A translation file that is not an object of messages (a `.ts` file default-exports one) |
+| `E_TRANSLATION_NOT_REGISTERED` | `__()`, `trans()` or `Lang` was used before `TranslationServiceProvider` was registered |

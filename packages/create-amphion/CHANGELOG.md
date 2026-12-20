@@ -1,5 +1,11 @@
 # create-amphion
 
+## 0.5.0
+
+### Minor Changes
+
+- New apps come with a frontend: React pages through Inertia, built by Vite (`npm run dev` starts it next to the app, `npm run build` builds the pages and the server-side rendering bundle), with a welcome page, the root view, `HandleInertiaRequests`, translations and static files from `public/`.
+
 ## 0.4.0
 
 ### Minor Changes

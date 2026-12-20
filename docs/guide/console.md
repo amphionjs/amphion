@@ -33,11 +33,13 @@ Did you mean make:controller?
 | `about` | The app's name, environment, debug mode, versions and providers |
 | `env:check` | Checks that every variable in `.env.example` is set and that `APP_KEY` is valid. It never prints a value |
 | `key:generate` | Writes a new `APP_KEY` to `.env` ([encryption](./encryption#generating-a-key)) |
-| `serve` | Runs `server.ts` and restarts it when a file changes |
+| `serve` | Runs `server.ts` and restarts it when a file changes, with Vite's dev server when the app has a `vite.config.ts` ([Vite](./vite#development); `--no-vite` skips it) |
 | `tinker` | A REPL with the app booted ([tinker](./tinker)) |
 | `route:list`, `route:types` | List the routes; write the [route types](./urls#typed-route-names) |
 | `migrate`, `migrate:rollback`, `migrate:reset`, `migrate:refresh`, `migrate:fresh`, `migrate:status`, `migrate:install` | Run and undo [migrations](./migrations) (`@amphion/database`) |
 | `db:seed`, `db:wipe` | Run the [seeders](./seeding); drop every table |
+| `lang:publish` | Copies the framework's English messages to `lang/en/` ([localization](./localization#translation-files), `@amphion/translation`) |
+| `inertia:start-ssr` | Runs a separate server-side rendering server ([frontend](./frontend#server-side-rendering), `@amphion/inertia`) |
 | `make:*`, `stub:publish` | [Generators](./generators) |
 
 ## Options every command accepts

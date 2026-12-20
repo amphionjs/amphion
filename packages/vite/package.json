@@ -1,7 +1,6 @@
 {
   "name": "@amphion/vite",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.5.0",
   "description": "Vite for Amphion apps: script and style tags from the dev server or the build manifest, asset URLs, and the Vite plugin. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": false,

@@ -33,6 +33,8 @@ The response is Laravel's JSON:
 }
 ```
 
+With [`@amphion/translation`](./localization#validation-and-other-messages), the labels of `links` ("&laquo; Previous", "Next &raquo;") come from `lang/<locale>/pagination.json`.
+
 ## Three paginators
 
 | Method | Queries | Use it for |

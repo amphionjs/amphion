@@ -1,5 +1,21 @@
 # @amphion/session
 
+## 0.5.0
+
+### Patch Changes
+
+- Updated dependencies [ada61ab]
+- Updated dependencies [ada61ab]
+- Updated dependencies [ada61ab]
+- Updated dependencies [ada61ab]
+- Updated dependencies [ada61ab]
+  - @amphion/http@0.5.0
+  - @amphion/core@0.5.0
+  - @amphion/cli@0.5.0
+  - @amphion/validator@0.5.0
+  - @amphion/database@0.5.0
+  - @amphion/encryption@0.5.0
+
 ## 0.4.0
 
 ### Patch Changes

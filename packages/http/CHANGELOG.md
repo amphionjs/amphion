@@ -1,5 +1,20 @@
 # @amphion/http
 
+## 0.5.0
+
+### Minor Changes
+
+- ada61ab: For the frontend: `ServeStaticFiles` serves `public/` (global middleware, `static` in `config/http.ts`), a CSP nonce per response (`response.cspNonce()`, `cspNonce()`) that `SecurityHeaders` adds to `script-src` and `style-src`, `SecurityHeaders.contribute()` for extra sources, the escaping `html` template (`html`, `raw`, `SafeHtml`, `escapeHtml`), `Responsable` return values (`toResponse(ctx)`), and `request.getPreferredLanguage()` / `getLanguages()`.
+
+### Patch Changes
+
+- ada61ab: Shutting down no longer waits seconds for a keep-alive connection whose response was still being written when `close()` began (a file or a stream): it is closed as soon as the response ends.
+- Updated dependencies [ada61ab]
+- Updated dependencies [ada61ab]
+  - @amphion/core@0.5.0
+  - @amphion/cli@0.5.0
+  - @amphion/encryption@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes

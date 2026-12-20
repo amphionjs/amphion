@@ -4,7 +4,7 @@ Laravel's validation rules as typed fluent schemas, Form Requests and error bags
 
 Part of [Amphion](https://github.com/amphionjs/amphion), a TypeScript-first Node.js framework with the developer experience of Laravel.
 
-> **Status: alpha (v0.4).** Released since v0.1. v0.4: Amphion's own validator replaces VineJS, with Laravel's rules as typed fluent schemas (`v`), Laravel's messages, file rules that read the file's bytes, `unique` and `exists`, and custom rules. `vine` is no longer exported: use `v`.
+> **Status: alpha (v0.5).** Released since v0.1. v0.5: with `@amphion/translation` installed, the messages and `ValidationException`'s summary are translated into the request's locale.
 
 ```ts
 import { FormRequest, v } from '@amphion/validator'

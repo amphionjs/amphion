@@ -138,6 +138,8 @@ request.prefers(['text/html', 'application/json']) // the one it prefers
 request.wantsJson() // its first choice is JSON
 request.expectsJson() // wantsJson(), or an AJAX request that accepts anything
 request.ajax() // X-Requested-With: XMLHttpRequest
+request.getPreferredLanguage(['en', 'de']) // from Accept-Language, else the first ('de-AT' matches 'de')
+request.getLanguages() // every language the client accepts, best first
 ```
 
 Error pages use `expectsJson()` to choose between JSON and HTML.

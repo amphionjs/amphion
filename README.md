@@ -8,7 +8,7 @@ In Greek myth, Amphion built the walls of Thebes by playing his lyre, and the st
 
 Amphion brings Laravel's ideas to Node.js: a service container, service providers, an Eloquent-style ORM, Artisan-style commands, queues, events, mail and more. It is built for modern Node.js, with TypeScript, ES modules and secure defaults from the start.
 
-> **Status: alpha (v0.4).** Amphion is in early development and is not ready for production. v0.4 covers the container, configuration, HTTP, the `lyre` CLI, the database, the ORM, security (sessions, CSRF protection, authentication including two-factor and passkeys, authorization and rate limiting), and Amphion's own validator and development error page. APIs may still change before 1.0.
+> **Status: alpha (v0.5).** Amphion is in early development and is not ready for production. v0.5 covers the container, configuration, HTTP, the `lyre` CLI, the database, the ORM, security (sessions, CSRF protection, authentication including two-factor and passkeys, authorization and rate limiting), Amphion's own validator and development error page, and the frontend: React pages through Inertia with server-side rendering, Vite, and translations. APIs may still change before 1.0.
 
 ## Why Amphion?
 
@@ -31,7 +31,7 @@ npm create amphion@latest my-app
 cd my-app
 npm install
 node lyre.ts migrate   # creates the SQLite database
-npm run dev            # http://localhost:3000, restarts on changes
+npm run dev            # http://localhost:3000, with Vite; restarts on changes
 ```
 
 To use PostgreSQL or MySQL instead, set `DB_CONNECTION` and `DB_URL` in `.env`.
@@ -40,7 +40,7 @@ All official packages live under the `@amphion` scope on npm. The unscoped `amph
 
 ## Quick look
 
-Everything in this section works with v0.4.
+Everything in this section works with v0.5.
 
 ### Routes
 
@@ -203,6 +203,44 @@ await ctx.authorize('update', post)
 
 Sessions and CSRF protection are on for every web route, passwords are hashed with argon2id, and the same app can issue API tokens (`user.createToken()`), add two-factor authentication or passkeys, and log users in with GitHub or Google.
 
+### Pages with Inertia and React
+
+A controller returns a page and its props; the page is a React component, and its props are typed from the controller:
+
+```ts
+// app/Http/Controllers/PostsController.ts
+import { inertia } from '@amphion/inertia'
+import { __ } from '@amphion/translation'
+import Post from '#app/Models/Post.ts'
+
+export default class PostsController {
+  async index() {
+    const posts = await Post.query().latest().limit(20).get()
+    return inertia('Posts/Index', {
+      title: __('posts.title'), // from lang/en/posts.json, lang/de/posts.json...
+      posts: posts.all().map((post) => ({ id: post.id, title: post.title })),
+    })
+  }
+}
+```
+
+```tsx
+// resources/js/pages/Posts/Index.tsx
+import type { InferPageProps } from '@amphion/inertia'
+import type PostsController from '#app/Http/Controllers/PostsController.ts'
+
+export default function Index({ title, posts }: InferPageProps<typeof PostsController, 'index'>) {
+  return (
+    <>
+      <h1>{title}</h1>
+      <ul>{posts.map((post) => <li key={post.id}>{post.title}</li>)}</ul>
+    </>
+  )
+}
+```
+
+The first visit gets HTML rendered on the server; the next ones swap the page without a reload. Vite builds the pages (`npm run dev` runs its dev server next to the app), and every script carries the response's CSP nonce, so the default policy needs no `'unsafe-inline'`.
+
 ### Dependency injection without decorators
 
 ```ts
@@ -242,7 +280,7 @@ Every command accepts `--json`, for scripts and AI agents.
 
 ## Coming next
 
-The frontend with Inertia and React comes next (v0.5), then events, cache and queues (v0.6), and mail, notifications and storage (v0.7). This is the target design for queued jobs:
+Events, Redis, cache and queues come next (v0.6), then mail, notifications and storage (v0.7). This is the target design for queued jobs:
 
 ```ts
 // app/Jobs/SendWelcomeEmail.ts
@@ -303,7 +341,7 @@ my-app/
 | Database | PostgreSQL, MySQL, SQLite; query builder, transactions, migrations, seeders, pagination | Available (v0.2) |
 | ORM | Eloquent-style models, relations, eager loading, casts, scopes, soft deletes, events, factories, API resources | Available (v0.2) |
 | Security | Sessions, CSRF, hashing, auth guards, API tokens, password reset, email verification, 2FA, passkeys, social login, gates and policies, rate limiting | Available (v0.3) |
-| Frontend | React pages through Inertia with server-side rendering, Vite integration, localization | Planned (v0.5) |
+| Frontend | React pages through Inertia with server-side rendering, Vite integration, localization | Available (v0.5) |
 | Services | Events, Redis, cache, queues, scheduler, logging | Planned (v0.6) |
 | Messaging and files | Mail, notifications, file storage, HTTP client | Planned (v0.7) |
 | Realtime | Broadcasting with a Pusher-compatible WebSocket server (works with Laravel Echo) | Planned (v0.8) |
@@ -317,8 +355,8 @@ my-app/
 | v0.2 | Database, migrations and the ORM | Released |
 | v0.3 | Security, sessions and authentication | Released |
 | v0.4 | Amphion's own validator and development error page | Released |
-| v0.5 | Frontend: Inertia and React, Vite, localization | Next |
-| v0.6 | Events, Redis, cache, queues, scheduler, logging | Planned |
+| v0.5 | Frontend: Inertia and React, Vite, localization | Released |
+| v0.6 | Events, Redis, cache, queues, scheduler, logging | Next |
 | v0.7 | Mail, notifications, file storage, HTTP client | Planned |
 | v0.8 | Testing toolkit, realtime, developer experience, AI tooling, Docker environment | Planned |
 | v0.9 public beta | Installer with starter kits, full documentation | Planned |

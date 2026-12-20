@@ -23,10 +23,12 @@ Run from the repository root:
 | `pnpm typecheck` | Type-checks every package, app and repo script without emitting |
 | `pnpm test` | Runs all tests with Vitest |
 | `pnpm test packages/core` | Runs only the tests under one path |
+| `pnpm db:up`, then `pnpm test:db` | Starts PostgreSQL and MySQL in Docker, then runs the suite on all three databases (`pnpm test` uses SQLite only; `pnpm db:down` stops them) |
 | `pnpm --filter @amphion/core typecheck` | Type-checks one package |
 | `pnpm lint` | Lint and format check with Biome |
 | `pnpm format` | Applies Biome's formatting and safe fixes |
 | `pnpm bench` | Runs the micro-benchmarks (`pnpm bench:http` for the HTTP baseline) |
+| `pnpm --filter playground dev` | Runs the playground with Vite's dev server (`lyre serve`); `pnpm --filter playground build` builds its pages and the server-side rendering bundle |
 | `pnpm docs:dev` | Starts this documentation site locally |
 | `pnpm docs:check` | Type-checks the code examples in the docs. Put `<!-- fragment -->` before a snippet that is deliberately incomplete |
 | `pnpm new:package <name>` | Scaffolds a new package (see below) |

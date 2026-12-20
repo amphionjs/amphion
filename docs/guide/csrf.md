@@ -15,7 +15,9 @@ Laravel checks only the token. Amphion also refuses requests the browser marks a
 
 ## Sending the token
 
-In a form, add the hidden `_token` field with `csrfField()`, the equivalent of Blade's `@csrf`:
+[Inertia pages](./frontend) need nothing: Inertia's visits and forms send the `XSRF-TOKEN` cookie back in the `X-XSRF-TOKEN` header ([below](#the-xsrf-token-cookie)).
+
+In an HTML form, add the hidden `_token` field with `csrfField()`, the equivalent of Blade's `@csrf`:
 
 ```ts
 import { Route } from '@amphion/http'
@@ -34,7 +36,7 @@ Route.get('/profile/edit', () => `
 
 ### The XSRF-TOKEN cookie
 
-Every web response also sets an encrypted `XSRF-TOKEN` cookie that scripts can read. Axios and Angular send it back in the `X-XSRF-TOKEN` header by themselves, so single-page apps on the same site need no extra code. Turn it off with `xsrfCookie: false` (below).
+Every web response also sets an encrypted `XSRF-TOKEN` cookie that scripts can read. Inertia, Axios and Angular send it back in the `X-XSRF-TOKEN` header by themselves, so single-page apps on the same site need no extra code. Turn it off with `xsrfCookie: false` (below).
 
 ## Excluding routes
 

@@ -26,7 +26,7 @@ export default function Index({ users }: InferPageProps<typeof UsersController, 
 
 Read the guide: [Inertia and React](https://github.com/amphionjs/amphion/blob/master/docs/guide/frontend.md).
 
-> **Status: alpha.** Not released yet: first release in v0.5.
+> **Status: alpha (v0.5).** First released in v0.5.
 
 ## License
 

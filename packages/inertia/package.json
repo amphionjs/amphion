@@ -1,7 +1,6 @@
 {
   "name": "@amphion/inertia",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.5.0",
   "description": "The Inertia.js v3 server adapter: React pages with typed props, partial reloads, deferred and merged props, and server-side rendering in the same process. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": false,

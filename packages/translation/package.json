@@ -1,7 +1,6 @@
 {
   "name": "@amphion/translation",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.5.0",
   "description": "Translations with ICU messages: the Translator, Lang, __() and lyre lang:publish. Part of the Amphion framework for Node.js.",
   "type": "module",
   "sideEffects": false,

@@ -15,7 +15,7 @@ trans_choice('messages.apples', 3) // "{count, plural, one {# Apfel} other {# Ä
 
 Read the guide: [localization](https://github.com/amphionjs/amphion/blob/master/docs/guide/localization.md).
 
-> **Status: alpha.** Not released yet: first release in v0.5.
+> **Status: alpha (v0.5).** First released in v0.5.
 
 ## License
 

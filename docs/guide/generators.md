@@ -57,7 +57,8 @@ Each package adds the generators for its own classes:
 - `make:session-table` comes with `@amphion/session` ([sessions](./session#drivers));
 - `make:rate-limit-table` comes with `@amphion/database` ([rate limiting](./rate-limiting#stores));
 - `install:api` (the `personal_access_tokens` migration) comes with `@amphion/auth` ([API tokens](./api-tokens#setup));
-- `make:policy` (with `--model`) comes with `@amphion/authorization` ([policies](./authorization#policies)).
+- `make:policy` (with `--model`) comes with `@amphion/authorization` ([policies](./authorization#policies));
+- `make:inertia-middleware` (the app's `HandleInertiaRequests`) comes with `@amphion/inertia` ([shared data](./frontend#shared-data)).
 
 `stub:publish` copies their stubs too. Planned, with the packages that need them:
 - `make:event`, `make:listener` and `make:job` in v0.6, with events and queues;

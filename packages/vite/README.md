@@ -19,7 +19,7 @@ export default defineConfig({
 
 Read the guide: [Vite](https://github.com/amphionjs/amphion/blob/master/docs/guide/vite.md).
 
-> **Status: alpha.** Not released yet: first release in v0.5.
+> **Status: alpha (v0.5).** First released in v0.5.
 
 ## License
 

@@ -1,5 +1,21 @@
 # @amphion/authorization
 
+## 0.5.0
+
+### Patch Changes
+
+- Updated dependencies [ada61ab]
+- Updated dependencies [ada61ab]
+- Updated dependencies [ada61ab]
+- Updated dependencies [ada61ab]
+- Updated dependencies [ada61ab]
+  - @amphion/http@0.5.0
+  - @amphion/core@0.5.0
+  - @amphion/cli@0.5.0
+  - @amphion/validator@0.5.0
+  - @amphion/auth@0.5.0
+  - @amphion/orm@0.5.0
+
 ## 0.4.0
 
 ### Patch Changes
