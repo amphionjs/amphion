@@ -171,14 +171,14 @@ catalogs:
       specifier: 1.0.1
       version: 1.0.1
     '@changesets/cli':
-      specifier: 3.1.0
-      version: 3.1.0
+      specifier: 3.2.0
+      version: 3.2.0
     '@types/autocannon':
       specifier: 7.12.7
       version: 7.12.7
     '@types/node':
-      specifier: ^24.19.4
-      version: 24.19.4
+      specifier: ^24.19.5
+      version: 24.19.5
     autocannon:
       specifier: 9.0.0
       version: 9.0.0
@@ -186,8 +186,8 @@ catalogs:
       specifier: 1.0.34
       version: 1.0.34
     turbo:
-      specifier: 2.11.13
-      version: 2.11.13
+      specifier: 2.11.17
+      version: 2.11.17
     typescript:
       specifier: 7.0.2
       version: 7.0.2
@@ -213,19 +213,19 @@ importers:
         version: 1.0.1
       '@changesets/cli':
         specifier: 'catalog:'
-        version: 3.1.0
+        version: 3.2.0
       '@types/node':
         specifier: 'catalog:'
-        version: 24.19.4
+        version: 24.19.5
       turbo:
         specifier: 'catalog:'
-        version: 2.11.13
+        version: 2.11.17
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
       vitest:
         specifier: 'catalog:'
-        version: 5.1.2(@types/node@24.19.4)(vite@8.4.4(@types/node@24.19.4)(yaml@2.9.1))
+        version: 5.1.2(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(yaml@2.9.1))
 
   apps/playground:
     dependencies:
@@ -301,13 +301,13 @@ importers:
         version: 19.3.0(@types/react@19.3.4)
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.4(@types/node@24.19.4)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.4(@types/node@24.19.5)(yaml@2.9.1))
       otpauth:
         specifier: ^9.6.0
         version: 9.6.0
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@24.19.4)(yaml@2.9.1)
+        version: 8.4.4(@types/node@24.19.5)(yaml@2.9.1)
 
   benchmarks:
     dependencies:
@@ -361,8 +361,8 @@ importers:
         specifier: 'catalog:'
         version: 9.0.0
       fastify:
-        specifier: ^5.12.8
-        version: 5.12.8
+        specifier: ^5.12.10
+        version: 5.12.10
       mitata:
         specifier: 'catalog:'
         version: 1.0.34
@@ -377,7 +377,7 @@ importers:
     devDependencies:
       vitepress:
         specifier: 'catalog:'
-        version: 1.6.4(@algolia/client-search@5.65.0)(@types/node@24.19.4)(lightningcss@1.33.0)(postcss@8.5.33)(search-insights@2.17.3)(typescript@7.0.2)
+        version: 1.6.4(@algolia/client-search@5.65.0)(@types/node@24.19.5)(lightningcss@1.33.0)(postcss@8.5.33)(search-insights@2.17.3)(typescript@7.0.2)
 
   packages/ai:
     dependencies:
@@ -431,8 +431,8 @@ importers:
         specifier: ^14.1.0
         version: 14.1.0
       jose:
-        specifier: ^6.1.0
-        version: 6.2.19
+        specifier: ^6.3.1
+        version: 6.3.1
 
   packages/authorization:
     dependencies:
@@ -517,10 +517,10 @@ importers:
         version: link:../core
       knex:
         specifier: 3.3.0
-        version: 3.3.0(mysql2@3.26.1(@types/node@24.19.4))(pg@8.23.1)(supports-color@10.2.2)
+        version: 3.3.0(mysql2@3.27.0(@types/node@24.19.5))(pg@8.23.1)(supports-color@10.2.2)
       mysql2:
-        specifier: ^3.26.1
-        version: 3.26.1(@types/node@24.19.4)
+        specifier: ^3.26.6
+        version: 3.27.0(@types/node@24.19.5)
       pg:
         specifier: ^8.23.1
         version: 8.23.1
@@ -749,8 +749,8 @@ importers:
         specifier: workspace:^
         version: link:../encryption
       jose:
-        specifier: ^6.1.0
-        version: 6.2.19
+        specifier: ^6.3.1
+        version: 6.3.1
 
   packages/storage:
     dependencies:
@@ -801,7 +801,7 @@ importers:
     devDependencies:
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@24.19.4)(yaml@2.9.1)
+        version: 8.4.4(@types/node@24.19.5)(yaml@2.9.1)
 
 packages:
 
@@ -1173,8 +1173,8 @@ packages:
     resolution: {integrity: sha512-FdS99KzRb4fVUCeMcXcIyUCa6wkUHVyIqFEd1joVERZ+dOVHV77Aq4owRKnfb5LDJ1Ank1ZY+9b0qJG6jGHDIg==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/cli@3.1.0':
-    resolution: {integrity: sha512-5kiOk7//PkF2M0kdSR/cAlGVSCRH7BGTLjoR3KL/AVUw5/mnT0xFsCh1atajczKbup8tKDnG4UIW2ZpFHn62fw==}
+  '@changesets/cli@3.2.0':
+    resolution: {integrity: sha512-nvhvc22zwAbkKSmI41TWmPRpd749zFxabr8rxl7cV8cUrp5N5d8o+I3QhOR3tjjypweY1QpV0b4Q2FEeqzeAfA==}
     engines: {node: ^22.11 || ^24 || >=26, npm: '>=10.9.0', pnpm: '>=10.0.0', yarn: '>=4.5.2'}
     hasBin: true
 
@@ -1218,8 +1218,8 @@ packages:
     resolution: {integrity: sha512-UmpOTft7EIMCJRpLy5oy8rLNXdyhTBMMOaNi5t4B/2zEiluyys3pKc1jBXDE22SXmmwMgKtJ/m2qxgD/w1iJJA==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/write@1.1.0':
-    resolution: {integrity: sha512-kB0RCF6bybhXpkCi9Gc9gGksYRN/txIrTt6zJwMxhlcr1lCdZvhJz7QaMVLDaLPHBn+Jnr0CPivPPHfez5kLDA==}
+  '@changesets/write@1.1.1':
+    resolution: {integrity: sha512-IZOnD8uQMPUmVSYZcr7wKtZ31xDFuI1ftpAqZ7oHkKmy681jJstugmVqL/mlKU6s4CjC3r3gv2W9go6wancHPA==}
     engines: {node: ^22.11 || ^24 || >=26}
 
   '@clack/core@1.6.0':
@@ -1925,33 +1925,33 @@ packages:
   '@tokenizer/token@0.3.0':
     resolution: {integrity: sha512-OvjF+z51L3ov0OyAU0duzsYuvO01PH7x4t6DJx+guahgTnBHkhJdG7soQeTSFLWN3efnHyibZ4Z8l2EuWwJN3A==}
 
-  '@turbo/darwin-64@2.11.13':
-    resolution: {integrity: sha512-5IT29i4j55E5O66+la7L8Y46ut7dFaNZqrgUIYYNtcpMt9Ql7aYnSQb/6tZ+prE2AfX1RBCAtRJE41txS2rG3w==}
+  '@turbo/darwin-64@2.11.17':
+    resolution: {integrity: sha512-MpAFeWLH3DSXtT/N47Ix8LceqMuFXiPc9PBkRSu7vcx+0rUcQwzWP0SOfhxeceKxcoyT15H4LTxKb8JCwtrE8Q==}
     cpu: [x64]
     os: [darwin]
 
-  '@turbo/darwin-arm64@2.11.13':
-    resolution: {integrity: sha512-YFJPayVNlhSPRIZSeERiZYGKKqPs6N6qGhim8J3GtBdv5ZjUNF1ixfnAAyCVTqFEnMSkn1W7F0Y07kca8EjWsg==}
+  '@turbo/darwin-arm64@2.11.17':
+    resolution: {integrity: sha512-vlLEfRblrxKhhe+V2GjogzaLK0r1KmHljcnll+ZPtfJ8Ywt9RANhey1i7P6wFgxU30My0MBW2Ud+aYiyXe0Gig==}
     cpu: [arm64]
     os: [darwin]
 
-  '@turbo/linux-64@2.11.13':
-    resolution: {integrity: sha512-R5RIQflV4ffBDNuUwjmtmzIr6Y2UeyeeHTtultYF7cnFn3tG1RZ4GRBlpjUhHB6JxuR7l1B450hlbzdtlD3ghg==}
+  '@turbo/linux-64@2.11.17':
+    resolution: {integrity: sha512-5mMPoTqd0t/ysG/C8MwVzGtYvEd6D5X7TfUfLho7sgHwVkpo4qZCuK2xvkpA03dr54yVSDS0PDqdiR8eDylEaA==}
     cpu: [x64]
     os: [android, linux]
 
-  '@turbo/linux-arm64@2.11.13':
-    resolution: {integrity: sha512-AwV8pVO/cH/lwx1B7SGfzUA/3e6vmPaygFp9NOSRESs6t3Wr63zrBuXlluDogAOIxIMlHDB2ZbBueDsBnQxh2Q==}
+  '@turbo/linux-arm64@2.11.17':
+    resolution: {integrity: sha512-Zn6KWvQHJXdhionK/dshA7AQSdu6x/vwpG2COXWJo6za3b93bHVYJnHilKbGtTuom+X1qMtmyySC2iLnKtW/Lw==}
     cpu: [arm64]
     os: [android, linux]
 
-  '@turbo/windows-64@2.11.13':
-    resolution: {integrity: sha512-PGXYTaFaN3FZloe4RffNGJmfB+TIWlqQgKK1PVyKwPN+PUzxGa+byxHBWFHredMaVbnUc6L/F6/QR4iHyM/wug==}
+  '@turbo/windows-64@2.11.17':
+    resolution: {integrity: sha512-KMDGd+pWezbzjY8u7ThpDTUdAjMq0joj+SlfjgFCiMTf0vuQgvFE1YEd4vQydeHWYao7MZrvYIf2fJMrkA9IUw==}
     cpu: [x64]
     os: [win32]
 
-  '@turbo/windows-arm64@2.11.13':
-    resolution: {integrity: sha512-YdRHWstBUHWt/eChOEM4f9LT0dPiWK5SNgtV77bLCr3JNke9M5E7metqelNYj+tXe36dH0BZrk2CMnFlWqHKng==}
+  '@turbo/windows-arm64@2.11.17':
+    resolution: {integrity: sha512-5/uqWt1QcGV9uMcIhAwVmr3iN4KiQNV6a16+MgXjl77Qqcg+guwerDfwvWoJ6vqEIz3oY6srD+NLbUWSNcGScQ==}
     cpu: [arm64]
     os: [win32]
 
@@ -1996,6 +1996,9 @@ packages:
 
   '@types/node@24.19.4':
     resolution: {integrity: sha512-s04odlR3ksJrLu7QLi+pddkWLD0RmSbcP9KuWn2/ozQKAp/YgwBC/6x9kJj8yAzZnGPfxePm7zm7nysVPCRagw==}
+
+  '@types/node@24.19.5':
+    resolution: {integrity: sha512-ec/rFZqAUZi/EC7ULlCz+5PA1LhVyJRuKosNWxIwxqmTBl2s3HrNfHePxJboPKzzjPl4POoSp1b0bSyrjz2sRQ==}
 
   '@types/pg@8.23.1':
     resolution: {integrity: sha512-fKVHpikPdg4GKks3JuLEhvwSyvwzF23hnabPy6DD8ljVbC7+6J5dQzdv4arV6jqq57djnMgs1HKBxX4P8aBI3A==}
@@ -2653,8 +2656,8 @@ packages:
     resolution: {integrity: sha512-eRnCtTTtGZFpQCwhJiUOuxPQWRXVKYDn0b2PeHfXL6/Zi53SLAzAHfVhVWK2AryC/WH05kGfxhFIPvTF0SXQzg==}
     engines: {node: '>= 4.9.1'}
 
-  fastify@5.12.8:
-    resolution: {integrity: sha512-moP8exb2sCHLUbJkwp+I6C0padhy4D8lp0SdmzY7HhSdZuqm7O/u3o2aq7u8okaQ//33QDzj3G/u+FsSdB8Qzw==}
+  fastify@5.12.10:
+    resolution: {integrity: sha512-ieKIElsU4FcDj/7IQ9y3WivB9MKY7z5c7g3MkKysqb+kW2aG5cQ9SPTY8DD7sM8uqWq1/PidFT/6GczhUZaaMg==}
 
   fastq@1.20.3:
     resolution: {integrity: sha512-XKv5nnLs6nLF71NgiKJLIZFLkPyIEuOselLG7ujZnGrRfQK8HpvY+WqKhAJUAdLomwVHErVS4LfxFlPq0/FTAw==}
@@ -2851,8 +2854,8 @@ packages:
   jju@1.4.0:
     resolution: {integrity: sha512-8wb9Yw966OSxApiCt0K3yNJL8pnNeIv+OEq2YMidz4FKP6nonSRoOXc80iXY4JaN2FC11B9qsNmDsm+ZOfMROA==}
 
-  jose@6.2.19:
-    resolution: {integrity: sha512-NnThKzdK4dJTUQOBoMB0bF3Xmw4EtbFTo4xzeLaoBwcuOdBVDQcKB3/86DUTWjVMXkZOdaqZVo2OU6DllhS+9Q==}
+  jose@6.3.1:
+    resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
 
   json-schema-ref-resolver@3.0.1:
     resolution: {integrity: sha512-w+HwgljXpVwZ3IidoUR1qPZxSOQ+NRQWuVe6a5pe8XbHsNZE4UAwVPUvzZagn7yBKbJtt6UJnRFYbNTRPZI45Q==}
@@ -3095,8 +3098,8 @@ packages:
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
 
-  mysql2@3.26.1:
-    resolution: {integrity: sha512-oaKGziozCVXn3/UQyGIvtSqdWyjbPx04+7/p9QAWOmPkUVSirQpzYaiT6stQys2dOeakrHvM4q46YUXpmUkt8w==}
+  mysql2@3.27.0:
+    resolution: {integrity: sha512-KpQtTHxL5zxnAgkxeTGxqD7IJozLIXleWLXw814ic07jY/+1N6r2CFjdvzdwGmN8hmKRbkFzWSPigEhpubliLw==}
     engines: {node: '>= 8.0'}
     peerDependencies:
       '@types/node': '>= 8'
@@ -3635,8 +3638,8 @@ packages:
     resolution: {integrity: sha512-axr3IdNuVIxnaK5XGEUFTu3YmAQ6lllgrvqfEoR16g/HGnYY/6We4oWENtAnzK6/LpJ2ur9PAb80RBt7/U4ugw==}
     engines: {node: '>= 6.0.0'}
 
-  turbo@2.11.13:
-    resolution: {integrity: sha512-2EZ8StW6tqaj71HGF60oUOmJrPQHidmZ5dcwv2VORofya9JthVrfZhxbzRMx/QxjPwYi754i2h5RFsZSDzpnaQ==}
+  turbo@2.11.17:
+    resolution: {integrity: sha512-ISA2d/v3zKaj1OCzV+KX6kAzjU44x0+1p6YrP+NYWzxm7L4CoXwxFAJhzpWEsMmTwOs8bFiV8ms8olpu8QTY0w==}
     hasBin: true
 
   type-is@2.1.0:
@@ -4232,7 +4235,7 @@ snapshots:
     dependencies:
       '@changesets/types': 7.1.0
 
-  '@changesets/cli@3.1.0':
+  '@changesets/cli@3.2.0':
     dependencies:
       '@changesets/apply-release-plan': 8.2.0
       '@changesets/assemble-release-plan': 7.1.0
@@ -4245,7 +4248,7 @@ snapshots:
       '@changesets/read': 1.1.0
       '@changesets/should-skip-package': 1.0.1
       '@changesets/types': 7.1.0
-      '@changesets/write': 1.1.0
+      '@changesets/write': 1.1.1
       '@clack/prompts': 1.9.0
       '@manypkg/get-packages': 3.1.0
       '@pnpm/deps.graph-sequencer': 1100.0.1
@@ -4307,7 +4310,7 @@ snapshots:
 
   '@changesets/types@7.1.0': {}
 
-  '@changesets/write@1.1.0':
+  '@changesets/write@1.1.1':
     dependencies:
       '@changesets/format': 0.1.3
       '@changesets/types': 7.1.0
@@ -4925,22 +4928,22 @@ snapshots:
 
   '@tokenizer/token@0.3.0': {}
 
-  '@turbo/darwin-64@2.11.13':
+  '@turbo/darwin-64@2.11.17':
     optional: true
 
-  '@turbo/darwin-arm64@2.11.13':
+  '@turbo/darwin-arm64@2.11.17':
     optional: true
 
-  '@turbo/linux-64@2.11.13':
+  '@turbo/linux-64@2.11.17':
     optional: true
 
-  '@turbo/linux-arm64@2.11.13':
+  '@turbo/linux-arm64@2.11.17':
     optional: true
 
-  '@turbo/windows-64@2.11.13':
+  '@turbo/windows-64@2.11.17':
     optional: true
 
-  '@turbo/windows-arm64@2.11.13':
+  '@turbo/windows-arm64@2.11.17':
     optional: true
 
   '@types/autocannon@7.12.7':
@@ -4984,6 +4987,10 @@ snapshots:
       undici-types: 7.24.6
 
   '@types/node@24.19.4':
+    dependencies:
+      undici-types: 7.24.6
+
+  '@types/node@24.19.5':
     dependencies:
       undici-types: 7.24.6
 
@@ -5088,24 +5095,24 @@ snapshots:
       normalize-url: 8.1.1
       validator: 13.15.35
 
-  '@vitejs/plugin-react@6.3.1(vite@8.4.4(@types/node@24.19.4)(yaml@2.9.1))':
+  '@vitejs/plugin-react@6.3.1(vite@8.4.4(@types/node@24.19.5)(yaml@2.9.1))':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
-      vite: 8.4.4(@types/node@24.19.4)(yaml@2.9.1)
+      vite: 8.4.4(@types/node@24.19.5)(yaml@2.9.1)
 
-  '@vitejs/plugin-vue@5.2.4(vite@5.4.21(@types/node@24.19.4)(lightningcss@1.33.0))(vue@3.5.46(typescript@7.0.2))':
+  '@vitejs/plugin-vue@5.2.4(vite@5.4.21(@types/node@24.19.5)(lightningcss@1.33.0))(vue@3.5.46(typescript@7.0.2))':
     dependencies:
-      vite: 5.4.21(@types/node@24.19.4)(lightningcss@1.33.0)
+      vite: 5.4.21(@types/node@24.19.5)(lightningcss@1.33.0)
       vue: 3.5.46(typescript@7.0.2)
 
-  '@vitest/mocker@5.1.2(vite@8.4.4(@types/node@24.19.4)(yaml@2.9.1))':
+  '@vitest/mocker@5.1.2(vite@8.4.4(@types/node@24.19.5)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.4.4(@types/node@24.19.4)(yaml@2.9.1)
+      vite: 8.4.4(@types/node@24.19.5)(yaml@2.9.1)
 
   '@vitest/spy@5.1.2': {}
 
@@ -5571,7 +5578,7 @@ snapshots:
 
   fastest-levenshtein@1.0.16: {}
 
-  fastify@5.12.8:
+  fastify@5.12.10:
     dependencies:
       '@fastify/ajv-compiler': 4.0.8
       '@fastify/error': 4.3.0
@@ -5776,7 +5783,7 @@ snapshots:
 
   jju@1.4.0: {}
 
-  jose@6.2.19: {}
+  jose@6.3.1: {}
 
   json-schema-ref-resolver@3.0.1:
     dependencies:
@@ -5790,7 +5797,7 @@ snapshots:
 
   kleur@4.1.5: {}
 
-  knex@3.3.0(mysql2@3.26.1(@types/node@24.19.4))(pg@8.23.1)(supports-color@10.2.2):
+  knex@3.3.0(mysql2@3.27.0(@types/node@24.19.5))(pg@8.23.1)(supports-color@10.2.2):
     dependencies:
       colorette: 2.0.19
       commander: 10.0.1
@@ -5807,7 +5814,7 @@ snapshots:
       tarn: 3.1.2
       tildify: 2.0.0
     optionalDependencies:
-      mysql2: 3.26.1(@types/node@24.19.4)
+      mysql2: 3.27.0(@types/node@24.19.5)
       pg: 8.23.1
     transitivePeerDependencies:
       - supports-color
@@ -5970,9 +5977,9 @@ snapshots:
 
   ms@2.1.3: {}
 
-  mysql2@3.26.1(@types/node@24.19.4):
+  mysql2@3.27.0(@types/node@24.19.5):
     dependencies:
-      '@types/node': 24.19.4
+      '@types/node': 24.19.5
       aws-ssl-profiles: 1.1.2
       generate-function: 2.3.1
       iconv-lite: 0.7.3
@@ -6021,7 +6028,7 @@ snapshots:
 
   openid-client@6.9.1:
     dependencies:
-      jose: 6.2.19
+      jose: 6.3.1
       oauth4webapi: 3.8.9
 
   otpauth@9.6.0:
@@ -6477,14 +6484,14 @@ snapshots:
     dependencies:
       tslib: 1.14.1
 
-  turbo@2.11.13:
+  turbo@2.11.17:
     optionalDependencies:
-      '@turbo/darwin-64': 2.11.13
-      '@turbo/darwin-arm64': 2.11.13
-      '@turbo/linux-64': 2.11.13
-      '@turbo/linux-arm64': 2.11.13
-      '@turbo/windows-64': 2.11.13
-      '@turbo/windows-arm64': 2.11.13
+      '@turbo/darwin-64': 2.11.17
+      '@turbo/darwin-arm64': 2.11.17
+      '@turbo/linux-64': 2.11.17
+      '@turbo/linux-arm64': 2.11.17
+      '@turbo/windows-64': 2.11.17
+      '@turbo/windows-arm64': 2.11.17
 
   type-is@2.1.0:
     dependencies:
@@ -6560,17 +6567,17 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  vite@5.4.21(@types/node@24.19.4)(lightningcss@1.33.0):
+  vite@5.4.21(@types/node@24.19.5)(lightningcss@1.33.0):
     dependencies:
       esbuild: 0.21.5
       postcss: 8.5.33
       rollup: 4.68.8
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 24.19.5
       fsevents: 2.3.3
       lightningcss: 1.33.0
 
-  vite@8.4.4(@types/node@24.19.4)(yaml@2.9.1):
+  vite@8.4.4(@types/node@24.19.5)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -6578,12 +6585,12 @@ snapshots:
       rolldown: 1.5.1
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 24.19.5
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
       yaml: 2.9.1
 
-  vitepress@1.6.4(@algolia/client-search@5.65.0)(@types/node@24.19.4)(lightningcss@1.33.0)(postcss@8.5.33)(search-insights@2.17.3)(typescript@7.0.2):
+  vitepress@1.6.4(@algolia/client-search@5.65.0)(@types/node@24.19.5)(lightningcss@1.33.0)(postcss@8.5.33)(search-insights@2.17.3)(typescript@7.0.2):
     dependencies:
       '@docsearch/css': 3.8.2
       '@docsearch/js': 3.8.2(@algolia/client-search@5.65.0)(search-insights@2.17.3)
@@ -6592,7 +6599,7 @@ snapshots:
       '@shikijs/transformers': 2.5.0
       '@shikijs/types': 2.5.0
       '@types/markdown-it': 14.2.0
-      '@vitejs/plugin-vue': 5.2.4(vite@5.4.21(@types/node@24.19.4)(lightningcss@1.33.0))(vue@3.5.46(typescript@7.0.2))
+      '@vitejs/plugin-vue': 5.2.4(vite@5.4.21(@types/node@24.19.5)(lightningcss@1.33.0))(vue@3.5.46(typescript@7.0.2))
       '@vue/devtools-api': 7.7.10
       '@vue/shared': 3.5.46
       '@vueuse/core': 12.8.2(typescript@7.0.2)
@@ -6601,7 +6608,7 @@ snapshots:
       mark.js: 8.11.1
       minisearch: 7.2.0
       shiki: 2.5.0
-      vite: 5.4.21(@types/node@24.19.4)(lightningcss@1.33.0)
+      vite: 5.4.21(@types/node@24.19.5)(lightningcss@1.33.0)
       vue: 3.5.46(typescript@7.0.2)
     optionalDependencies:
       postcss: 8.5.33
@@ -6633,10 +6640,10 @@ snapshots:
       - typescript
       - universal-cookie
 
-  vitest@5.1.2(@types/node@24.19.4)(vite@8.4.4(@types/node@24.19.4)(yaml@2.9.1)):
+  vitest@5.1.2(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.4(@types/node@24.19.4)(yaml@2.9.1))
+      '@vitest/mocker': 5.1.2(vite@8.4.4(@types/node@24.19.5)(yaml@2.9.1))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -6647,10 +6654,10 @@ snapshots:
       tinybench: 6.2.4
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
-      vite: 8.4.4(@types/node@24.19.4)(yaml@2.9.1)
+      vite: 8.4.4(@types/node@24.19.5)(yaml@2.9.1)
       why-is-node-running: 3.2.1
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 24.19.5
     transitivePeerDependencies:
       - msw
 

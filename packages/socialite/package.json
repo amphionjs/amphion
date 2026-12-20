@@ -55,6 +55,6 @@
   },
   "devDependencies": {
     "@amphion/encryption": "workspace:^",
-    "jose": "^6.1.0"
+    "jose": "^6.3.1"
   }
 }

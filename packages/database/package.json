@@ -24,7 +24,7 @@
     "@amphion/cli": "workspace:^",
     "@amphion/core": "workspace:^",
     "knex": "3.3.0",
-    "mysql2": "^3.26.1",
+    "mysql2": "^3.26.6",
     "pg": "^8.23.1"
   },
   "engines": {
