@@ -1,5 +1,19 @@
 # @amphion/validator
 
+## 0.5.0
+
+### Minor Changes
+
+- ada61ab: With `@amphion/translation` installed, `ValidationException`'s summary ("The given data was invalid.", "(and N more errors)"), the password broker's messages and the pagination links' labels are translated into the request's locale.
+
+### Patch Changes
+
+- Updated dependencies [ada61ab]
+- Updated dependencies [ada61ab]
+- Updated dependencies [ada61ab]
+  - @amphion/http@0.5.0
+  - @amphion/core@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes

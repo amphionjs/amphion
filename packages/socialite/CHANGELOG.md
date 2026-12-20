@@ -1,5 +1,16 @@
 # @amphion/socialite
 
+## 0.5.0
+
+### Patch Changes
+
+- Updated dependencies [ada61ab]
+- Updated dependencies [ada61ab]
+- Updated dependencies [ada61ab]
+  - @amphion/http@0.5.0
+  - @amphion/core@0.5.0
+  - @amphion/session@0.5.0
+
 ## 0.4.0
 
 ### Patch Changes
