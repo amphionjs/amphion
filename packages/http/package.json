@@ -29,7 +29,7 @@
     "@amphion/encryption": "workspace:^",
     "@fastify/busboy": "^3.2.7",
     "cookie": "^2.0.2",
-    "find-my-way": "^9.10.2",
+    "find-my-way": "^9.11.0",
     "mime-types": "^3.0.2",
     "negotiator": "^1.1.0",
     "qs": "^6.17.1",
